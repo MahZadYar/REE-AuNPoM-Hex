@@ -225,9 +225,24 @@ function renderBar() {
   barEl.appendChild(allBtn);
 }
 
+let lastTrackedModuleId = "";
+
+function trackTheoryView(modId, modTitle) {
+  if (!modId || modId === lastTrackedModuleId) return;
+  lastTrackedModuleId = modId;
+  if (typeof window.gtag === "function") {
+    window.gtag("event", "theory_view", {
+      module_id: modId,
+      module_title: modTitle,
+    });
+  }
+}
+
 function renderCards() {
   contentEl.innerHTML = "";
   const list = activeModId === "all" ? MODULES : MODULES.filter((m) => m.id === activeModId);
+  const trackedTitle = activeModId === "all" ? "Show All (7)" : (list[0]?.short || activeModId);
+  trackTheoryView(activeModId, trackedTitle);
 
   for (const m of list) {
     const card = document.createElement("section");

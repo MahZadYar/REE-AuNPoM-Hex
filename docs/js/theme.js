@@ -58,7 +58,11 @@ function initTheme() {
   const btn = document.getElementById("theme-toggle-btn");
   if (btn) {
     btn.addEventListener("click", () => {
-      applyTheme(getActiveTheme() === "dark" ? "light" : "dark");
+      const next = getActiveTheme() === "dark" ? "light" : "dark";
+      applyTheme(next);
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "theme_toggle", { theme: next });
+      }
     });
   }
 }

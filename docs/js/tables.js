@@ -96,9 +96,23 @@ function formatCellInner(cell, colIdx, tableId) {
   return cell.html || cell.text;
 }
 
+let lastTrackedTableId = "";
+
+function trackTableView(table) {
+  if (!table || table.id === lastTrackedTableId) return;
+  lastTrackedTableId = table.id;
+  if (typeof window.gtag === "function") {
+    window.gtag("event", "table_view", {
+      table_id: table.id,
+      table_title: table.shortTitle || table.title,
+    });
+  }
+}
+
 function renderTableStage() {
   const table = getActiveTable();
   if (!table) return;
+  trackTableView(table);
 
   stage.innerHTML = "";
 

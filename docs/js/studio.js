@@ -876,6 +876,13 @@ function toggleCompareMode() {
         || entry.variations.find((v) => v.mediaType === "image" && v.id !== activeVar.id);
       state.compareVarId = next ? next.id : activeVar.id;
     }
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "compare_toggle", {
+        entry_id: entry.id,
+        variation_id: activeVar.id,
+        compare_variation_id: state.compareVarId,
+      });
+    }
   }
   renderToolbar(entry, activeVar);
   apply2dView(entry, activeVar);

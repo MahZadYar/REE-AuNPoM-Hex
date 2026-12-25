@@ -204,12 +204,15 @@
       const copyBtn = document.getElementById("copy-bibtex");
       copyBtn.addEventListener("click", async () => {
         await navigator.clipboard.writeText(document.getElementById("bibtex-code").textContent);
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "bibtex_copy", { page: "overview" });
+        }
         const orig = copyBtn.textContent;
         copyBtn.textContent = "Copied!";
         setTimeout(() => (copyBtn.textContent = orig), 1500);
       });
     })();
   </script>
-  <script type="module" src="js/theme.js?v=2"></script>
+  <script type="module" src="js/theme.js?v=3"></script>
 </body>
 </html>
