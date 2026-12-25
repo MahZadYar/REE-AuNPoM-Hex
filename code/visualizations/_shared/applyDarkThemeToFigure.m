@@ -63,7 +63,8 @@ function applyDarkThemeToFigure(fig, pal)
             end
         end
         hasColorGridOrStrip = ~isCbarAx && (numel(patches) >= 6);
-        isProtectedColorAxes = hasHeatmap || hasCDataPatch || hasColorGridOrStrip;
+        isViolinAx = isprop(ax, "Tag") && string(ax.Tag) == "violin_distribution_axes";
+        isProtectedColorAxes = (hasHeatmap || hasCDataPatch || hasColorGridOrStrip) && ~isViolinAx;
 
         % Keep non-heatmap axes transparent (leave custom dark axes untouched)
         if ~isCbarAx && ~isProtectedColorAxes && ~localIsNoneColor(ax.Color)
@@ -221,6 +222,13 @@ function applyDarkThemeToFigure(fig, pal)
 
             for pi = 1:numel(patches)
                 pt = patches(pi);
+                if isViolinAx
+                    % Keep translucent violin/oval/halo fills untouched; only lift dark box outlines
+                    if isprop(pt, "EdgeColor") && isnumeric(pt.EdgeColor)
+                        pt.EdgeColor = localRemapColor(pt.EdgeColor, cmapTable, "trace", pal);
+                    end
+                    continue;
+                end
                 if isprop(pt, "FaceColor") && isnumeric(pt.FaceColor) && numel(pt.FaceColor) >= 3
                     fcRole = "trace";
                     if mean(double(pt.FaceColor(1:3))) > 0.82
@@ -238,6 +246,32 @@ function applyDarkThemeToFigure(fig, pal)
             for ti = 1:numel(txts)
                 tx = txts(ti);
                 pos = tx.Position;
+                if isViolinAx
+                    if numel(pos) >= 2 && pos(1) < 3.35 && pos(2) > 1.0
+                        % Literature blob labels (AEF, SSEF, SMEF): ultra-bright white on dark canvas
+                        tx.Color = pal.W;
+                    else
+                        % Track metric names, optima values & gas tags: lift one notch brighter than trace
+                        cOrig = tx.Color;
+                        if isnumeric(cOrig) && numel(cOrig) >= 3
+                            rgb = double(cOrig(1:3));
+                            if norm(rgb - pal.C.C40) < 0.12
+                                tx.Color = pal.C.C80;
+                            elseif norm(rgb - pal.A.A40) < 0.12
+                                tx.Color = pal.A.A80;
+                            elseif norm(rgb - pal.B.B40) < 0.12
+                                tx.Color = pal.B.B80;
+                            elseif norm(rgb - pal.G.G40) < 0.12
+                                tx.Color = pal.G.G90;
+                            else
+                                tx.Color = localRemapColor(cOrig, cmapTable, "ink", pal);
+                            end
+                        else
+                            tx.Color = localRemapColor(cOrig, cmapTable, "ink", pal);
+                        end
+                    end
+                    continue;
+                end
                 if ~isempty(coloredBoxes) && numel(pos) >= 2 && ...
                         isprop(tx, "Units") && string(tx.Units) == "data" && ...
                         localPointInBoxes(pos(1), pos(2), coloredBoxes)

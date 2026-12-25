@@ -267,14 +267,16 @@ def apply_dark_theme_to_figure(fig: plt.Figure) -> plt.Figure:
                             pass
             for an in ax.texts:
                 ap = getattr(an, "arrow_patch", None)
-                if ap is not None and not an.get_clip_on():
-                    try:
-                        ec = mcolors.to_rgba(ap.get_edgecolor())
-                        if max(ec[:3]) < 0.20:
-                            ap.set_edgecolor(ink)
-                            ap.set_facecolor(ink)
-                    except Exception:
-                        pass
+                if ap is not None:
+                    ann_clip = an.get_annotation_clip() if hasattr(an, "get_annotation_clip") else True
+                    if (not an.get_clip_on()) or (ann_clip is False):
+                        try:
+                            ec = mcolors.to_rgba(ap.get_edgecolor())
+                            if max(ec[:3]) < 0.20:
+                                ap.set_edgecolor(ink)
+                                ap.set_facecolor(ink)
+                        except Exception:
+                            pass
             continue
 
         # Standard line/scatter/audit axes: remap grid, lines, scatter, patches, texts, legends

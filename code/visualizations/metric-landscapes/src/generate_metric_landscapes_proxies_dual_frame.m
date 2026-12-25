@@ -340,7 +340,7 @@ function outPaths = generate_metric_landscapes_proxies_dual_frame(options)
     xEdges = linspace(0, 4200, nC + 1);
     for ic = 1:nC
         patch(axCbTraj, [xEdges(ic), xEdges(ic+1), xEdges(ic+1), xEdges(ic)], [0, 0, 1, 1], ...
-            trajCmap(ic, :), "EdgeColor", "none");
+            trajCmap(ic, :), "EdgeColor", trajCmap(ic, :), "LineWidth", 0.25);
     end
     xlim(axCbTraj, [0, 4200]);
     ylim(axCbTraj, [0, 1]);

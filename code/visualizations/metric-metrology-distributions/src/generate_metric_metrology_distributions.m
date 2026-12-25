@@ -125,7 +125,7 @@ function outPaths = generate_metric_metrology_distributions(options)
     fig = figure("Units", "centimeters", "Position", [2, 2, options.WidthCm, options.HeightCm], ...
         "Color", pal.W, "Renderer", "painters");
 
-    ax = axes(fig, "Units", "normalized", "Position", [0.080, 0.125, 0.855, 0.775]);
+    ax = axes(fig, "Units", "normalized", "Position", [0.080, 0.125, 0.855, 0.775], "Tag", "violin_distribution_axes");
     hold(ax, "on");
 
     xMin = 0.25;

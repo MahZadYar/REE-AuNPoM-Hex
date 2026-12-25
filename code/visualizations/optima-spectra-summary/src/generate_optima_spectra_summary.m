@@ -382,7 +382,7 @@ function outPaths = generate_optima_spectra_summary(options)
             zRow = log10(max(r.specEEV, 1e-12));
             cMid = 0.5 * (zRow(1:end-1) + zRow(2:end));
             Yv = repmat([yc - 0.5 * hOptRow; yc - 0.5 * hOptRow; yc + 0.5 * hOptRow; yc + 0.5 * hOptRow], 1, numel(xL));
-            patch(axB, Xv, Yv, cMid, "EdgeColor", "none", "FaceColor", "flat");
+            patch(axB, Xv, Yv, repmat(cMid, 4, 1), "EdgeColor", "flat", "LineWidth", 0.25, "FaceColor", "flat");
         end
         if numel(blk.rows) > 1
             for s = 1:numel(blk.rows)-1
@@ -397,7 +397,7 @@ function outPaths = generate_optima_spectra_summary(options)
             idxAn = max(1, min(nAnCmap, round(1 + ((cAn - (-4)) / 4.0) * (nAnCmap - 1))));
             cAnRGB = reshape(anCmap(idxAn, :), 1, numel(xL), 3);
             YvAn = repmat([ys - 0.5 * hStripRow; ys - 0.5 * hStripRow; ys + 0.5 * hStripRow; ys + 0.5 * hStripRow], 1, numel(xL));
-            patch(axB, Xv, YvAn, cAnRGB, "EdgeColor", "none", "FaceColor", "flat");
+            patch(axB, Xv, YvAn, repmat(cAnRGB, 4, 1, 1), "EdgeColor", "flat", "LineWidth", 0.25, "FaceColor", "flat");
         end
 
         yTopBlk = blk.yBlockTop;
@@ -498,7 +498,7 @@ function outPaths = generate_optima_spectra_summary(options)
     xEdgesS = linspace(cLimEEV(1), cLimEEV(2), nCmapS + 1);
     for ic = 1:nCmapS
         patch(axCbEEV, [xEdgesS(ic), xEdgesS(ic+1), xEdgesS(ic+1), xEdgesS(ic)], [0, 0, 1, 1], ...
-            continuousCmap(ic, :), "EdgeColor", "none");
+            continuousCmap(ic, :), "EdgeColor", continuousCmap(ic, :), "LineWidth", 0.25);
     end
     xlim(axCbEEV, cLimEEV);
     ylim(axCbEEV, [0, 1]);
@@ -524,7 +524,7 @@ function outPaths = generate_optima_spectra_summary(options)
     xEdgesR = linspace(-4, 0, nAnCmap + 1);
     for ic = 1:nAnCmap
         patch(axCbRam, [xEdgesR(ic), xEdgesR(ic+1), xEdgesR(ic+1), xEdgesR(ic)], [0, 0, 1, 1], ...
-            anCmap(ic, :), "EdgeColor", "none");
+            anCmap(ic, :), "EdgeColor", anCmap(ic, :), "LineWidth", 0.25);
     end
     xlim(axCbRam, [-4, 0]);
     ylim(axCbRam, [0, 1]);

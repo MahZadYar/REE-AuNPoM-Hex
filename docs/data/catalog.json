@@ -1739,8 +1739,8 @@
           "caption": "Refined-mesh 3D near-field modal profile for basin 0|1 (Sub-diffractive dipolar gap mode). P = 658.63 nm, D = 390.2 nm, P̃_L = 0.839, φ = 0.592.",
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>0|1</strong> (Sub-diffractive dipolar gap mode). Optimal laser-line geometry: $P = 658.63\\,\\mathrm{nm}$, $D = 390.2\\,\\mathrm{nm}$, $\\tilde{P}_L = 0.839$, $\\phi = 0.592$.",
           "scriptPkg": "nearfield-3d",
-          "sizeMb": 1.56,
-          "srcMb": 6.52,
+          "sizeMb": 1.55,
+          "srcMb": 6.51,
           "savedPct": 76.1,
           "basinSlug": "01",
           "meta": [
@@ -1772,8 +1772,8 @@
           "caption": "Refined-mesh 3D near-field modal profile for basin 1|0 (First-order lattice mode (n_p = 0)). P = 887.2 nm, D = 205.82 nm, P̃_L = 1.13, φ = 0.232.",
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|0</strong> (First-order lattice mode (n_p = 0)). Optimal laser-line geometry: $P = 887.2\\,\\mathrm{nm}$, $D = 205.82\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.13$, $\\phi = 0.232$.",
           "scriptPkg": "nearfield-3d",
-          "sizeMb": 3.3,
-          "srcMb": 13.03,
+          "sizeMb": 3.29,
+          "srcMb": 12.98,
           "savedPct": 74.7,
           "basinSlug": "10",
           "meta": [
@@ -1805,8 +1805,8 @@
           "caption": "Refined-mesh 3D near-field modal profile for basin 1|1 (First-order hybridized mode (n_p = 1)). P = 897.66 nm, D = 285.22 nm, P̃_L = 1.144, φ = 0.318.",
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|1</strong> (First-order hybridized mode (n_p = 1)). Optimal laser-line geometry: $P = 897.66\\,\\mathrm{nm}$, $D = 285.22\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.144$, $\\phi = 0.318$.",
           "scriptPkg": "nearfield-3d",
-          "sizeMb": 4.25,
-          "srcMb": 15.68,
+          "sizeMb": 4.23,
+          "srcMb": 15.6,
           "savedPct": 72.9,
           "basinSlug": "11",
           "meta": [
@@ -1844,7 +1844,7 @@
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|2−</strong> (Lower-packing in-phase twin (n_p = 2)). Optimal laser-line geometry: $P = 872.76\\,\\mathrm{nm}$, $D = 500.82\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.112$, $\\phi = 0.574$.",
           "scriptPkg": "nearfield-3d",
           "sizeMb": 3.87,
-          "srcMb": 14.64,
+          "srcMb": 14.65,
           "savedPct": 73.6,
           "basinSlug": "12m",
           "meta": [
@@ -1881,8 +1881,8 @@
           "caption": "Refined-mesh 3D near-field modal profile for basin 1|2+ (Upper-packing out-of-phase twin (n_p = 2)). P = 861.23 nm, D = 534.44 nm, P̃_L = 1.097, φ = 0.621.",
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|2+</strong> (Upper-packing out-of-phase twin (n_p = 2)). Optimal laser-line geometry: $P = 861.23\\,\\mathrm{nm}$, $D = 534.44\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.097$, $\\phi = 0.621$.",
           "scriptPkg": "nearfield-3d",
-          "sizeMb": 3.45,
-          "srcMb": 13.24,
+          "sizeMb": 3.44,
+          "srcMb": 13.19,
           "savedPct": 73.9,
           "basinSlug": "12p",
           "meta": [
@@ -1919,8 +1919,8 @@
           "caption": "Refined-mesh 3D near-field modal profile for basin 1|3− (Lower-packing sharp RA_L twin (n_p = 3)). P = 904.5 nm, D = 747.72 nm, P̃_L = 1.152, φ = 0.827.",
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|3−</strong> (Lower-packing sharp RA_L twin (n_p = 3)). Optimal laser-line geometry: $P = 904.5\\,\\mathrm{nm}$, $D = 747.72\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.152$, $\\phi = 0.827$.",
           "scriptPkg": "nearfield-3d",
-          "sizeMb": 4.65,
-          "srcMb": 17.79,
+          "sizeMb": 4.61,
+          "srcMb": 17.66,
           "savedPct": 73.9,
           "basinSlug": "13m",
           "meta": [
@@ -1995,8 +1995,8 @@
           "caption": "Refined-mesh 3D near-field modal profile for basin 2|2 (Super-Rayleigh higher-order mode (n_p = 2)). P = 1256.12 nm, D = 512.08 nm, P̃_L = 1.6, φ = 0.408.",
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>2|2</strong> (Super-Rayleigh higher-order mode (n_p = 2)). Optimal laser-line geometry: $P = 1256.12\\,\\mathrm{nm}$, $D = 512.08\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.6$, $\\phi = 0.408$.",
           "scriptPkg": "nearfield-3d",
-          "sizeMb": 4.1,
-          "srcMb": 16.1,
+          "sizeMb": 4.11,
+          "srcMb": 16.12,
           "savedPct": 74.5,
           "basinSlug": "22",
           "meta": [
@@ -2033,8 +2033,8 @@
           "caption": "Refined-mesh 3D near-field modal profile for basin 2|3 (Flagship broadband double-resonant basin (n_p = 3)). P = 1236.18 nm, D = 720.4 nm, P̃_L = 1.575, φ = 0.583.",
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>2|3</strong> (Flagship broadband double-resonant basin (n_p = 3)). Optimal laser-line geometry: $P = 1236.18\\,\\mathrm{nm}$, $D = 720.4\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.575$, $\\phi = 0.583$.",
           "scriptPkg": "nearfield-3d",
-          "sizeMb": 3.73,
-          "srcMb": 15.03,
+          "sizeMb": 3.72,
+          "srcMb": 15.02,
           "savedPct": 75.2,
           "basinSlug": "23",
           "meta": [
@@ -2072,7 +2072,7 @@
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>2|4</strong> (Super-Rayleigh multipolar mode (n_p = 4)). Optimal laser-line geometry: $P = 1159.68\\,\\mathrm{nm}$, $D = 950.76\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.477$, $\\phi = 0.82$.",
           "scriptPkg": "nearfield-3d",
           "sizeMb": 3.17,
-          "srcMb": 13.17,
+          "srcMb": 13.15,
           "savedPct": 75.9,
           "basinSlug": "24",
           "meta": [
@@ -2109,9 +2109,9 @@
           "caption": "Refined-mesh 3D near-field modal profile for basin 2|5 (High-packing constraint-bound mode (n_p = 5)). P = 1112.78 nm, D = 1090.34 nm, P̃_L = 1.418, φ = 0.98.",
           "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>2|5</strong> (High-packing constraint-bound mode (n_p = 5)). Optimal laser-line geometry: $P = 1112.78\\,\\mathrm{nm}$, $D = 1090.34\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.418$, $\\phi = 0.98$.",
           "scriptPkg": "nearfield-3d",
-          "sizeMb": 2.76,
-          "srcMb": 11.87,
-          "savedPct": 76.7,
+          "sizeMb": 2.75,
+          "srcMb": 11.82,
+          "savedPct": 76.8,
           "basinSlug": "25",
           "meta": [
             "P = 1112.78 nm",
@@ -3118,7 +3118,7 @@
       "image": "assets/figures/metric-landscapes-proxies-dual-frame.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-proxies-dual-frame.pdf",
       "format": "pdf",
-      "sizeKb": 3509.5
+      "sizeKb": 3510.1
     },
     {
       "id": "fig-landscapes-analytes-selected",
@@ -3154,7 +3154,7 @@
       "image": "assets/figures/optima-spectra-summary.pdf",
       "darkImage": "assets/figures/dark/optima-spectra-summary.pdf",
       "format": "pdf",
-      "sizeKb": 498.3
+      "sizeKb": 1168.8
     },
     {
       "id": "fig-ranking-matrix",
@@ -3478,7 +3478,7 @@
       "image": "assets/figures/metric-landscapes-abs-laser.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-abs-laser.pdf",
       "format": "pdf",
-      "sizeKb": 648.6
+      "sizeKb": 929.9
     },
     {
       "id": "fig-si-atlas-eev-laser",
@@ -3496,7 +3496,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-laser.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-laser.pdf",
       "format": "pdf",
-      "sizeKb": 1179.0
+      "sizeKb": 1456.4
     },
     {
       "id": "fig-si-atlas-eev-broad",
@@ -3514,7 +3514,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-broad.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-broad.pdf",
       "format": "pdf",
-      "sizeKb": 592.8
+      "sizeKb": 869.9
     },
     {
       "id": "fig-si-atlas-sf6",
@@ -3532,7 +3532,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-sf6.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-sf6.pdf",
       "format": "pdf",
-      "sizeKb": 694.4
+      "sizeKb": 1005.0
     },
     {
       "id": "fig-si-atlas-so2",
@@ -3550,7 +3550,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-so2.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-so2.pdf",
       "format": "pdf",
-      "sizeKb": 676.2
+      "sizeKb": 984.4
     },
     {
       "id": "fig-si-atlas-co2",
@@ -3568,7 +3568,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-co2.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-co2.pdf",
       "format": "pdf",
-      "sizeKb": 676.8
+      "sizeKb": 984.8
     },
     {
       "id": "fig-si-atlas-c2h2",
@@ -3586,7 +3586,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-c2h2.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-c2h2.pdf",
       "format": "pdf",
-      "sizeKb": 673.6
+      "sizeKb": 981.8
     },
     {
       "id": "fig-si-atlas-h2s",
@@ -3604,7 +3604,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-h2s.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-h2s.pdf",
       "format": "pdf",
-      "sizeKb": 682.5
+      "sizeKb": 988.6
     },
     {
       "id": "fig-si-atlas-ch4",
@@ -3622,7 +3622,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-ch4.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-ch4.pdf",
       "format": "pdf",
-      "sizeKb": 653.1
+      "sizeKb": 963.7
     },
     {
       "id": "fig-si-atlas-c2h4",
@@ -3640,7 +3640,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-c2h4.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-c2h4.pdf",
       "format": "pdf",
-      "sizeKb": 642.1
+      "sizeKb": 954.0
     },
     {
       "id": "fig-si-atlas-nh3",
@@ -3658,7 +3658,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-nh3.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-nh3.pdf",
       "format": "pdf",
-      "sizeKb": 636.4
+      "sizeKb": 946.1
     },
     {
       "id": "fig-si-atlas-h2o",
@@ -3676,7 +3676,7 @@
       "image": "assets/figures/metric-landscapes-ee-v-h2o.pdf",
       "darkImage": "assets/figures/dark/metric-landscapes-ee-v-h2o.pdf",
       "format": "pdf",
-      "sizeKb": 630.9
+      "sizeKb": 940.5
     },
     {
       "id": "fig-si-adaptive-spectral-fem",
@@ -3785,6 +3785,23 @@
       "darkImage": "assets/figures/dark/ibc-film-and-au-dispersion-audit.pdf",
       "format": "pdf",
       "sizeKb": 58.3
+    },
+    {
+      "id": "fig-si-gap-and-support",
+      "tag": "Fig. S35",
+      "order": 35,
+      "kind": "si",
+      "group": "SI Numerical Verification (S31–S33)",
+      "stem": "gap-and-support-realism-audit",
+      "title": "Gap-height sensitivity, mechanical-support controls, and bottom-facet realism across F1 (1|3^-), F2/F2b (2|3), and F4...",
+      "caption": "Gap-height sensitivity, mechanical-support controls, and bottom-facet realism across F1 (1|3^-), F2/F2b (2|3), and F4 (1|3^+; 726/726 passive solves, ρ = 0 inside solids). (a) Fixed-wavelength open-air gap-height scaling (h_gap [2, 10] nm, _10-makima curves with raw COMSOL knots; gold band marks 0.5 nm around nominal 5 nm). (b) Retention of open-air 5 nm EE_V under a localized r_ped = 30 nm SiO2 nanopedestal (n = 1.454), comparing the post-hoc D2 steric mask (blue) against full-wave peak-recovered (teal) and fixed-wavelength (gold) simulations. (c) Crevice exclusion (d_vdW = 0, 0.5, 1.0 nm) and double-precision 2× mesh parity checks on continuous 5.2 nm SiO2 and Al2O3 spacers; purple percentages denote fraction surviving at d_vdW = 0.5 nm. (d) Cross-support peak-recovered EE_V^pk retention relative to open-air 5 nm across all four benchmarks (note F1 5.2 nm SiO2 quenched Fano dip marked \"dip\"). (e) Full Stokes EE_V(Δν̃) spectra (_10-makima with raw knots) for F1 (blue) and broadband-optimal F2b (purple) in open air (solid), on a 30 nm SiO2 pedestal (dashed), and on a continuous 5.2 nm SiO2 spacer (dotted). (f) Apples-to-apples broadband EE_V^broad across F1, F2b, and F4 for open air, 30 nm SiO2 pedestal, and un-retuned 5.2 nm SiO2 spacer; gold diamonds mark d_vdW = 0.5 nm exclusion on F2b.",
+      "captionHtml": "<strong>Gap-height sensitivity, mechanical-support controls, and bottom-facet realism across </strong>$\\text{F1}$ ($\\text{1|3}^-$), $\\text{F2}$/$\\text{F2b}$ ($\\text{2|3}$), and $\\text{F4}$ ($\\text{1|3}^+$; $726/726$ passive solves, $\\rho = 0$ inside solids).\n <strong>(a)</strong>&nbsp;Fixed-wavelength open-air gap-height scaling ($h_{\\text{gap}} \\in [2, 10]\\,\\text{nm}$, $\\log_{10}$-<code>makima</code> curves with raw COMSOL knots; gold band marks $\\pm 0.5\\,\\text{nm}$ around nominal $5\\,\\text{nm}$).\n <strong>(b)</strong>&nbsp;Retention of open-air $5\\,\\text{nm}$ $\\mathrm{EE}_V$ under a localized $r_{\\text{ped}} = 30\\,\\text{nm}$ $\\mathrm{SiO_{2}}$ nanopedestal ($n = 1.454$), comparing the post-hoc <code>D2</code> steric mask (blue) against full-wave peak-recovered (teal) and fixed-wavelength (gold) simulations.\n <strong>(c)</strong>&nbsp;Crevice exclusion ($d_{\\text{vdW}} = 0, 0.5, 1.0\\,\\text{nm}$) and double-precision $2\\times$ mesh parity checks on continuous $5.2\\,\\text{nm}$ $\\mathrm{SiO_{2}}$ and $\\mathrm{Al_{2}O_{3}}$ spacers; purple percentages denote fraction surviving at $d_{\\text{vdW}} = 0.5\\,\\text{nm}$.\n <strong>(d)</strong>&nbsp;Cross-support peak-recovered $\\mathrm{EE}_V^{\\text{pk}}$ retention relative to open-air $5\\,\\text{nm}$ across all four benchmarks (note $\\text{F1}$ $5.2\\,\\text{nm}$ $\\mathrm{SiO_{2}}$ quenched Fano dip marked &ldquo;dip&rdquo;).\n <strong>(e)</strong>&nbsp;Full Stokes $\\mathrm{EE}_V(\\Delta\\tilde{\\nu})$ spectra ($\\log_{10}$-<code>makima</code> with raw knots) for $\\text{F1}$ (blue) and broadband-optimal $\\text{F2b}$ (purple) in open air (solid), on a $30\\,\\text{nm}$ $\\mathrm{SiO_{2}}$ pedestal (dashed), and on a continuous $5.2\\,\\text{nm}$ $\\mathrm{SiO_{2}}$ spacer (dotted).\n <strong>(f)</strong>&nbsp;Apples-to-apples broadband $\\mathrm{EE}_V^{\\text{broad}}$ across $\\text{F1}$, $\\text{F2b}$, and $\\text{F4}$ for open air, $30\\,\\text{nm}$ $\\mathrm{SiO_{2}}$ pedestal, and un-retuned $5.2\\,\\text{nm}$ $\\mathrm{SiO_{2}}$ spacer; gold diamonds mark $d_{\\text{vdW}} = 0.5\\,\\text{nm}$ exclusion on $\\text{F2b}$.",
+      "scriptPkg": "metric-landscapes",
+      "sourceTex": "S05.tex",
+      "mediaFile": "gap-and-support-realism-audit.pdf",
+      "image": "assets/figures/gap-and-support-realism-audit.pdf",
+      "format": "pdf",
+      "sizeKb": 56.1
     }
   ],
   "movies": [
@@ -4142,8 +4159,8 @@
         "diffractionOrder": 0,
         "note": "Sub-diffractive dipolar gap mode",
         "file": "assets/models/nearfield-3d/nearfield-3d-01.glb",
-        "sizeMb": 1.56,
-        "srcMb": 6.52,
+        "sizeMb": 1.55,
+        "srcMb": 6.51,
         "savedPct": 76.1,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>0|1</strong> (Sub-diffractive dipolar gap mode). Optimal laser-line geometry: $P = 658.63\\,\\mathrm{nm}$, $D = 390.2\\,\\mathrm{nm}$, $\\tilde{P}_L = 0.839$, $\\phi = 0.592$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 0|1 (Sub-diffractive dipolar gap mode). P = 658.63 nm, D = 390.2 nm, P̃_L = 0.839, φ = 0.592.",
@@ -4159,8 +4176,8 @@
         "diffractionOrder": 1,
         "note": "First-order lattice mode (n_p = 0)",
         "file": "assets/models/nearfield-3d/nearfield-3d-10.glb",
-        "sizeMb": 3.3,
-        "srcMb": 13.03,
+        "sizeMb": 3.29,
+        "srcMb": 12.98,
         "savedPct": 74.7,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|0</strong> (First-order lattice mode (n_p = 0)). Optimal laser-line geometry: $P = 887.2\\,\\mathrm{nm}$, $D = 205.82\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.13$, $\\phi = 0.232$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 1|0 (First-order lattice mode (n_p = 0)). P = 887.2 nm, D = 205.82 nm, P̃_L = 1.13, φ = 0.232.",
@@ -4176,8 +4193,8 @@
         "diffractionOrder": 1,
         "note": "First-order hybridized mode (n_p = 1)",
         "file": "assets/models/nearfield-3d/nearfield-3d-11.glb",
-        "sizeMb": 4.25,
-        "srcMb": 15.68,
+        "sizeMb": 4.23,
+        "srcMb": 15.6,
         "savedPct": 72.9,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|1</strong> (First-order hybridized mode (n_p = 1)). Optimal laser-line geometry: $P = 897.66\\,\\mathrm{nm}$, $D = 285.22\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.144$, $\\phi = 0.318$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 1|1 (First-order hybridized mode (n_p = 1)). P = 897.66 nm, D = 285.22 nm, P̃_L = 1.144, φ = 0.318.",
@@ -4194,7 +4211,7 @@
         "note": "Lower-packing in-phase twin (n_p = 2)",
         "file": "assets/models/nearfield-3d/nearfield-3d-12m.glb",
         "sizeMb": 3.87,
-        "srcMb": 14.64,
+        "srcMb": 14.65,
         "savedPct": 73.6,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|2−</strong> (Lower-packing in-phase twin (n_p = 2)). Optimal laser-line geometry: $P = 872.76\\,\\mathrm{nm}$, $D = 500.82\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.112$, $\\phi = 0.574$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 1|2− (Lower-packing in-phase twin (n_p = 2)). P = 872.76 nm, D = 500.82 nm, P̃_L = 1.112, φ = 0.574.",
@@ -4210,8 +4227,8 @@
         "diffractionOrder": 1,
         "note": "Upper-packing out-of-phase twin (n_p = 2)",
         "file": "assets/models/nearfield-3d/nearfield-3d-12p.glb",
-        "sizeMb": 3.45,
-        "srcMb": 13.24,
+        "sizeMb": 3.44,
+        "srcMb": 13.19,
         "savedPct": 73.9,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|2+</strong> (Upper-packing out-of-phase twin (n_p = 2)). Optimal laser-line geometry: $P = 861.23\\,\\mathrm{nm}$, $D = 534.44\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.097$, $\\phi = 0.621$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 1|2+ (Upper-packing out-of-phase twin (n_p = 2)). P = 861.23 nm, D = 534.44 nm, P̃_L = 1.097, φ = 0.621.",
@@ -4227,8 +4244,8 @@
         "diffractionOrder": 1,
         "note": "Lower-packing sharp RA_L twin (n_p = 3)",
         "file": "assets/models/nearfield-3d/nearfield-3d-13m.glb",
-        "sizeMb": 4.65,
-        "srcMb": 17.79,
+        "sizeMb": 4.61,
+        "srcMb": 17.66,
         "savedPct": 73.9,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>1|3−</strong> (Lower-packing sharp RA_L twin (n_p = 3)). Optimal laser-line geometry: $P = 904.5\\,\\mathrm{nm}$, $D = 747.72\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.152$, $\\phi = 0.827$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 1|3− (Lower-packing sharp RA_L twin (n_p = 3)). P = 904.5 nm, D = 747.72 nm, P̃_L = 1.152, φ = 0.827.",
@@ -4261,8 +4278,8 @@
         "diffractionOrder": 2,
         "note": "Super-Rayleigh higher-order mode (n_p = 2)",
         "file": "assets/models/nearfield-3d/nearfield-3d-22.glb",
-        "sizeMb": 4.1,
-        "srcMb": 16.1,
+        "sizeMb": 4.11,
+        "srcMb": 16.12,
         "savedPct": 74.5,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>2|2</strong> (Super-Rayleigh higher-order mode (n_p = 2)). Optimal laser-line geometry: $P = 1256.12\\,\\mathrm{nm}$, $D = 512.08\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.6$, $\\phi = 0.408$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 2|2 (Super-Rayleigh higher-order mode (n_p = 2)). P = 1256.12 nm, D = 512.08 nm, P̃_L = 1.6, φ = 0.408.",
@@ -4278,8 +4295,8 @@
         "diffractionOrder": 2,
         "note": "Flagship broadband double-resonant basin (n_p = 3)",
         "file": "assets/models/nearfield-3d/nearfield-3d-23.glb",
-        "sizeMb": 3.73,
-        "srcMb": 15.03,
+        "sizeMb": 3.72,
+        "srcMb": 15.02,
         "savedPct": 75.2,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>2|3</strong> (Flagship broadband double-resonant basin (n_p = 3)). Optimal laser-line geometry: $P = 1236.18\\,\\mathrm{nm}$, $D = 720.4\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.575$, $\\phi = 0.583$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 2|3 (Flagship broadband double-resonant basin (n_p = 3)). P = 1236.18 nm, D = 720.4 nm, P̃_L = 1.575, φ = 0.583.",
@@ -4296,7 +4313,7 @@
         "note": "Super-Rayleigh multipolar mode (n_p = 4)",
         "file": "assets/models/nearfield-3d/nearfield-3d-24.glb",
         "sizeMb": 3.17,
-        "srcMb": 13.17,
+        "srcMb": 13.15,
         "savedPct": 75.9,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>2|4</strong> (Super-Rayleigh multipolar mode (n_p = 4)). Optimal laser-line geometry: $P = 1159.68\\,\\mathrm{nm}$, $D = 950.76\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.477$, $\\phi = 0.82$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 2|4 (Super-Rayleigh multipolar mode (n_p = 4)). P = 1159.68 nm, D = 950.76 nm, P̃_L = 1.477, φ = 0.82.",
@@ -4312,9 +4329,9 @@
         "diffractionOrder": 2,
         "note": "High-packing constraint-bound mode (n_p = 5)",
         "file": "assets/models/nearfield-3d/nearfield-3d-25.glb",
-        "sizeMb": 2.76,
-        "srcMb": 11.87,
-        "savedPct": 76.7,
+        "sizeMb": 2.75,
+        "srcMb": 11.82,
+        "savedPct": 76.8,
         "captionHtml": "Refined-mesh COMSOL~6.4 3D volumetric near-field modal profile for basin <strong>2|5</strong> (High-packing constraint-bound mode (n_p = 5)). Optimal laser-line geometry: $P = 1112.78\\,\\mathrm{nm}$, $D = 1090.34\\,\\mathrm{nm}$, $\\tilde{P}_L = 1.418$, $\\phi = 0.98$.",
         "caption": "Refined-mesh 3D near-field modal profile for basin 2|5 (High-packing constraint-bound mode (n_p = 5)). P = 1112.78 nm, D = 1090.34 nm, P̃_L = 1.418, φ = 0.98.",
         "periodNm": 1112.78,
@@ -4462,8 +4479,8 @@
       }
     ],
     "compressionSummary": {
-      "totalSrcMb": 1102.74,
-      "totalDstMb": 407.23,
+      "totalSrcMb": 1102.39,
+      "totalDstMb": 407.15,
       "totalSavedPct": 63.1
     }
   }

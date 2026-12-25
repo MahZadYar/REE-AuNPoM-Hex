@@ -206,6 +206,16 @@ FRONT_NEIGHBOR_DIRS: tuple[tuple[float, float], ...] = (
     (-0.8660254037844386, -0.5),
 )
 
+HEX_7_SHIFTS: tuple[tuple[float, float], ...] = (
+    (0.0, 0.0),
+    (0.0, 1.0),
+    (0.0, -1.0),
+    (0.8660254037844386, 0.5),
+    (0.8660254037844386, -0.5),
+    (-0.8660254037844386, 0.5),
+    (-0.8660254037844386, -0.5),
+)
+
 
 def clip_surface_to_kept_neighbors(
     sp_dense: np.ndarray,
@@ -371,25 +381,64 @@ def trace_3d_streamlines(
     pts_sub = pts_sub[uniq_idx]
     vec_sub = vec_sub[uniq_idx]
 
-    print(f"[stream3d] Building fast 3D lookup grid from {len(pts_sub)} air nodes...", flush=True)
-    pt_tree = cKDTree(pts_sub)
+    # Build deduplicated 7-cell periodic point cloud with averaged boundary vectors
+    pts_pad = np.vstack([
+        pts_sub + np.array([sx * p_lam, sy * p_lam, 0.0], dtype=np.float64)
+        for sx, sy in HEX_7_SHIFTS
+    ])
+    vec_pad = np.vstack([vec_sub for _ in HEX_7_SHIFTS])
+    keys_pad = np.round(pts_pad, 5)
+    _, u_idx_pad, inv_pad = np.unique(keys_pad, axis=0, return_index=True, return_inverse=True)
+    pts_pad_u = pts_pad[u_idx_pad]
+    cnt_pad = np.bincount(inv_pad).astype(np.float64)
+    vec_pad_u = np.zeros((len(u_idx_pad), 4), dtype=np.float64)
+    for c_idx in range(4):
+        np.add.at(vec_pad_u[:, c_idx], inv_pad, vec_pad[:, c_idx])
+        vec_pad_u[:, c_idx] /= cnt_pad
+
+    print(f"[stream3d] Building periodic (f1, f2, z) lookup grid from {len(pts_pad_u)} 7-cell nodes...", flush=True)
+    pt_tree = cKDTree(pts_pad_u)
     rad_hex = p_lam / np.sqrt(3.0)
-    nx, ny, nz = 64, 64, 96
-    gx = np.linspace(-rad_hex, rad_hex, nx)
-    gy = np.linspace(-rad_hex, rad_hex, ny)
+    a1y = p_lam
+    a2x = 0.8660254037844386 * p_lam
+    a2y = 0.5 * p_lam
+    n1, n2, nz = 72, 72, 96
+    f1_grid = np.arange(n1, dtype=np.float64) / n1
+    f2_grid = np.arange(n2, dtype=np.float64) / n2
     gz = np.linspace(0.0, z_max_lam + 40.0 / LAM_L_NM, nz)
-    GX, GY, GZ = np.meshgrid(gx, gy, gz, indexing="ij")
-    gpts = np.column_stack([GX.ravel(), GY.ravel(), GZ.ravel()])
+    F1, F2, GZ = np.meshgrid(f1_grid, f2_grid, gz, indexing="ij")
+    gx_raw = F2.ravel() * a2x
+    gy_raw = F1.ravel() * a1y + F2.ravel() * a2y
+    # Wrap every lattice node into the central hexagon before IDW lookup so all neighbors are inside the 7-cell cloud
+    f2_w = gx_raw / a2x
+    f1_w = (gy_raw - f2_w * a2y) / a1y
+    f1_w -= np.round(f1_w)
+    f2_w -= np.round(f2_w)
+    xw_g = f2_w * a2x
+    yw_g = f1_w * a1y + f2_w * a2y
+    best_r2 = xw_g * xw_g + yw_g * yw_g
+    bx_g = xw_g.copy()
+    by_g = yw_g.copy()
+    for sx in (-1, 0, 1):
+        for sy in (-1, 0, 1):
+            if sx == 0 and sy == 0:
+                continue
+            tx = xw_g + sy * a2x
+            ty = yw_g + sx * a1y + sy * a2y
+            r2 = tx * tx + ty * ty
+            better = r2 < best_r2
+            best_r2 = np.where(better, r2, best_r2)
+            bx_g = np.where(better, tx, bx_g)
+            by_g = np.where(better, ty, by_g)
+    gpts = np.column_stack([bx_g, by_g, GZ.ravel()])
     dists, idxs = pt_tree.query(gpts, k=6, workers=-1)
     w = 1.0 / np.maximum(dists, 1e-5) ** 2
     w /= np.sum(w, axis=1, keepdims=True)
-    grid_vals = np.sum(vec_sub[idxs] * w[:, :, None], axis=1).reshape(nx, ny, nz, 4)
+    grid_vals = np.sum(vec_pad_u[idxs] * w[:, :, None], axis=1).reshape(n1, n2, nz, 4)
 
-    dx_g = float(gx[1] - gx[0])
-    dy_g = float(gy[1] - gy[0])
     dz_g = float(gz[1] - gz[0])
-    x0_g, y0_g, z0_g = float(gx[0]), float(gy[0]), float(gz[0])
-    print("[stream3d] Grid ready.", flush=True)
+    z0_g = float(gz[0])
+    print("[stream3d] Periodic grid ready.", flush=True)
 
     def _wrap_to_hex(x: float, y: float) -> tuple[float, float]:
         """Wrap (x, y) into the COMSOL central hexagonal cell (flat edges y=+-P/2, corners x=+-P/sqrt(3))."""
@@ -416,20 +465,33 @@ def trace_3d_streamlines(
         return float(bx), float(by)
 
     def _sample_grid(pt: np.ndarray) -> np.ndarray:
-        xw, yw = _wrap_to_hex(float(pt[0]), float(pt[1]))
-        fx = (xw - x0_g) / dx_g
-        fy = (yw - y0_g) / dy_g
-        fz = (pt[2] - z0_g) / dz_g
-        if fx < 0 or fx >= nx - 1 or fy < 0 or fy >= ny - 1 or fz < 0 or fz >= nz - 1:
+        f2 = float(pt[0]) / a2x
+        f1 = (float(pt[1]) - f2 * a2y) / a1y
+        u1 = f1 - np.floor(f1)
+        u2 = f2 - np.floor(f2)
+        if u1 < 0.0 or u1 >= 1.0:
+            u1 = 0.0
+        if u2 < 0.0 or u2 >= 1.0:
+            u2 = 0.0
+        s1 = u1 * n1
+        s2 = u2 * n2
+        i1 = int(s1) % n1
+        i2 = int(s2) % n2
+        i1p = (i1 + 1) % n1
+        i2p = (i2 + 1) % n2
+        t1 = s1 - np.floor(s1)
+        t2 = s2 - np.floor(s2)
+        fz = (float(pt[2]) - z0_g) / dz_g
+        if fz < 0.0 or fz >= nz - 1:
             return np.array([np.nan, np.nan, np.nan, np.nan])
-        ix, iy, iz = int(fx), int(fy), int(fz)
-        tx, ty, tz = fx - ix, fy - iy, fz - iz
-        c00 = grid_vals[ix, iy, iz] * (1.0 - tx) + grid_vals[ix + 1, iy, iz] * tx
-        c01 = grid_vals[ix, iy, iz + 1] * (1.0 - tx) + grid_vals[ix + 1, iy, iz + 1] * tx
-        c10 = grid_vals[ix, iy + 1, iz] * (1.0 - tx) + grid_vals[ix + 1, iy + 1, iz] * tx
-        c11 = grid_vals[ix, iy + 1, iz + 1] * (1.0 - tx) + grid_vals[ix + 1, iy + 1, iz + 1] * tx
-        c0 = c00 * (1.0 - ty) + c10 * ty
-        c1 = c01 * (1.0 - ty) + c11 * ty
+        iz = int(fz)
+        tz = fz - iz
+        c00 = grid_vals[i1, i2, iz] * (1.0 - t1) + grid_vals[i1p, i2, iz] * t1
+        c01 = grid_vals[i1, i2, iz + 1] * (1.0 - t1) + grid_vals[i1p, i2, iz + 1] * t1
+        c10 = grid_vals[i1, i2p, iz] * (1.0 - t1) + grid_vals[i1p, i2p, iz] * t1
+        c11 = grid_vals[i1, i2p, iz + 1] * (1.0 - t1) + grid_vals[i1p, i2p, iz + 1] * t1
+        c0 = c00 * (1.0 - t2) + c10 * t2
+        c1 = c01 * (1.0 - t2) + c11 * t2
         return c0 * (1.0 - tz) + c1 * tz
 
     # Log-magnitude normalization matching [0.3, 30.0] colorbar
@@ -507,7 +569,7 @@ def trace_3d_streamlines(
     sd, si = pt_tree.query(base_seeds, k=6, workers=-1)
     sw = 1.0 / np.maximum(sd, 1e-5) ** 2
     sw /= np.sum(sw, axis=1, keepdims=True)
-    s_vals = np.sum(vec_sub[si] * sw[:, :, None], axis=1)
+    s_vals = np.sum(vec_pad_u[si] * sw[:, :, None], axis=1)
     s_ok = np.all(np.isfinite(s_vals), axis=1) & (s_vals[:, 3] > 0.15)
     main_seeds = base_seeds[s_ok]
     main_norm = s_vals[s_ok, 3]
@@ -673,8 +735,8 @@ def trace_3d_streamlines(
         kernel_src = r'''
         extern "C" __global__
         void rk4_stream_kernel(
-            const float* __restrict__ grid, int nx, int ny, int nz,
-            float x0_g, float y0_g, float z0_g, float dx_g, float dy_g, float dz_g,
+            const float* __restrict__ grid, int n1, int n2, int nz,
+            float z0_g, float dz_g,
             float p_lam, float r_lam, float z_center, float z_max_lam, float lam_l,
             float log_lo, float log_hi, float d_min, float d_max, float gamma,
             const float* __restrict__ seeds, int N, float sign_val, int max_steps,
@@ -741,26 +803,39 @@ def trace_3d_streamlines(
             };
 
             auto sample_dir = [&](float x, float y, float z, float& vx, float& vy, float& vz, float& nmag) -> bool {
-                float xw, yw;
-                wrap_hex(x, y, xw, yw);
-                float fx = (xw - x0_g) / dx_g;
-                float fy = (yw - y0_g) / dy_g;
+                float a1y = p_lam;
+                float a2x = 0.8660254037844386f * p_lam;
+                float a2y = 0.5f * p_lam;
+                float f2 = x / a2x;
+                float f1 = (y - f2 * a2y) / a1y;
+                float u1 = f1 - floorf(f1);
+                float u2 = f2 - floorf(f2);
+                if (u1 < 0.0f || u1 >= 1.0f) u1 = 0.0f;
+                if (u2 < 0.0f || u2 >= 1.0f) u2 = 0.0f;
+                float s1 = u1 * (float)n1;
+                float s2 = u2 * (float)n2;
+                int i1 = ((int)s1) % n1;
+                int i2 = ((int)s2) % n2;
+                int i1p = (i1 + 1) % n1;
+                int i2p = (i2 + 1) % n2;
+                float t1 = s1 - floorf(s1);
+                float t2 = s2 - floorf(s2);
                 float fz = (z - z0_g) / dz_g;
-                if (fx < 0.0f || fx >= nx - 1 || fy < 0.0f || fy >= ny - 1 || fz < 0.0f || fz >= nz - 1) return false;
-                int ix = (int)fx, iy = (int)fy, iz = (int)fz;
-                float tx = fx - ix, ty = fy - iy, tz = fz - iz;
+                if (fz < 0.0f || fz >= nz - 1) return false;
+                int iz = (int)fz;
+                float tz = fz - iz;
                 float out4[4];
-                int s00 = ((ix * ny + iy) * nz + iz) * 4;
-                int s10 = (((ix + 1) * ny + iy) * nz + iz) * 4;
-                int s01 = ((ix * ny + (iy + 1)) * nz + iz) * 4;
-                int s11 = (((ix + 1) * ny + (iy + 1)) * nz + iz) * 4;
+                int s00 = ((i1  * n2 + i2 ) * nz + iz) * 4;
+                int s10 = ((i1p * n2 + i2 ) * nz + iz) * 4;
+                int s01 = ((i1  * n2 + i2p) * nz + iz) * 4;
+                int s11 = ((i1p * n2 + i2p) * nz + iz) * 4;
                 for (int c = 0; c < 4; ++c) {
-                    float c00 = grid[s00 + c] * (1.0f - tx) + grid[s10 + c] * tx;
-                    float c01 = grid[s00 + 4 + c] * (1.0f - tx) + grid[s10 + 4 + c] * tx;
-                    float c10 = grid[s01 + c] * (1.0f - tx) + grid[s11 + c] * tx;
-                    float c11 = grid[s01 + 4 + c] * (1.0f - tx) + grid[s11 + 4 + c] * tx;
-                    float c0 = c00 * (1.0f - ty) + c10 * ty;
-                    float c1 = c01 * (1.0f - ty) + c11 * ty;
+                    float c00 = grid[s00 + c] * (1.0f - t1) + grid[s10 + c] * t1;
+                    float c01 = grid[s00 + 4 + c] * (1.0f - t1) + grid[s10 + 4 + c] * t1;
+                    float c10 = grid[s01 + c] * (1.0f - t1) + grid[s11 + c] * t1;
+                    float c11 = grid[s01 + 4 + c] * (1.0f - t1) + grid[s11 + 4 + c] * t1;
+                    float c0 = c00 * (1.0f - t2) + c10 * t2;
+                    float c1 = c01 * (1.0f - t2) + c11 * t2;
                     out4[c] = c0 * (1.0f - tz) + c1 * tz;
                 }
                 if (!isfinite(out4[0]) || !isfinite(out4[1]) || !isfinite(out4[2]) || !isfinite(out4[3])) return false;
@@ -858,9 +933,8 @@ def trace_3d_streamlines(
         kern(
             (blocks,), (threads,),
             (
-                g_gpu, np.int32(nx), np.int32(ny), np.int32(nz),
-                np.float32(x0_g), np.float32(y0_g), np.float32(z0_g),
-                np.float32(dx_g), np.float32(dy_g), np.float32(dz_g),
+                g_gpu, np.int32(n1), np.int32(n2), np.int32(nz),
+                np.float32(z0_g), np.float32(dz_g),
                 np.float32(p_lam), np.float32(r_lam), np.float32(z_center),
                 np.float32(z_max_lam), np.float32(LAM_L_NM),
                 np.float32(log_lo), np.float32(log_hi),
@@ -1330,6 +1404,7 @@ def subdivide_and_blur_surface(
     norm_e: np.ndarray,
     r_nm: float,
     z_shift: float,
+    p_lam: float,
     n_subdiv: int = 2,
     blur_sigma_nm: float = 12.0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -1375,22 +1450,37 @@ def subdivide_and_blur_surface(
         log_e = np.asarray(new_loge, dtype=np.float64)
         t = np.asarray(new_tris, dtype=np.uint32)
 
-    # Gentle Gaussian blur separately on Au mirror (z <= 1.5 nm) and Au sphere (z > 1.5 nm)
+    # Gentle Gaussian blur separately on Au mirror (z <= 1.5 nm, periodic 7-cell) and Au sphere (z > 1.5 nm)
     blurred_loge = log_e.copy()
     z_split = 1.5 / LAM_L_NM
-    for mask in (v[:, 2] <= z_split, v[:, 2] > z_split):
+    for is_mirror, mask in ((True, v[:, 2] <= z_split), (False, v[:, 2] > z_split)):
         idxs = np.where(mask)[0]
         if len(idxs) < 4:
             continue
         pts_m = v[idxs]
         vals_m = log_e[idxs]
-        tree_m = cKDTree(pts_m)
-        dists, nbrs = tree_m.query(pts_m, k=min(18, len(idxs)), distance_upper_bound=3.0 * blur_sigma_nm)
-        valid = np.isfinite(dists) & (nbrs < len(idxs))
+        if is_mirror:
+            pts_pad = np.vstack([
+                pts_m + np.array([sx * p_lam, sy * p_lam, 0.0], dtype=np.float64)
+                for sx, sy in HEX_7_SHIFTS
+            ])
+            vals_pad = np.concatenate([vals_m for _ in HEX_7_SHIFTS])
+            keys_m = np.round(pts_pad, 5)
+            _, u_m, inv_m = np.unique(keys_m, axis=0, return_index=True, return_inverse=True)
+            pts_ref = pts_pad[u_m]
+            vals_ref = np.zeros(len(u_m), dtype=np.float64)
+            np.add.at(vals_ref, inv_m, vals_pad)
+            vals_ref /= np.bincount(inv_m).astype(np.float64)
+        else:
+            pts_ref = pts_m
+            vals_ref = vals_m
+        tree_m = cKDTree(pts_ref)
+        dists, nbrs = tree_m.query(pts_m, k=min(18, len(pts_ref)), distance_upper_bound=3.0 * blur_sigma_nm)
+        valid = np.isfinite(dists) & (nbrs < len(pts_ref))
         w = np.where(valid, np.exp(-0.5 * (np.where(valid, dists, 0.0) / blur_sigma_nm) ** 2), 0.0)
         w_sum = np.maximum(np.sum(w, axis=1), 1e-12)
         safe_nbrs = np.where(valid, nbrs, 0)
-        blurred_loge[idxs] = np.sum(w * vals_m[safe_nbrs], axis=1) / w_sum
+        blurred_loge[idxs] = np.sum(w * vals_ref[safe_nbrs], axis=1) / w_sum
 
     print(f"[surface] Subdivided & blurred surface -> {len(v)} verts, {len(t)} tris.", flush=True)
     return v, t, (10.0 ** blurred_loge)
@@ -1443,7 +1533,7 @@ def build_for_slug(slug: str, z_max_stream: float = 2200.0) -> Path:
     # then rotate 90 deg around COMSOL Z-axis -> glTF Y-up (-y, z, -x)
     sp[:, 2] += z_shift_lam
     sp_dense, st_dense, snorm_blur = subdivide_and_blur_surface(
-        sp, st, snorm, r_nm=r_lam, z_shift=z_shift_lam, n_subdiv=2, blur_sigma_nm=12.0 / LAM_L_NM
+        sp, st, snorm, r_nm=r_lam, z_shift=z_shift_lam, p_lam=p_lam, n_subdiv=2, blur_sigma_nm=12.0 / LAM_L_NM
     )
     # Main cell surface (OPAQUE, depthWrite=true -> zero transparency/depth-sorting glitches)
     surf_pos_gltf = np.column_stack([-sp_dense[:, 1], sp_dense[:, 2], -sp_dense[:, 0]]).astype(np.float32)

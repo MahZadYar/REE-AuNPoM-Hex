@@ -1022,7 +1022,7 @@ function out = localGenerateIndividualFigure( ...
         if any(isfinite(rowVals))
             cMid = 0.5 * (rowVals(1:end-1) + rowVals(2:end));
             Yv = repmat([b - 0.5; b - 0.5; b + 0.5; b + 0.5], 1, numel(xL));
-            patch(axS, Xv, Yv, cMid, "EdgeColor", "none", "FaceColor", "flat");
+            patch(axS, Xv, Yv, repmat(cMid, 4, 1), "EdgeColor", "flat", "LineWidth", 0.25, "FaceColor", "flat");
         end
     end
     colormap(axS, continuousCmap);
@@ -1173,7 +1173,7 @@ function out = localGenerateIndividualFigure( ...
     xEdgesS = linspace(unifiedClim(1), unifiedClim(2), nCmapS + 1);
     for ic = 1:nCmapS
         patch(axCbS, [xEdgesS(ic), xEdgesS(ic+1), xEdgesS(ic+1), xEdgesS(ic)], [0, 0, 1, 1], ...
-            continuousCmap(ic, :), "EdgeColor", "none");
+            continuousCmap(ic, :), "EdgeColor", continuousCmap(ic, :), "LineWidth", 0.25);
     end
     xlim(axCbS, unifiedClim);
     ylim(axCbS, [0, 1]);
@@ -1237,7 +1237,7 @@ function out = localGenerateIndividualFigure( ...
         XvRef = [xRefL; xRefR; xRefR; xRefL];
         YvRef = repmat([0; 0; 1; 1], 1, numel(xRefL));
         cRef  = 0.5 * (anLog(1:end-1) + anLog(2:end));
-        patch(axRef, XvRef, YvRef, cRef, "EdgeColor", "none", "FaceColor", "flat");
+        patch(axRef, XvRef, YvRef, repmat(cRef, 4, 1), "EdgeColor", "flat", "LineWidth", 0.25, "FaceColor", "flat");
         colormap(axRef, anCmap);
         clim(axRef, [-4, 0]);
         xlim(axRef, [0, 4200]);
@@ -1268,7 +1268,7 @@ function out = localGenerateIndividualFigure( ...
         xEdgesR = linspace(-4, 0, nAnCmap + 1);
         for ic = 1:nAnCmap
             patch(axCbRam, [xEdgesR(ic), xEdgesR(ic+1), xEdgesR(ic+1), xEdgesR(ic)], [0, 0, 1, 1], ...
-                anCmap(ic, :), "EdgeColor", "none");
+                anCmap(ic, :), "EdgeColor", anCmap(ic, :), "LineWidth", 0.25);
         end
         xlim(axCbRam, [-4, 0]);
         ylim(axCbRam, [0, 1]);

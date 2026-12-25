@@ -48,7 +48,7 @@ function applyTheme(theme, { persist = true, emit = true } = {}) {
 }
 
 function initTheme() {
-  let initial = "light";
+  let initial = "dark";
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === "dark" || saved === "light") initial = saved;
