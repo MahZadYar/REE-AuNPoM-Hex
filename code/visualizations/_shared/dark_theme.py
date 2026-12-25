@@ -170,6 +170,9 @@ def _is_field_or_heatmap_axes(ax: plt.Axes) -> bool:
     for coll in ax.collections:
         if isinstance(coll, (QuadMesh, PolyCollection)) and coll.get_array() is not None:
             return True
+        # Catch tripcolor(..., shading="gouraud") TriMesh & any other colormapped mesh collection
+        if not isinstance(coll, PathCollection) and hasattr(coll, "get_array") and coll.get_array() is not None:
+            return True
     fc = ax.get_facecolor()
     try:
         rgba = mcolors.to_rgba(fc)
