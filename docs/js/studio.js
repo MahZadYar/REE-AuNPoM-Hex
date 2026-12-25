@@ -597,10 +597,27 @@ function renderCaptionPanel(entry, activeVar) {
   }
 }
 
+let lastTrackedViewKey = "";
+
+function trackStudioView(entry, activeVar) {
+  const key = `${entry.id}::${activeVar.id}`;
+  if (key === lastTrackedViewKey) return;
+  lastTrackedViewKey = key;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: "studio_view",
+    entry_id: entry.id,
+    variation_id: activeVar.id,
+    media_type: activeVar.mediaType,
+    asset_title: activeVar.title || entry.title,
+  });
+}
+
 function renderActiveStage({ preserveCamera = false } = {}) {
   const entry = getEntry();
   const activeVar = getVar(entry);
   if (!entry || !activeVar) return;
+  trackStudioView(entry, activeVar);
 
   entryBadge.textContent = entry.badge;
   entryTitle.textContent = entry.title;
