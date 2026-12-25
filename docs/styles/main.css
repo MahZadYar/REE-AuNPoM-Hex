@@ -1454,6 +1454,10 @@ code, pre {
   background: transparent;
   overflow: hidden;
   display: grid;
+  grid-template-columns: 1fr;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: pan-y;
 }
 
 .compare-layer {
@@ -1461,8 +1465,9 @@ code, pre {
   position: relative;
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  pointer-events: none;
 }
 
 .compare-layer img,
@@ -1478,9 +1483,11 @@ code, pre {
   top: 0;
   bottom: 0;
   width: 2px;
+  transform: translateX(-50%);
   background: var(--color-b50);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
   cursor: ew-resize;
+  pointer-events: auto;
   z-index: 8;
 }
 

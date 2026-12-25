@@ -751,7 +751,7 @@ function apply2dView(entry, activeVar) {
     activePdfUrl = null;
     pdfLoadingPill.style.display = "none";
     stage2dInner.style.display = "none";
-    compareWrap.style.display = "flex";
+    compareWrap.style.display = "grid";
     if (!state.compareVarId || state.compareVarId === activeVar.id) {
       const alt = entry.variations.find((v) => v.mediaType === "image" && v.id !== activeVar.id);
       state.compareVarId = alt ? alt.id : activeVar.id;
@@ -833,11 +833,17 @@ function applyCompareView(entry, activeVar) {
 }
 
 function updateSplitCurtain(pct) {
-  state.splitPct = Math.max(5, Math.min(95, pct));
+  state.splitPct = Math.max(2, Math.min(98, pct));
   compareLayerA.style.clipPath = `inset(0 ${100 - state.splitPct}% 0 0)`;
   compareLayerB.style.clipPath = `inset(0 0 0 ${state.splitPct}%)`;
   compareDivider.style.left = `${state.splitPct}%`;
   compareDivider.setAttribute("aria-valuenow", String(Math.round(state.splitPct)));
+}
+
+function setSplitFromClientX(clientX) {
+  const rect = compareWrap.getBoundingClientRect();
+  const pct = ((clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+  updateSplitCurtain(pct);
 }
 
 function toggleCompareMode() {
@@ -893,14 +899,13 @@ stage2d.addEventListener("pointerdown", (e) => {
   stage2d.setPointerCapture?.(e.pointerId);
 });
 
+window.addEventListener("pointermove", (e) => {
+  if (!state.isSlidingSplit) return;
+  setSplitFromClientX(e.clientX);
+});
+
 stage2d.addEventListener("pointermove", (e) => {
-  if (state.isSlidingSplit) {
-    const rect = compareWrap.getBoundingClientRect();
-    const pct = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
-    updateSplitCurtain(pct);
-    return;
-  }
-  if (!state.isDragging) return;
+  if (state.isSlidingSplit || !state.isDragging) return;
   state.panX = state.dragPanX0 + (e.clientX - state.dragStartX);
   state.panY = state.dragPanY0 + (e.clientY - state.dragStartY);
   applyZoomTransform();
@@ -915,15 +920,31 @@ window.addEventListener("pointerup", stopDrag);
 window.addEventListener("pointercancel", stopDrag);
 
 compareDivider.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
   e.stopPropagation();
   state.isSlidingSplit = true;
+  setSplitFromClientX(e.clientX);
   compareDivider.setPointerCapture?.(e.pointerId);
 });
 
-compareWrap.addEventListener("click", (e) => {
+compareDivider.addEventListener("keydown", (e) => {
   if (!state.compareMode) return;
-  const rect = compareWrap.getBoundingClientRect();
-  updateSplitCurtain(((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100);
+  const step = e.shiftKey ? 10 : 2;
+  if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    updateSplitCurtain(state.splitPct - step);
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    updateSplitCurtain(state.splitPct + step);
+  }
+});
+
+compareWrap.addEventListener("pointerdown", (e) => {
+  if (!state.compareMode) return;
+  e.preventDefault();
+  state.isSlidingSplit = true;
+  setSplitFromClientX(e.clientX);
+  compareWrap.setPointerCapture?.(e.pointerId);
 });
 
 // =============================================================================
