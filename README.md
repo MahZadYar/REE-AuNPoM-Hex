@@ -1,6 +1,6 @@
-# REE-AuNPoM-Hex — Interactive Companion Showcase & Figure Code
+# Visual Companion: Raman Enhancement Efficacy
 
-[![Live Showcase](https://img.shields.io/badge/Live_Showcase-GitHub_Pages-27928d.svg)](https://mahzadyar.github.io/REE-AuNPoM-Hex/)
+[![Visual Companion](https://img.shields.io/badge/Visual_Companion-GitHub_Pages-27928d.svg)](https://mahzadyar.github.io/REE-AuNPoM-Hex/)
 [![ACS Nano](https://img.shields.io/badge/Paper-ACS_Nano_Gold_OA_(CC_BY_4.0)-c9942c.svg)](#citation)
 [![ASSTEROID](https://img.shields.io/badge/Software-MahZadYar%2FASSTEROID-241ec3.svg)](https://github.com/MahZadYar/ASSTEROID)
 [![Lean 4](https://img.shields.io/badge/Formal_Proofs-84_Theorems_(0_sorry)-7f00e0.svg)](https://mahzadyar.github.io/REE-AuNPoM-Hex/theory.html)
@@ -19,7 +19,7 @@ Interactive companion web suite and paper-specific visualization/table generatio
 | :--- | :--- | :--- |
 | **1. Research-Agnostic Software** | [GitHub `MahZadYar/ASSTEROID`](https://github.com/MahZadYar/ASSTEROID) · Zenodo DOI #1 *(pending tag)* | General-purpose MATLAB simulation, adaptive sampling, physics-guided dual-frame neural surrogate (`ray_tensor`), watershed optimization, and GUI visualization engine. |
 | **2. Canonical Data & Formal Proofs** | Zenodo DOI #2 *(pending release)* | `REE-AuNPoM-Hex_database.mat`, hierarchical `REE-AuNPoM-Hex_dataset.h5`, CSV/JSON exports, COMSOL `.mph`, clean raw FEM sweeps, audits, and Lean 4 formal proof suite (84 theorems, zero `sorry`). |
-| **3. Interactive Companion & Plot Code** | **This Repository** · [GitHub Pages](https://mahzadyar.github.io/REE-AuNPoM-Hex/) | 4-page Light/Dark companion suite: **Visual Studio** (66 transparent vector figures + SVG schematic in both light & dark themes, 4 Full-HD dual-frame movies with a 9-gas Raman scrubber, 19 interactive 3D WebGL models), **Formulas & Theory Atlas**, **Canonical Data Tables**, and all figure/table generation scripts. |
+| **3. Visual Companion & Plot Code** | **This Repository** (`REE-AuNPoM-Hex`) · [GitHub Pages](https://mahzadyar.github.io/REE-AuNPoM-Hex/) | 4-page Light/Dark Visual Companion: **Visual Studio** (66 transparent vector figures + SVG schematic in both light & dark themes, 4 Full-HD dual-frame movies with a 9-gas Raman scrubber, 19 interactive 3D WebGL models), **Formulas & Theory**, **Canonical Data Tables**, and all figure/table generation scripts. |
 
 ---
 
@@ -41,7 +41,7 @@ Interactive companion web suite and paper-specific visualization/table generatio
 ├── docs/                           # GitHub Pages publishing root (zero build step)
 │   ├── index.html                  # Overview, TOC graphic, 3-pillar portal & BibTeX
 │   ├── studio.html                 # Unified Visual Studio (PDF.js + MP4 + Three.js WebGL)
-│   ├── theory.html                 # Interactive KaTeX Formula & Lean 4 Theory Atlas
+│   ├── theory.html                 # Interactive KaTeX Formulas & Lean 4 Formal Theory
 │   ├── tables.html                 # Sortable/filterable Canonical Data Tables Explorer
 │   ├── favicon.svg                 # OKHSL hexagonal Au NPoM icon
 │   ├── styles/                     # OKHSL palette.css + Light/Dark (G20/G10/G30) main.css
