@@ -1,0 +1,606 @@
+\documentclass[border={0.5pt 2pt 0.5pt 2pt}]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.misc}
+\usepackage{amsmath}
+\PassOptionsToPackage{no-math}{fontspec}
+\usepackage[sfdefault,lining,scaled=0.88]{FiraSans}
+\usepackage[usefilenames,Scale=0.88,mathrm=sym,mathbf=sym]{firamath-otf}
+\setmathfont{FiraMath-Bold.otf}[version=bold, Scale=0.88]
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\astNetDiagSyncMath}{%
+  \ifdefstring{\f@series}{b}{\mathversion{bold}}{%
+    \ifdefstring{\f@series}{bx}{\mathversion{bold}}{\mathversion{normal}}}%
+}
+\appto\bfseries{\astNetDiagSyncMath}
+\appto\mdseries{\astNetDiagSyncMath}
+\appto\normalfont{\astNetDiagSyncMath}
+\makeatother
+\renewcommand{\texttt}[1]{{\textsf{#1}}}
+\AtBeginDocument{\let\mathbf\symbfup}
+\usepackage{tcolorbox}
+\tcbset{on line, boxsep=0pt, left=1.8pt, right=1.8pt, top=1.0pt, bottom=1.0pt, boxrule=0.45pt, arc=1.5pt}
+\newcommand{\mBox}[1]{\tcbox[colback=white, colframe=asGray!60]{#1}}
+\newcommand{\mBoxBlue}[1]{\tcbox[colback=white, colframe=asGray!60, coltext=asBlue]{#1}}
+\newcommand{\mBoxPurple}[1]{\tcbox[colback=white, colframe=asGray!60, coltext=asPurpleDark]{#1}}
+\newcommand{\mBoxTeal}[1]{\tcbox[colback=white, colframe=asGray!60, coltext=asTealDark]{#1}}
+
+
+\begin{document}%
+\pgfdeclarelayer{fg}%
+\pgfsetlayers{background,main,fg}%
+\begin{tikzpicture}[
+  >={Triangle[length=5.2pt, width=4.4pt]},
+  line cap=round,
+  line join=round,
+  unit/.initial=0.2cm,
+  % ------------------------------------------------------------------------
+  % OKHSL Layer Palette (palette.json):
+  % - Inputs & Outputs: Gray
+  % - Fully Connected (FC): Purple (B50)
+  % - Normalizations (LN): Blue (A40)
+  % - Activations (GELU, tanh, Sigmoid, Softplus): Gold (D70)
+  % - Operations (Add, Mult, Slice, Concat, Pack, Unpack, Mean, Scale): Teal (C60/C40)
+  % ------------------------------------------------------------------------
+  Gray/.style={draw=asGray, fill=asGrayTint, text=asGrayDark},
+  Purple/.style={draw=asPurple, fill=asPurpleTint, text=asPurpleDark},
+  Blue/.style={draw=asBlue, fill=asBlueTint, text=asBlueDark},
+  Gold/.style={draw=asGold, fill=asGoldTint, text=asGoldDark},
+  Teal/.style={draw=asTeal, fill=asTealTint, text=asTealDark},
+  % ------------------------------------------------------------------------
+  % Standardized Node Styles (strict integer multiples of 1 unit = 0.20 cm)
+  % ------------------------------------------------------------------------
+  layerBox/.style={
+    draw, rounded corners=2pt, line width=0.7pt,
+    align=center, inner sep=1.4pt,
+    minimum width=3.00cm, minimum height=0.60cm,
+    font=\fontsize{8.0}{9.4}\selectfont
+  },
+  layerCompact/.style={
+    draw, rounded corners=2pt, line width=0.68pt,
+    align=center, inner sep=0.7pt,
+    minimum width=2.00cm, minimum height=0.60cm,
+    font=\fontsize{7.1}{8.0}\selectfont
+  },
+  opCircle/.style={
+    circle, draw, line width=0.85pt,
+    align=center, inner sep=0pt, minimum size=0.40cm,
+    font=\fontsize{12.0}{12.0}\selectfont
+  },
+  opLabel/.style={
+    font=\fontsize{6.0}{6.8}\selectfont, text=asTealDark, inner sep=1pt
+  },
+  vectorBox/.style={
+    draw, rectangle, rounded corners=2pt, line width=0.9pt,
+    align=center, inner sep=2.5pt, minimum height=0.60cm,
+    font=\fontsize{9}{11}\selectfont
+  },
+  cardBox/.style={
+    draw, rounded corners=3.5pt, line width=0.75pt,
+    align=center, inner sep=3.2pt,
+    font=\fontsize{9}{11}\selectfont
+  },
+  subCard/.style={
+    draw=asGray!65, rounded corners=3pt, line width=0.65pt
+  },
+  % ------------------------------------------------------------------------
+  % Signal Wire Semantics (Default + Series A/B/C):
+  % - wire:     Spectral / Primary Tensor Flow (Black)
+  % - wirePump: Static Laser Frame (lambda_L) & Shared CBT Tensor (Series A Blue)
+  % - wireDisp: Dispersion Vector d in R^32 (Series B Purple)
+  % - wireGate: Scalar Shift Gate tanh(s) (Series C Teal, solid)
+  % ------------------------------------------------------------------------
+  wire/.style={->, line width=0.95pt, draw=black},
+  wirePump/.style={->, line width=0.95pt, draw=asBlue},
+  wireDisp/.style={->, line width=0.95pt, draw=asPurple},
+  wireGate/.style={->, line width=0.95pt, draw=asTeal},
+  stageHeader/.style={
+    font=\fontsize{9.6}{11.4}\selectfont, text=asGrayDark, align=center
+  },
+  subHeader/.style={
+    font=\fontsize{8.0}{9.4}\selectfont, text=asGrayDark, align=center
+  }
+]
+
+% ------------------------------------------------------------------------
+% Precise OKHSL Color Definitions (palette.json)
+% ------------------------------------------------------------------------
+\definecolor{asGray}{HTML}{484848}       % G40
+\definecolor{asGrayTint}{HTML}{F8F8F8}   % G98
+\definecolor{asGrayDark}{HTML}{0B0B0B}   % G15
+
+\definecolor{asPurple}{HTML}{7F00E0}     % B50 Anchor
+\definecolor{asPurpleTint}{HTML}{F1EBFF} % B95
+\definecolor{asPurpleDark}{HTML}{1F003E} % B20
+
+\definecolor{asBlue}{HTML}{241EC3}       % A40 Anchor
+\definecolor{asBlueTint}{HTML}{D1DDFF}   % A90
+\definecolor{asBlueDark}{HTML}{080050}   % A20
+
+\definecolor{asGold}{HTML}{C9942C}       % D70 Anchor
+\definecolor{asGoldTint}{HTML}{FFF8EB}   % D98
+\definecolor{asGoldDark}{HTML}{5F4100}   % D40
+
+\definecolor{asTeal}{HTML}{27928D}       % C60 Anchor
+\definecolor{asTealTint}{HTML}{E4FFFC}   % C98
+\definecolor{asTealDark}{HTML}{005350}   % C40 (Ops/Utility text & labels)
+
+\definecolor{grpBgInput}{HTML}{FFFFFF}    % W
+\definecolor{grpBorderInput}{HTML}{BEBEBE} % G80
+\definecolor{grpBgBlock}{HTML}{FFFFFF}    % W
+\definecolor{grpBorderBlock}{HTML}{BEBEBE} % G80
+
+% Crisp two-line label macro: layer name bold, [###] regular, code name 6.0 pt regular
+\newcommand{\ly}[2]{#1\\[-0.4pt]\fontsize{6.0}{6.8}\selectfont\texttt{#2}}
+
+% Strict outer bounding box matching outermost wires (X=0.00 to X=18.00)
+\useasboundingbox (-0.04, -0.16) rectangle (18.04, -21.64);
+
+% ========================================================================
+% 0. OVERARCHING MAIN TITLE (Bold, centered at X = 9.00; subtitle removed)
+% ========================================================================
+\node[anchor=north, align=center, font=\fontsize{10.4}{12.0}\selectfont\bfseries, text=asGrayDark] (main_title) at (9.00, -0.16) {
+  Co-Moving Dual-Frame Neural Surrogate Architecture (\texttt{ray\_tensor}) for SERS Metasurfaces
+};
+
+% ========================================================================
+% STAGE 1: DUAL-FRAME INPUT PREPROCESSING (X in [0.20, 6.40], Y in [-0.80, -8.80])
+% Gained 4u (0.80 cm) from Block 2 -> inv_box expanded to 3.20 cm with normal 8.2pt font
+% ========================================================================
+\node[stageHeader] (hdr_s1) at (3.30, -1.10) {1. Dual-Frame Input Preprocessing};
+
+% Deterministic box heights (3.00 cm + 0.20 + 3.20 cm + 0.20 + 0.60 cm + 0.20 = 7.40 cm)
+\node[cardBox, Gray, minimum width=5.80cm, minimum height=3.00cm, text width=5.55cm, inner sep=2.4pt] (raw_box) at (3.30, -2.90) {
+  \centering Raw Design \& Spectral Inputs\\[0.4pt]
+  {\fontsize{7.2}{8.4}\selectfont\textcolor{asGray}{($\lambda_L = 0.785\,\mu\mathrm{m},\; h_{\text{gap}} = 5\,\mathrm{nm}$)}}\\[1.5pt]
+  \fontsize{8.2}{9.8}\selectfont
+  \renewcommand{\arraystretch}{1.02}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+    \mBoxBlue{$P\,[\mu\mathrm{m}]$} & \textcolor{asBlue}{Lattice Period} \\
+    \mBoxBlue{$r\,[\mu\mathrm{m}]$} & \textcolor{asBlue}{Particle Radius} \\
+    \mBox{$\lambda_R\,[\mu\mathrm{m}]$} & Evaluated Wavelength \\
+    \mBoxPurple{$n(\lambda_R)$} & \textcolor{asPurpleDark}{Au Refractive Index ($\mathrm{Re}$)} \\
+    \mBoxPurple{$k(\lambda_R)$} & \textcolor{asPurpleDark}{Au Extinction Coefficient ($\mathrm{Im}$)}
+  \end{tabular*}
+};
+
+\node[cardBox, Gray, minimum width=5.80cm, minimum height=3.20cm, text width=5.60cm, inner sep=2.2pt] (inv_box) at (3.30, -6.20) {
+  \centering Co-Moving Physics Invariants (\texttt{v4\_ray})\\[0.6pt]
+  {\fontsize{6.35}{7.4}\selectfont\textcolor{asGray}{Pooled Laser/Scattering $z$-score ($(\mu,\sigma)_{1,4},(\mu,\sigma)_{2,5}$), $\mu(s)=0$}}\\[2.0pt]
+  \fontsize{8.0}{9.6}\selectfont
+  \renewcommand{\arraystretch}{1.20}
+  \newcommand{\fidx}[1]{{\fontsize{6.4}{7.2}\selectfont\textcolor{asGray}{#1:}\,}}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l l l @{}}
+    \textcolor{asBlue}{Static Laser ($\lambda_L$)} & Scattering ($\lambda_R$) & \textcolor{asPurpleDark}{Dispersion} \\
+    \mBoxBlue{\fidx{1}$\ln(P/\lambda_L)$} & \mBox{\fidx{4}$\ln(P/\lambda_R)$} & \mBoxPurple{\fidx{7}$\varepsilon_1 = n^2{-}k^2$} \\
+    \mBoxBlue{\fidx{2}$\ln(r/\lambda_L)$} & \mBox{\fidx{5}$\ln(r/\lambda_R)$} & \mBoxPurple{\fidx{8}$\varepsilon_2 = 2nk$} \\
+    \mBox{\fidx{3}$\ln(1{-}2r/P)$} & \mBoxTeal{\fidx{6}$s = \ln(\lambda_R/\lambda_L)$} & \mBoxPurple{\fidx{9}$\ln(h_{\text{gap}}/r)$}
+  \end{tabular*}
+};
+
+% Exact 1-unit (0.20 cm) clearance below n_in (south at -8.60) before Block 1 closes (-8.80)
+\node[vectorBox, Gray, minimum width=5.80cm] (n_in) at (3.30, -8.30) {
+  Input Feature Vector $\mathbf{x} \in \mathbb{R}^9$ \quad \texttt{input}
+};
+
+\draw[wire] (raw_box.south) -- (inv_box.north);
+\draw[wire] (inv_box.south) -- (n_in.north);
+
+
+% ========================================================================
+% STAGE 2: CO-MOVING FRAMES & DISPERSION (X in [0.20, 6.40], Y in [-9.20, -16.80])
+% (2u gap [-8.80, -9.20] between Block 1 and Block 2; input trunk at Y = -9.00)
+% ========================================================================
+\node[stageHeader] (hdr_s2) at (3.30, -9.45) {2. Co-Moving Frames \& Dispersion};
+
+% --- Left Slices Track (X = 1.40 cm -> [0.40, 2.40]) ---
+\node[layerCompact, Teal]   (shift_slice)   at (1.40, -9.95)  {\ly{\textbf{Slice} [6]}{shift\_slice}};
+\node[layerCompact, Gold]   (shift_gate)    at (3.80, -9.95)  {\ly{\textbf{$\tanh$}}{shift\_gate}};
+\node[layerCompact, Teal]   (disp_slice)    at (1.40, -10.75) {\ly{\textbf{Slice} [6..9]}{disp\_slice}};
+\node[layerCompact, Teal]   (stokes_pr)     at (1.40, -12.35) {\ly{\textbf{Slice} [4,5]}{stokes\_pr\_slice}};
+\node[layerCompact, Teal]   (gap_slice)     at (1.40, -13.95) {\ly{\textbf{Slice} [3]}{gap\_slice}};
+\node[layerCompact, Teal]   (pump_slice)    at (1.40, -15.55) {\ly{\textbf{Slice} [1..3]}{pump\_slice}};
+
+% --- Center Warp & CBT Assembly Track (X = 2.60 & X = 3.80 cm) ---
+\node[opCircle, Teal]       (pr_warped)     at (2.60, -13.15) {$+$};
+\node[opLabel, below left=0pt and 1pt of pr_warped] {\texttt{stokes\_pr\_warped}};
+\node[opCircle, Teal]       (warp_mult)     at (3.80, -13.15) {$\odot$};
+\node[opLabel, above left=0pt and 0pt of warp_mult] {\texttt{warp\_mult}};
+\node[layerCompact, Teal]   (stokes_warped) at (2.60, -14.75) {\ly{\textbf{Concat} [3]}{stokes\_warped}};
+\node[layerCompact, Purple] (warp_fc)       at (3.80, -15.55) {\ly{\textbf{FC} [2] (0-init)}{warp\_fc}};
+\node[layerCompact, Teal]   (ray_pack)      at (2.60, -16.35) {\ly{\textbf{Pack} [3$\times$2]}{ray\_pack}};
+
+% --- Right Dispersion Track (X = 5.20 cm, pitch 0.80 cm -> exact 1u = 0.20 cm gaps) ---
+\node[layerCompact, Purple] (disp_fc1)    at (5.20, -10.75) {\ly{\textbf{FC} [32]}{disp\_fc1}};
+\node[layerCompact, Blue]   (disp_ln1)    at (5.20, -11.55) {\ly{\textbf{LN} [32]}{disp\_ln1}};
+\node[layerCompact, Gold]   (disp_act1)   at (5.20, -12.35) {\ly{\textbf{GELU}}{disp\_act1}};
+\node[layerCompact, Purple] (disp_fc2)    at (5.20, -13.15) {\ly{\textbf{FC} [32]}{disp\_fc2}};
+\node[layerCompact, Blue]   (disp_ln2)    at (5.20, -13.95) {\ly{\textbf{LN} [32]}{disp\_ln2}};
+\node[layerCompact, Gold]   (disp_act2)   at (5.20, -14.75) {\ly{\textbf{GELU}}{disp\_act2}};
+
+% Stage 2 input fan-out (horizontal bus at Y = -9.00 centered between Block 1 and Block 2)
+\draw[wire, rounded corners=2pt] (n_in.south) -- (3.30, -9.00) -- (0.00, -9.00) |- (shift_slice.west);
+\draw[wire, rounded corners=2pt] (n_in.south) -- (3.30, -9.00) -- (0.00, -9.00) |- (disp_slice.west);
+\draw[wire, rounded corners=2pt] (n_in.south) -- (3.30, -9.00) -- (0.00, -9.00) |- (stokes_pr.west);
+\draw[wire, rounded corners=2pt] (n_in.south) -- (3.30, -9.00) -- (0.00, -9.00) |- (gap_slice.west);
+\draw[wire, rounded corners=2pt] (n_in.south) -- (3.30, -9.00) -- (0.00, -9.00) |- (pump_slice.west);
+
+% Internal Left & Center Co-Moving Frame wiring
+\draw[wire, rounded corners=2pt]     (stokes_pr.south) -- (1.40, -13.15) -- (pr_warped.west);
+\draw[wire, rounded corners=2pt]     (gap_slice.south) -- (1.40, -14.75) -- (stokes_warped.west);
+\draw[wire]                          (warp_fc.north) -- (warp_mult.south);
+\draw[wire]                          (warp_mult.west) -- (pr_warped.east);
+\draw[wire]                          (pr_warped.south) -- (stokes_warped.north);
+\draw[wire]                          (stokes_warped.south) -- (ray_pack.north);
+\draw[wirePump, rounded corners=2pt] (pump_slice.south) -- (1.40, -16.35) -- (ray_pack.west);
+
+% Internal Shift Gate & Dispersion Track wiring
+\draw[wireGate]                      (shift_slice.east) -- (shift_gate.west);
+\draw[wireDisp]                      (disp_slice.east) -- (disp_fc1.west);
+\draw[wireDisp]                      (disp_fc1) -- (disp_ln1);
+\draw[wireDisp]                      (disp_ln1) -- (disp_act1);
+\draw[wireDisp]                      (disp_act1) -- (disp_fc2);
+\draw[wireDisp]                      (disp_fc2) -- (disp_ln2);
+\draw[wireDisp]                      (disp_ln2) -- (disp_act2);
+
+% Shift gate (south) -> warp_mult & dispersion (south) -> warp_fc
+\draw[wireGate]                      (shift_gate.south) -- (warp_mult.north);
+\draw[wireDisp, rounded corners=2pt] (disp_act2.south) -- (5.20, -15.55) -- (warp_fc.east);
+
+
+% ========================================================================
+% STAGE 3: WEIGHT-SHARED ATLAS ENCODER (X in [6.80, 11.80], Y in [-0.80, -6.80])
+% at_fc1/ab_fc1 top-aligned at Y = -1.40 (center -1.70) inline with raw_box!
+% ========================================================================
+\node[stageHeader] (hdr_s3) at (9.30, -1.10) {3. Weight-Shared Atlas Encoder};
+
+% Subcolumn 1 (X = 8.00, pitch 0.80 -> exact 1u gaps, north at -1.40)
+\node[layerCompact, Purple] (at_fc1)  at (8.00, -1.70) {\ly{\textbf{FC} [128]}{atlas\_fc1}};
+\node[layerCompact, Blue]   (at_ln1)  at (8.00, -2.50) {\ly{\textbf{LN} [128]}{atlas\_ln1}};
+\node[layerCompact, Gold]   (at_act1) at (8.00, -3.30) {\ly{\textbf{GELU}}{atlas\_act1}};
+\node[layerCompact, Purple] (at_fc2)  at (8.00, -4.10) {\ly{\textbf{FC} [256]}{atlas\_fc2}};
+\node[layerCompact, Blue]   (at_ln2)  at (8.00, -4.90) {\ly{\textbf{LN} [256]}{atlas\_ln2}};
+\node[layerCompact, Gold]   (at_act2) at (8.00, -5.70) {\ly{\textbf{GELU}}{atlas\_act2}};
+
+\draw[wirePump] (at_fc1) -- (at_ln1);
+\draw[wirePump] (at_ln1) -- (at_act1);
+\draw[wirePump] (at_act1) -- (at_fc2);
+\draw[wirePump] (at_fc2) -- (at_ln2);
+\draw[wirePump] (at_ln2) -- (at_act2);
+
+% Subcolumn 2 (ab_fc* at X = 10.60; ab_add at 9.80; label SE of ab_add; unp_* at 10.90)
+\node[layerCompact, Purple] (ab_fc1)  at (10.60, -1.70) {\ly{\textbf{FC} [256]}{atlas\_b1\_fc1}};
+\node[layerCompact, Blue]   (ab_ln1)  at (10.60, -2.50) {\ly{\textbf{LN} [256]}{atlas\_b1\_ln1}};
+\node[layerCompact, Gold]   (ab_act1) at (10.60, -3.30) {\ly{\textbf{GELU}}{atlas\_b1\_act1}};
+\node[layerCompact, Purple] (ab_fc2)  at (10.60, -4.10) {\ly{\textbf{FC} [256] (0-init)}{atlas\_b1\_fc2}};
+\node[opCircle, Teal]       (ab_add)  at (9.80,  -4.80) {$+$};
+\node[opLabel, below right=0pt and 1pt of ab_add] {\texttt{atlas\_b1\_add}};
+
+\node[layerCompact, Teal, minimum width=1.40cm, minimum height=0.60cm, font=\fontsize{6.0}{6.8}\selectfont] (unp_L)
+  at (10.90, -5.50) {\textbf{Unpack} $L$\\[0.2pt]\fontsize{5.0}{5.8}\selectfont\texttt{atlas\_unpack\_L}};
+\node[layerCompact, Teal, minimum width=1.40cm, minimum height=0.60cm, font=\fontsize{6.0}{6.8}\selectfont] (unp_R)
+  at (10.90, -6.30) {\textbf{Unpack} $R$\\[0.2pt]\fontsize{5.0}{5.8}\selectfont\texttt{atlas\_unpack\_R}};
+
+\draw[wirePump, rounded corners=2pt] (at_act2.east) -- (9.20, -5.70) -- (9.20, -1.70) -- (ab_fc1.west);
+\draw[wirePump, rounded corners=2pt] (at_act2.east) -- (9.20, -5.70) |- (ab_add.west);
+\draw[wirePump] (ab_fc1) -- (ab_ln1);
+\draw[wirePump] (ab_ln1) -- (ab_act1);
+\draw[wirePump] (ab_act1) -- (ab_fc2);
+\draw[wirePump, rounded corners=2pt] (ab_fc2.south) -- (10.60, -4.80) -- (ab_add.east);
+\draw[wirePump, rounded corners=2pt] (ab_add.south) -- (9.80, -5.50) -- (unp_L.west);
+\draw[wirePump, rounded corners=2pt] (ab_add.south) -- (9.80, -6.30) -- (unp_R.west);
+
+\node[align=right, font=\fontsize{6.2}{7.2}\selectfont, text=asBlue, anchor=east] (lbl_shared_cbt) at (9.56, -6.30)
+  {Shared \texttt{CBT} Tensor $\mathbf{G} = [\mathbf{g}_L, \mathbf{g}_R]$};
+\draw[draw=asBlue, line width=0.6pt, densely dotted] (lbl_shared_cbt.east) -- (9.80, -6.30);
+\fill[asBlue] (9.80, -6.30) circle (1.3pt);
+
+
+% ========================================================================
+% STAGE 4: PUMP-TARGET INTERACTION (X in [12.60, 17.80], Y in [-0.80, -6.80])
+% ps_had & bi_fc1 aligned with atlas_b1_ln1 at Y = -2.50; b{k}_int_add SW of bi_add
+% ========================================================================
+\node[stageHeader] (hdr_s4) at (15.20, -1.10) {4. Laser--Scattering Interaction};
+
+% Subcolumn 1 (X = 13.80, ps_had center-aligned with ps_cat & bi_fc1 at Y = -2.50)
+\node[opCircle, Teal]        (ps_had)   at (13.80, -2.50) {$\odot$};
+\node[opLabel, below left=0pt and 0pt of ps_had] {\texttt{ps\_hadamard}};
+\node[layerCompact, Teal, minimum height=0.60cm] (ps_cat) at (13.80, -3.30) {\ly{\textbf{Concat} [800]}{ps\_concat}};
+\node[layerCompact, Purple]  (int_fc0)  at (13.80, -4.10) {\ly{\textbf{FC} [256]}{int\_fc0}};
+\node[layerCompact, Blue]    (int_ln0)  at (13.80, -4.90) {\ly{\textbf{LN} [256]}{int\_ln0}};
+\node[layerCompact, Gold]    (int_act0) at (13.80, -5.70) {\ly{\textbf{GELU}}{int\_act0}};
+
+\draw[wire] (ps_had.south) -- (ps_cat.north);
+\draw[wire] (ps_cat) -- (int_fc0);
+\draw[wire] (int_fc0) -- (int_ln0);
+\draw[wire] (int_ln0) -- (int_act0);
+
+% Subcolumn 2 (X = 16.40, subCard [15.20, 17.60], pitch 0.80 -> exact 1u gaps)
+\node[layerCompact, Purple]  (bi_fc1)  at (16.40, -2.50) {\ly{\textbf{FC} [256]}{b\{k\}\_int\_fc1}};
+\node[layerCompact, Blue]    (bi_ln1)  at (16.40, -3.30) {\ly{\textbf{LN} [256]}{b\{k\}\_int\_ln1}};
+\node[layerCompact, Gold]    (bi_act1) at (16.40, -4.10) {\ly{\textbf{GELU}}{b\{k\}\_int\_act1}};
+\node[layerCompact, Purple]  (bi_fc2)  at (16.40, -4.90) {\ly{\textbf{FC} [256] (0-init)}{b\{k\}\_int\_fc2}};
+\node[opCircle, Teal]        (bi_add)  at (16.40, -5.70) {$+$};
+\node[opLabel, below left=0pt and 0pt of bi_add] {\texttt{b\{k\}\_int\_add}};
+
+\draw[subCard] (15.20, -2.00) rectangle (17.60, -6.40);
+\node[anchor=center, font=\fontsize{6.8}{8.0}\selectfont, text=asGray, fill=white, inner sep=1.2pt]
+  at (16.40, -2.00) {$\times 2$ Blocks ($k{=}1,2$)};
+
+\draw[wire, rounded corners=2pt] (int_act0.east) -- (15.00, -5.70) -- (15.00, -2.50) -- (bi_fc1.west);
+\draw[wire]                      (int_act0.east) -- (bi_add.west);
+\draw[wire] (bi_fc1) -- (bi_ln1);
+\draw[wire] (bi_ln1) -- (bi_act1);
+\draw[wire] (bi_act1) -- (bi_fc2);
+\draw[wire] (bi_fc2) -- (bi_add);
+
+
+% ========================================================================
+% INTER-STAGE CORRIDOR WIRING (Exact 1-unit = 0.20 cm spacing everywhere!)
+% ========================================================================
+\draw[wirePump, rounded corners=2pt] (ray_pack.east) -- (6.60, -16.35) -- (6.60, -1.70) -- (at_fc1.west);
+\begin{pgfonlayer}{fg}
+  \node[font=\fontsize{6.2}{7.2}\selectfont, text=asBlue, fill=white, inner sep=1.2pt, rounded corners=1.2pt]
+    at (5.00, -16.35) {\texttt{CBT} (Ch.--Batch--Time, $3{\times}2$)};
+\end{pgfonlayer}
+
+% g_L (X = 12.00) & g_R (X = 12.20) -> Stage 4 ps_hadamard & ps_concat
+\draw[wirePump, rounded corners=2pt] (unp_L.east) -- (12.00, -5.50)
+  -- (12.00, -2.00) -- (13.80, -2.00) -- (ps_had.north);
+\draw[wirePump, rounded corners=2pt] (unp_L.east) -- (12.00, -5.50)
+  -- (12.00, -3.10) -- ($(ps_cat.west) + (0, 0.20cm)$);
+
+\draw[wire, rounded corners=2pt] (unp_R.east) -- (12.20, -6.30)
+  -- (12.20, -2.50) -- (ps_had.west);
+\draw[wire, rounded corners=2pt] (unp_R.east) -- (12.20, -6.30)
+  -- (12.20, -3.30) -- (ps_cat.west);
+
+
+% ========================================================================
+% STAGE 5: PHYSICS-DECOUPLED READOUT HEADS (X in [7.20, 17.80], Y in [-7.80, -16.00])
+% Case A/B 1u up (-8.35); subCards & contents 2u up (-8.50); 1u extra above Sigmoid/Softplus (-14.00)
+% ========================================================================
+\draw[subCard] (7.40, -8.50) rectangle (12.40, -15.30);
+\draw[subCard] (12.60, -8.50) rectangle (17.60, -15.30);
+
+\begin{pgfonlayer}{fg}
+  \node[stageHeader, fill=grpBgBlock, inner sep=2.0pt, rounded corners=2pt]
+    (hdr_s5) at (12.50, -8.10) {5. Physics-Decoupled Readout Heads};
+  \node[subHeader, text=asGrayDark, fill=grpBgBlock, inner sep=1.0pt, rounded corners=2pt]
+    at (9.90, -8.35) {Case A: Single-Frequency ($i{=}1,2$)};
+  \node[subHeader, text=asBlue, fill=grpBgBlock, inner sep=1.0pt, rounded corners=2pt]
+    at (15.10, -8.35) {Case B: Two-Frequency ($i{=}3,4$)};
+\end{pgfonlayer}
+
+% --- CASE A: HEADS 1 & 2 (Abs, E^4_max) ---
+\node[layerCompact, Teal]   (ca_dcat) at (8.60, -9.00)  {\ly{\textbf{Concat} [288]}{h\{1,2\}\_disp\_cat}};
+\node[layerCompact, Purple] (ca_dfc1) at (8.60, -9.80)  {\ly{\textbf{FC} [32]}{h\{1,2\}\_disp\_fc1}};
+\node[layerCompact, Blue]   (ca_dln1) at (8.60, -10.60) {\ly{\textbf{LN} [32]}{h\{1,2\}\_disp\_ln1}};
+\node[layerCompact, Gold]   (ca_dact) at (8.60, -11.40) {\ly{\textbf{GELU}}{h\{1,2\}\_disp\_act1}};
+\node[layerCompact, Purple] (ca_dout) at (8.60, -12.20) {\ly{\textbf{FC} [1] (0-init)}{h\{1,2\}\_disp\_out}};
+\node[opCircle, Teal]       (ca_gate) at (8.60, -13.00) {$\odot$};
+\node[opLabel, below left=0pt and 0pt of ca_gate] {\texttt{h\{1,2\}\_disp\_gate}};
+
+\node[layerCompact, Purple] (ca_bfc1) at (11.20, -9.80)  {\ly{\textbf{FC} [128]}{h\{1,2\}\_base\_fc1}};
+\node[layerCompact, Blue]   (ca_bln1) at (11.20, -10.60) {\ly{\textbf{LN} [128]}{h\{1,2\}\_base\_ln1}};
+\node[layerCompact, Gold]   (ca_bact) at (11.20, -11.40) {\ly{\textbf{GELU}}{h\{1,2\}\_base\_act1}};
+\node[layerCompact, Purple] (ca_bout) at (11.20, -12.20) {\ly{\textbf{FC} [1]}{h\{1,2\}\_base\_out}};
+\node[opCircle, Teal]       (ca_add)  at (9.90, -13.00)  {$+$};
+\node[opLabel, above right=0pt and 0pt of ca_add] {\texttt{h\{1,2\}\_out}};
+
+\draw[wire] (ca_dcat) -- (ca_dfc1);
+\draw[wire] (ca_dfc1) -- (ca_dln1);
+\draw[wire] (ca_dln1) -- (ca_dact);
+\draw[wire] (ca_dact) -- (ca_dout);
+\draw[wire] (ca_dout) -- (ca_gate);
+\draw[wire] (ca_gate) -- (ca_add);
+\draw[wire] (ca_bfc1) -- (ca_bln1);
+\draw[wire] (ca_bln1) -- (ca_bact);
+\draw[wire] (ca_bact) -- (ca_bout);
+\draw[wire, rounded corners=2pt] (ca_bout.south) -- (11.20, -13.00) -- (ca_add.east);
+
+\node[layerCompact, Gold] (h1_bnd) at (8.60,  -14.00) {\ly{\textbf{Sigmoid}}{h1\_bound}};
+\node[layerCompact, Teal] (h1_scl) at (8.60,  -14.80) {\ly{\textbf{Scale + Offset}}{h1\_zscore}};
+\node[layerCompact, Gold] (h2_bnd) at (11.20, -14.00) {\ly{\textbf{Softplus}}{h2\_bound}};
+\node[layerCompact, Teal] (h2_scl) at (11.20, -14.80) {\ly{\textbf{Scale + Offset}}{h2\_zscore}};
+
+\node[subHeader] (lbl_h1) at (8.60,  -15.76) {Head 1: $\mathrm{Abs}$};
+\node[subHeader] (lbl_h2) at (11.20, -15.76) {Head 2: $E^4_{\max}$};
+
+\draw[wire, rounded corners=2pt] (ca_add.south) -- (9.90, -13.45) -| (h1_bnd.north);
+\draw[wire, rounded corners=2pt] (ca_add.south) -- (9.90, -13.45) -| (h2_bnd.north);
+\draw[wire] (h1_bnd) -- (h1_scl);
+\draw[wire] (h2_bnd) -- (h2_scl);
+
+
+% --- CASE B: HEADS 3 & 4 (EE_V, EE_S) ---
+\node[layerCompact, Purple] (cb_bfc1) at (13.80, -9.00)  {\ly{\textbf{FC} [128]}{h\{3,4\}\_base\_fc1}};
+\node[layerCompact, Blue]   (cb_bln1) at (13.80, -9.80)  {\ly{\textbf{LN} [128]}{h\{3,4\}\_base\_ln1}};
+\node[layerCompact, Gold]   (cb_bact) at (13.80, -10.60) {\ly{\textbf{GELU}}{h\{3,4\}\_base\_act1}};
+\node[layerCompact, Purple] (cb_bout) at (13.80, -11.40) {\ly{\textbf{FC} [1]}{h\{3,4\}\_base\_out}};
+\node[layerCompact, Teal]   (cb_bavg) at (13.80, -12.20) {\ly{\textbf{Mean} ($L,R$)}{h\{3,4\}\_base\_avg}};
+
+\draw[wirePump] (cb_bfc1) -- (cb_bln1);
+\draw[wirePump] (cb_bln1) -- (cb_bact);
+\draw[wirePump] (cb_bact) -- (cb_bout);
+\draw[wirePump] (cb_bout) -- (cb_bavg);
+
+\node[layerCompact, Purple] (cb_ofc1) at (16.40, -9.00)  {\ly{\textbf{FC} [64]}{h\{3,4\}\_ov\_fc1}};
+\node[layerCompact, Blue]   (cb_oln1) at (16.40, -9.80)  {\ly{\textbf{LN} [64]}{h\{3,4\}\_ov\_ln1}};
+\node[layerCompact, Gold]   (cb_oact) at (16.40, -10.60) {\ly{\textbf{GELU}}{h\{3,4\}\_ov\_act1}};
+\node[layerCompact, Purple] (cb_oout) at (16.40, -11.40) {\ly{\textbf{FC} [1] (0-init)}{h\{3,4\}\_ov\_out}};
+\node[opCircle, Teal]       (cb_gate) at (16.40, -13.00) {$\odot$};
+\node[opLabel, below right=0pt and -2.5pt of cb_gate, inner sep=0.5pt] {\texttt{h\{3,4\}\_ov\_gate}};
+\node[opCircle, Teal]       (cb_add)  at (15.10, -13.00) {$+$};
+\node[opLabel, above right=0pt and 0pt of cb_add] {\texttt{h\{3,4\}\_out}};
+
+\draw[wire] (cb_ofc1) -- (cb_oln1);
+\draw[wire] (cb_oln1) -- (cb_oact);
+\draw[wire] (cb_oact) -- (cb_oout);
+\draw[wire] (cb_oout) -- (cb_gate);
+\draw[wire] (cb_gate) -- (cb_add);
+\draw[wire, rounded corners=2pt] (cb_bavg.south) -- (13.80, -13.00) -- (cb_add.west);
+
+\node[layerCompact, Gold] (h3_bnd) at (13.80, -14.00) {\ly{\textbf{Softplus}}{h3\_bound}};
+\node[layerCompact, Teal] (h3_scl) at (13.80, -14.80) {\ly{\textbf{Scale + Offset}}{h3\_zscore}};
+\node[layerCompact, Gold] (h4_bnd) at (16.40, -14.00) {\ly{\textbf{Softplus}}{h4\_bound}};
+\node[layerCompact, Teal] (h4_scl) at (16.40, -14.80) {\ly{\textbf{Scale + Offset}}{h4\_zscore}};
+
+\node[subHeader] (lbl_h3) at (13.80, -15.76) {Head 3: $\mathrm{EE}_V$};
+\node[subHeader] (lbl_h4) at (16.40, -15.76) {Head 4: $\mathrm{EE}_S$};
+
+\draw[wire, rounded corners=2pt] (cb_add.south) -- (15.10, -13.45) -| (h3_bnd.north);
+\draw[wire, rounded corners=2pt] (cb_add.south) -- (15.10, -13.45) -| (h4_bnd.north);
+\draw[wire] (h3_bnd) -- (h3_scl);
+\draw[wire] (h4_bnd) -- (h4_scl);
+
+
+% ========================================================================
+% INTER-STAGE FEEDS INTO STAGE 5 (Exact 1-unit horizontal bus spacing:
+% Y = -7.00 (d), -7.20 (G), -7.40 (g_R), -7.60 (Gate))
+% ========================================================================
+% d (wireDisp, Series B Purple) along X=6.80 -> Y=-7.00 -> X=12.40 -> ps_cat & Case A disp_cat
+\draw[wireDisp, rounded corners=2pt] (disp_act2.south) -- (5.20, -15.55) -- (6.80, -15.55)
+  -- (6.80, -7.00) -- (12.40, -7.00) -- (12.40, -3.50) -- ($(ps_cat.west) + (0, -0.20cm)$);
+\draw[wireDisp, rounded corners=2pt] (disp_act2.south) -- (5.20, -15.55) -- (6.80, -15.55)
+  -- (6.80, -9.00) -- (ca_dcat.west);
+
+\begin{pgfonlayer}{fg}
+  \node[font=\fontsize{6.0}{6.8}\selectfont, text=asPurpleDark, fill=white, inner sep=1.0pt, rounded corners=1.0pt]
+    at (5.84, -15.55) {$\mathbf{d}\in\mathbb{R}^{32}$};
+\end{pgfonlayer}
+
+% Shared CBT G (wirePump, Series A Blue) along Y=-7.20 -> cb_bfc1
+\draw[wirePump, rounded corners=2pt] (ab_add.south) -- (9.80, -7.20)
+  -- (13.80, -7.20) -- (cb_bfc1.north);
+
+% g_R (wire, Default Black) along X=12.20 -> Y=-7.40 -> Case A base_fc1 (11.20) & disp_cat (8.60)
+\draw[wire, rounded corners=2pt] (unp_R.east) -- (12.20, -6.30) -- (12.20, -7.40) -- (11.20, -7.40) -- (ca_bfc1.north);
+\draw[wire, rounded corners=2pt] (unp_R.east) -- (12.20, -6.30) -- (12.20, -7.40) -- (8.60, -7.40) -- (ca_dcat.north);
+
+% h_int (wire, Default Black) from Stage 4 bi_add (X=16.40) -> straight down to cb_ofc1 (X=16.40)
+\draw[wire] (bi_add.south) -- (cb_ofc1.north);
+\begin{pgfonlayer}{fg}
+  \node[font=\fontsize{7.0}{8.2}\selectfont, text=asGrayDark, fill=white, inner sep=1.4pt, rounded corners=1.5pt]
+    at (16.40, -6.60) {\textbf{Overlap} $\mathbf{h}_{\text{int}} \in \mathbb{R}^{256}$};
+\end{pgfonlayer}
+
+% shift_gate (wireGate, Series C Teal) along horizontal Y=-9.95 -> X=7.00 -> Case A & Case B (X=18.00)
+\draw[wireGate, rounded corners=2pt] (shift_gate.east) -- (7.00, -9.95)
+  -- (7.00, -13.00) -- (ca_gate.west);
+\draw[wireGate, rounded corners=2pt] (shift_gate.east) -- (7.00, -9.95) -- (7.00, -7.60)
+  -- (18.00, -7.60) -- (18.00, -13.00) -- (cb_gate.east);
+
+\begin{pgfonlayer}{fg}
+  \node[font=\fontsize{6.2}{7.2}\selectfont, text=asTealDark, fill=white, inner sep=1.2pt, rounded corners=1.2pt]
+    at (5.60, -9.95) {Shift Gate};
+\end{pgfonlayer}
+
+
+% ========================================================================
+% STAGE 6: OUTPUT ASSEMBLY & DECODED PHYSICAL METRICS (X in [7.20, 17.80], Y in [-16.20, -21.60])
+% Gained 2u (0.40 cm) from Block 5 -> given to metrics_box & final_box (1.80 cm tall, 8.8pt text)
+% ========================================================================
+\node[vectorBox, Teal, minimum width=10.20cm] (concat_out) at (12.50, -17.10) {
+  Concatenation $\mathbf{Z} = [Z_1, Z_2, Z_3, Z_4]^T \in \mathbb{R}^4$ \quad \texttt{concatOut}
+};
+
+% Direct edges from all four output heads straight to concat_out.north (gathering line at Y=-15.50)
+\draw[wire, rounded corners=2pt] (h1_scl.south) -- (8.60,  -15.50) -- (12.50, -15.50) -- (concat_out.north);
+\draw[wire, rounded corners=2pt] (h2_scl.south) -- (11.20, -15.50) -- (12.50, -15.50) -- (concat_out.north);
+\draw[wire, rounded corners=2pt] (h3_scl.south) -- (13.80, -15.50) -- (12.50, -15.50) -- (concat_out.north);
+\draw[wire, rounded corners=2pt] (h4_scl.south) -- (16.40, -15.50) -- (12.50, -15.50) -- (concat_out.north);
+
+\begin{pgfonlayer}{fg}
+  \node[stageHeader, fill=grpBgBlock, inner sep=2.0pt, rounded corners=2pt]
+    (hdr_out) at (12.50, -16.50) {6. Output Assembly \& Decoded Physical Metrics};
+\end{pgfonlayer}
+
+\node[cardBox, Gray, inner sep=2.4pt, minimum width=10.20cm, minimum height=1.80cm, text width=10.00cm] (targets_box) at (12.50, -18.50) {
+  \centering Standardized Latent Predictions ($z$-score targets)\par\vspace{3.5pt}
+  \fontsize{8.5}{10.2}\selectfont
+  $\left[\, \mBox{$\dfrac{\mathrm{Abs} - \mu_1}{\sigma_1}$},\; \mBox{$\dfrac{\log_{10}(1 + E^4_{\max}) - \mu_2}{\sigma_2}$},\; \mBox{$\dfrac{\log_{10}(1 + \mathrm{EE}_V) - \mu_3}{\sigma_3}$},\; \mBox{$\dfrac{\log_{10}(1 + \mathrm{EE}_S) - \mu_4}{\sigma_4}$} \,\right]^T$
+};
+
+\node[cardBox, Gray, align=center, minimum width=3.60cm, text width=3.40cm, minimum height=1.80cm, inner sep=2.4pt] (metrics_box) at (9.20, -20.50) {
+  \centering Raw Spectral Metrics\par\vspace{3.0pt}
+  \fontsize{8.8}{10.6}\selectfont
+  \renewcommand{\arraystretch}{1.24}
+  \setlength{\tabcolsep}{3.4pt}
+  \makebox[\linewidth][c]{\begin{tabular}{@{}ll@{}}
+    \mBox{$\mathrm{Abs}(\lambda_R)$} & \mBox{$E^4_{\max}(\lambda_R)$} \\
+    \mBox{$\mathrm{EE}_V(\lambda_L,\lambda_R)$} & \mBox{$\mathrm{EE}_S(\lambda_L,\lambda_R)$}
+  \end{tabular}}
+};
+
+\node[cardBox, Gray, align=center, minimum width=6.40cm, text width=6.20cm, minimum height=1.80cm, inner sep=2.4pt] (final_box) at (14.40, -20.50) {
+  \centering Final Design Metrics\par\vspace{3.0pt}
+  \fontsize{8.8}{10.6}\selectfont
+  \renewcommand{\arraystretch}{1.24}
+  \setlength{\tabcolsep}{4.8pt}
+  \makebox[\linewidth][c]{\begin{tabular}{@{}llll@{}}
+    \mBox{$\mathrm{Abs}^{L}$} & \mBox{$\mathrm{EF}_{\max}^{L}$} & \mBox{$\mathrm{EE}_V^{L}$} & \mBox{$\mathrm{EE}_S^{L}$} \\
+    \mBox{$\mathrm{EE}_V^{\text{broad}}$} & \mBox{$\mathrm{EE}_V^{\text{analyte}}$} & \mBox{$\mathrm{EE}_S^{\text{broad}}$} & \mBox{$\mathrm{EE}_S^{\text{analyte}}$}
+  \end{tabular}}
+};
+
+\draw[wire] (concat_out.south) -- (targets_box.north);
+\draw[wire] ($(targets_box.south -| metrics_box.north)$) -- (metrics_box.north);
+\draw[wire] (metrics_box.east) -- (final_box.west);
+
+
+% ========================================================================
+% ARCHITECTURE LEGEND (Expanded 3u right: X in [0.20, 7.00], Y in [-17.00, -21.60])
+% Center X = 3.60; inner span [0.40, 6.80] = 6.40 cm (2x 3.10 cm boxes + 1u gap)
+% ========================================================================
+\node[stageHeader] (hdr_leg) at (3.60, -17.30) {Architecture Legend};
+
+\node[layerBox, Gray, minimum width=3.10cm]   (leg_n1a)  at (1.95, -17.90) {Design Parameters};
+\node[layerBox, Gray, minimum width=3.10cm]   (leg_n1b)  at (5.25, -17.90) {Target Metrics};
+\node[layerBox, Purple, minimum width=6.40cm] (leg_n2)   at (3.60, -18.70) {\textbf{FC} [width]: \ Fully Connected Layers};
+\node[layerBox, Blue, minimum width=6.40cm]   (leg_n3)   at (3.60, -19.50) {\textbf{LN} [width]: \ Layer Normalization};
+\node[layerBox, Gold, minimum width=3.10cm]   (leg_act)  at (1.95, -20.30) {Activation Layers};
+\node[layerBox, Teal, minimum width=3.10cm]   (leg_util) at (5.25, -20.30) {Utility Layers};
+
+% Two-row wire legend inside [0.40, 6.80]
+\draw[wire]     (0.80, -20.92) -- (1.30, -20.92) node[right=2pt, font=\fontsize{7.4}{8.6}\selectfont, text=asGrayDark] {Spectral};
+\draw[wirePump] (3.90, -20.92) -- (4.40, -20.92) node[right=2pt, font=\fontsize{7.4}{8.6}\selectfont, text=asBlue]     {Laser / \texttt{CBT}};
+\draw[wireDisp] (0.80, -21.30) -- (1.30, -21.30) node[right=2pt, font=\fontsize{7.4}{8.6}\selectfont, text=asPurpleDark]{Dispersion $\mathbf{d}$};
+\draw[wireGate] (3.90, -21.30) -- (4.40, -21.30) node[right=2pt, font=\fontsize{7.4}{8.6}\selectfont, text=asTealDark] {Shift Gate};
+
+
+% ========================================================================
+% BACKGROUND GROUP CARDS (Strict 1-unit = 0.20 cm Grid & Matched Edges)
+% ========================================================================
+\begin{scope}[on background layer]
+  % Stage 1 Card (expanded 4u down to -8.80)
+  \filldraw[fill=grpBgInput, draw=grpBorderInput, line width=0.7pt, rounded corners=4pt]
+    (0.20, -0.80) rectangle (6.40, -8.80);
+
+  % Stage 2 Card (2 units below Block 1: starts at Y=-9.20, closes at Y=-16.80)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (0.20, -9.20) rectangle (6.40, -16.80);
+
+  % Stage 3 Card
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (6.80, -0.80) rectangle (11.80, -6.80);
+
+  % Stage 4 Card
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (12.60, -0.80) rectangle (17.80, -6.80);
+
+  % Stage 5 Card (2u up -> south at -16.00; 1u gap above Stage 6 [-16.20])
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (7.20, -7.80) rectangle (17.80, -16.00);
+
+  % Stage 6 Card (starts at -16.20, shares bottom -21.60 with Legend)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (7.20, -16.20) rectangle (17.80, -21.60);
+
+  % Architecture Legend Card (expanded 3u right -> [0.20, 7.00], shares bottom Y=-21.60 with Stage 6!)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (0.20, -17.00) rectangle (7.00, -21.60);
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

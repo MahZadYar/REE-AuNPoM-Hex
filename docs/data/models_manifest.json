@@ -1,0 +1,538 @@
+{
+  "generatedAt": "2026-12-22T15:57:52.202Z",
+  "compression": {
+    "quantization": {
+      "position": 14,
+      "normal": 10,
+      "texcoord": 12,
+      "color": 8
+    },
+    "meshoptLevel": "high"
+  },
+  "totalSrcMb": 1102.74,
+  "totalDstMb": 407.23,
+  "totalSavedPct": 63.1,
+  "models": [
+    {
+      "id": "nearfield-3d-01",
+      "group": "nearfield",
+      "basinSlug": "01",
+      "file": "assets/models/nearfield-3d/nearfield-3d-01.glb",
+      "srcBytes": 6832540,
+      "dstBytes": 1633788,
+      "srcMb": 6.52,
+      "dstMb": 1.56,
+      "savedPct": 76.1,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-10",
+      "group": "nearfield",
+      "basinSlug": "10",
+      "file": "assets/models/nearfield-3d/nearfield-3d-10.glb",
+      "srcBytes": 13660188,
+      "dstBytes": 3456552,
+      "srcMb": 13.03,
+      "dstMb": 3.3,
+      "savedPct": 74.7,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-11",
+      "group": "nearfield",
+      "basinSlug": "11",
+      "file": "assets/models/nearfield-3d/nearfield-3d-11.glb",
+      "srcBytes": 16439364,
+      "dstBytes": 4461320,
+      "srcMb": 15.68,
+      "dstMb": 4.25,
+      "savedPct": 72.9,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-12m",
+      "group": "nearfield",
+      "basinSlug": "12m",
+      "file": "assets/models/nearfield-3d/nearfield-3d-12m.glb",
+      "srcBytes": 15351640,
+      "dstBytes": 4054992,
+      "srcMb": 14.64,
+      "dstMb": 3.87,
+      "savedPct": 73.6,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-12p",
+      "group": "nearfield",
+      "basinSlug": "12p",
+      "file": "assets/models/nearfield-3d/nearfield-3d-12p.glb",
+      "srcBytes": 13879520,
+      "dstBytes": 3621828,
+      "srcMb": 13.24,
+      "dstMb": 3.45,
+      "savedPct": 73.9,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-13m",
+      "group": "nearfield",
+      "basinSlug": "13m",
+      "file": "assets/models/nearfield-3d/nearfield-3d-13m.glb",
+      "srcBytes": 18656932,
+      "dstBytes": 4871744,
+      "srcMb": 17.79,
+      "dstMb": 4.65,
+      "savedPct": 73.9,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-13p",
+      "group": "nearfield",
+      "basinSlug": "13p",
+      "file": "assets/models/nearfield-3d/nearfield-3d-13p.glb",
+      "srcBytes": 13973484,
+      "dstBytes": 3584676,
+      "srcMb": 13.33,
+      "dstMb": 3.42,
+      "savedPct": 74.3,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-22",
+      "group": "nearfield",
+      "basinSlug": "22",
+      "file": "assets/models/nearfield-3d/nearfield-3d-22.glb",
+      "srcBytes": 16880964,
+      "dstBytes": 4302924,
+      "srcMb": 16.1,
+      "dstMb": 4.1,
+      "savedPct": 74.5,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-23",
+      "group": "nearfield",
+      "basinSlug": "23",
+      "file": "assets/models/nearfield-3d/nearfield-3d-23.glb",
+      "srcBytes": 15761636,
+      "dstBytes": 3907716,
+      "srcMb": 15.03,
+      "dstMb": 3.73,
+      "savedPct": 75.2,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-24",
+      "group": "nearfield",
+      "basinSlug": "24",
+      "file": "assets/models/nearfield-3d/nearfield-3d-24.glb",
+      "srcBytes": 13811060,
+      "dstBytes": 3326696,
+      "srcMb": 13.17,
+      "dstMb": 3.17,
+      "savedPct": 75.9,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "nearfield-3d-25",
+      "group": "nearfield",
+      "basinSlug": "25",
+      "file": "assets/models/nearfield-3d/nearfield-3d-25.glb",
+      "srcBytes": 12442780,
+      "dstBytes": 2893284,
+      "srcMb": 11.87,
+      "dstMb": 2.76,
+      "savedPct": 76.7,
+      "modes": [
+        1,
+        4
+      ],
+      "attrs": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_emissive_strength",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "Abs_static",
+      "group": "landscape",
+      "metric": "Abs",
+      "frame": "static",
+      "file": "assets/models/landscapes-3d/Abs_static_iso_points.glb",
+      "srcBytes": 133290668,
+      "dstBytes": 51654044,
+      "srcMb": 127.12,
+      "dstMb": 49.26,
+      "savedPct": 61.2,
+      "modes": [
+        0,
+        1,
+        4
+      ],
+      "attrs": [
+        "COLOR_0",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "Abs_comoving",
+      "group": "landscape",
+      "metric": "Abs",
+      "frame": "comoving",
+      "file": "assets/models/landscapes-3d/Abs_comoving_iso_points.glb",
+      "srcBytes": 107405592,
+      "dstBytes": 41506952,
+      "srcMb": 102.43,
+      "dstMb": 39.58,
+      "savedPct": 61.4,
+      "modes": [
+        0,
+        1,
+        4
+      ],
+      "attrs": [
+        "COLOR_0",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "E4_max_static",
+      "group": "landscape",
+      "metric": "E4_max",
+      "frame": "static",
+      "file": "assets/models/landscapes-3d/E4_max_static_iso_points.glb",
+      "srcBytes": 155729748,
+      "dstBytes": 60334856,
+      "srcMb": 148.52,
+      "dstMb": 57.54,
+      "savedPct": 61.3,
+      "modes": [
+        0,
+        1,
+        4
+      ],
+      "attrs": [
+        "COLOR_0",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "E4_max_comoving",
+      "group": "landscape",
+      "metric": "E4_max",
+      "frame": "comoving",
+      "file": "assets/models/landscapes-3d/E4_max_comoving_iso_points.glb",
+      "srcBytes": 154459332,
+      "dstBytes": 59841672,
+      "srcMb": 147.3,
+      "dstMb": 57.07,
+      "savedPct": 61.3,
+      "modes": [
+        0,
+        1,
+        4
+      ],
+      "attrs": [
+        "COLOR_0",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "EE_V_static",
+      "group": "landscape",
+      "metric": "EE_V",
+      "frame": "static",
+      "file": "assets/models/landscapes-3d/EE_V_static_iso_points.glb",
+      "srcBytes": 80308836,
+      "dstBytes": 31172700,
+      "srcMb": 76.59,
+      "dstMb": 29.73,
+      "savedPct": 61.2,
+      "modes": [
+        0,
+        1,
+        4
+      ],
+      "attrs": [
+        "COLOR_0",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "EE_V_comoving",
+      "group": "landscape",
+      "metric": "EE_V",
+      "frame": "comoving",
+      "file": "assets/models/landscapes-3d/EE_V_comoving_iso_points.glb",
+      "srcBytes": 75245468,
+      "dstBytes": 29217096,
+      "srcMb": 71.76,
+      "dstMb": 27.86,
+      "savedPct": 61.2,
+      "modes": [
+        0,
+        1,
+        4
+      ],
+      "attrs": [
+        "COLOR_0",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "EE_S_static",
+      "group": "landscape",
+      "metric": "EE_S",
+      "frame": "static",
+      "file": "assets/models/landscapes-3d/EE_S_static_iso_points.glb",
+      "srcBytes": 143385024,
+      "dstBytes": 55537388,
+      "srcMb": 136.74,
+      "dstMb": 52.96,
+      "savedPct": 61.3,
+      "modes": [
+        0,
+        1,
+        4
+      ],
+      "attrs": [
+        "COLOR_0",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    },
+    {
+      "id": "EE_S_comoving",
+      "group": "landscape",
+      "metric": "EE_S",
+      "frame": "comoving",
+      "file": "assets/models/landscapes-3d/EE_S_comoving_iso_points.glb",
+      "srcBytes": 148789112,
+      "dstBytes": 57628532,
+      "srcMb": 141.9,
+      "dstMb": 54.96,
+      "savedPct": 61.3,
+      "modes": [
+        0,
+        1,
+        4
+      ],
+      "attrs": [
+        "COLOR_0",
+        "POSITION",
+        "TEXCOORD_0"
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_materials_unlit",
+        "KHR_mesh_quantization"
+      ],
+      "level": "high"
+    }
+  ]
+}

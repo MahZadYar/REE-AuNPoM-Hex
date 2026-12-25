@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Tables — Raman Enhancement Efficacy</title>
+  <meta name="description" content="Sortable, searchable manuscript and Supporting Information data tables for REE-AuNPoM-Hex with direct links to 2D and 3D modal basins in Visual Studio." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Data Tables — REE-AuNPoM-Hex" />
+  <meta property="og:description" content="Sortable, filterable canonical manuscript and SI tables including the 165-optima explorer." />
+  <meta property="og:url" content="https://mahzadyar.github.io/REE-AuNPoM-Hex/tables.html" />
+  <meta property="og:image" content="https://mahzadyar.github.io/REE-AuNPoM-Hex/assets/figures/toc-graphic.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles/palette.css" />
+  <link rel="stylesheet" href="styles/main.css?v=12" />
+  <script>try{if(localStorage.getItem("ree-theme")==="dark")document.documentElement.dataset.theme="dark";}catch(_){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Raman Enhancement Efficacy</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="studio.html">Visual Studio</a>
+        <a href="theory.html">Formulas &amp; Theory</a>
+        <a href="tables.html" class="active">Data Tables</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="icon-btn theme-toggle-btn" type="button" aria-label="Toggle color theme">☾ Dark</button>
+        <a class="icon-btn" href="https://github.com/MahZadYar/REE-AuNPoM-Hex" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <h1>Canonical Data Tables Explorer</h1>
+        <p>Select one table at a time to search, sort columns, inspect deployment regret highlights (<span class="hint-win">#1 / near-tie &le;&thinsp;5%</span> vs. <span class="hint-loss">severe loss &le;&thinsp;&minus;50%</span>), and jump straight from any basin pill to its 3D near-field in Visual Studio.</p>
+      </div>
+    </div>
+
+    <div class="container tables-wrap">
+      <div id="table-selector-bar" class="table-selector-bar" role="tablist" aria-label="Select data table"></div>
+      <div id="table-stage" class="table-card">
+        <p style="margin: 0; color: var(--text-muted);">Loading canonical tables…</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Maziar Moussavi &amp; Sigitas Tamulevičius · Kaunas University of Technology</span>
+      <span>Refined-mesh verified data tables · REE-AuNPoM-Hex</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/theme.js?v=1"></script>
+  <script type="module" src="js/tables.js"></script>
+</body>
+</html>

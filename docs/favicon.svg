@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="hexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#241ec3" />
+      <stop offset="50%" stop-color="#7f00e0" />
+      <stop offset="100%" stop-color="#27928d" />
+    </linearGradient>
+    <radialGradient id="auGrad" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#fcd99f" />
+      <stop offset="55%" stop-color="#c9942c" />
+      <stop offset="100%" stop-color="#5f4100" />
+    </radialGradient>
+  </defs>
+  <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#161616" stroke="url(#hexGrad)" stroke-width="3.6" stroke-linejoin="round" />
+  <rect x="13" y="45.5" width="38" height="4.5" rx="2" fill="#c9942c" />
+  <circle cx="32" cy="29.5" r="13.5" fill="url(#auGrad)" stroke="#ffeccd" stroke-width="1.2" />
+  <ellipse cx="32" cy="44.2" rx="7" ry="2.2" fill="#6bd1cb" opacity="0.85" />
+</svg>

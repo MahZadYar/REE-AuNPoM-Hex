@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Studio — Raman Enhancement Efficacy</title>
+  <meta name="description" content="Unified interactive studio for all 66 2D vector figures, SVG schematics, dual-frame spectral movies, and 3D models of REE-AuNPoM-Hex." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Visual Studio — REE-AuNPoM-Hex" />
+  <meta property="og:description" content="Explore 66 light/dark transparent vector figures, 4 dual-frame spectral movies, and 19 interactive 3D WebGL models." />
+  <meta property="og:url" content="https://mahzadyar.github.io/REE-AuNPoM-Hex/studio.html" />
+  <meta property="og:image" content="https://mahzadyar.github.io/REE-AuNPoM-Hex/assets/figures/toc-graphic.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles/palette.css" />
+  <link rel="stylesheet" href="styles/main.css?v=12" />
+  <script>try{if(localStorage.getItem("ree-theme")==="dark")document.documentElement.dataset.theme="dark";}catch(_){}</script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Raman Enhancement Efficacy</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="studio.html" class="active">Visual Studio</a>
+        <a href="theory.html">Formulas &amp; Theory</a>
+        <a href="tables.html">Data Tables</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="icon-btn theme-toggle-btn" type="button" aria-label="Toggle color theme">☾ Dark</button>
+        <a class="icon-btn" href="https://github.com/MahZadYar/REE-AuNPoM-Hex" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-shell">
+    <aside class="studio-sidebar" aria-label="Visualization Navigator">
+      <div class="studio-sidebar-head">
+        <input id="studio-search" class="studio-search" type="search" placeholder="Search figures, basins, gases…" aria-label="Search visualizations" />
+      </div>
+      <div id="studio-nav" class="studio-nav-scroll"></div>
+    </aside>
+
+    <section class="studio-stage-col" aria-label="Active Visualization Stage">
+      <div class="studio-stage-head">
+        <div class="studio-stage-title-wrap">
+          <span id="stage-entry-badge" class="badge badge-b">Loading</span>
+          <h1 id="stage-entry-title">Visual Studio</h1>
+        </div>
+        <div class="kbd-hint" aria-hidden="true">
+          <kbd>←</kbd>/<kbd>→</kbd> variations · <kbd>↑</kbd>/<kbd>↓</kbd> entries · <kbd>C</kbd> compare · <kbd>F</kbd> fullscreen · <kbd>Space</kbd> play/rotate
+        </div>
+      </div>
+
+      <div class="studio-body-grid">
+        <!-- Unified Viewport Card -->
+        <div id="studio-viewport-card" class="studio-viewport-card">
+        <!-- 2D Vector PDF (PDF.js) / SVG Pan-Zoom + Compare A|B Stage -->
+        <div id="stage-2d" class="stage-2d">
+          <div id="stage-2d-inner" class="stage-2d-inner">
+            <img id="stage-2d-img" class="stage-2d-img" src="" alt="" style="display: none;" />
+            <canvas id="stage-2d-canvas" class="stage-2d-canvas" style="display: none;"></canvas>
+          </div>
+          <div id="pdf-loading-pill" class="pdf-loading-pill" style="display: none;">Rendering vector PDF…</div>
+          <div id="compare-wrap" class="compare-wrap" style="display: none;">
+            <div class="compare-layer" id="compare-layer-a">
+              <img id="compare-img-a" src="" alt="" style="display: none;" />
+              <canvas id="compare-canvas-a" style="display: none;"></canvas>
+            </div>
+            <div class="compare-layer" id="compare-layer-b">
+              <img id="compare-img-b" src="" alt="" style="display: none;" />
+              <canvas id="compare-canvas-b" style="display: none;"></canvas>
+            </div>
+            <span id="compare-pill-a" class="compare-pill a">A</span>
+            <span id="compare-pill-b" class="compare-pill b">B</span>
+            <div id="compare-divider" class="compare-divider" style="left: 50%;" role="slider" aria-label="Comparison split position" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0">
+              <div class="compare-handle">⇄</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MP4 Video Stage with 9-Gas Raman-Shift Scrubber -->
+        <div id="stage-video" class="stage-video" style="display: none;">
+          <video id="studio-video" playsinline preload="auto"></video>
+          <div class="raman-scrubber">
+            <div class="raman-scrubber-head">
+              <span><strong>Raman-Shift Scrubber</strong> &mdash; click or drag to jump directly to a dual-frame slice</span>
+              <span id="raman-readout" class="raman-readout">Δν̃ = 0 cm⁻¹ · λ_R = 785.0 nm (Intro Hold)</span>
+            </div>
+            <div class="raman-track-row">
+              <button id="video-play-btn" class="raman-play-btn" type="button" aria-label="Play or pause movie">▶ Play</button>
+              <div id="raman-track" class="raman-track" role="slider" aria-label="Movie Raman-shift timeline">
+                <div id="raman-seg-intro" class="raman-seg-intro"></div>
+                <div id="raman-seg-sweep" class="raman-seg-sweep"></div>
+                <div id="raman-seg-outro" class="raman-seg-outro"></div>
+                <div id="raman-playhead" class="raman-playhead" style="left: 0%;"></div>
+              </div>
+            </div>
+            <div id="raman-gas-chips" class="raman-gas-chips"></div>
+          </div>
+        </div>
+
+        <!-- Three.js WebGL 3D Stage -->
+        <div id="stage-3d" class="stage-3d" style="display: none;">
+          <div id="viewer-canvas-wrap">
+            <div class="hud-top">
+              <div class="hud-card">
+                <div id="hud-title" class="hud-title">3D Explorer</div>
+                <div id="hud-sub" class="hud-sub">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+              </div>
+            </div>
+            <div id="loading-overlay" class="loading-overlay">
+              <div id="loading-label">Loading 3D model…</div>
+              <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+              <div id="loading-pct" style="font-family: var(--font-mono); font-size: 0.78rem;">0%</div>
+            </div>
+          </div>
+          <div class="viewport-footer">
+            <div class="cmap-legend">
+              <span>Low</span>
+              <span class="cmap-strip" aria-hidden="true"></span>
+              <span>High</span>
+            </div>
+            <div id="point-size-control" class="slider-wrap" style="display: none;">
+              <label for="point-size-slider">Point Size</label>
+              <input id="point-size-slider" type="range" min="0.2" max="4.0" step="0.1" value="0.5" />
+              <span id="point-size-val" style="font-family: var(--font-mono); width: 2.2em;">0.5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+        <!-- Right Column: Variations + Tools + Caption -->
+        <aside class="studio-right-col" aria-label="Controls and caption">
+          <!-- Variation Picker (hidden when entry has only 1 variation) -->
+          <div id="studio-var-strip" class="studio-var-strip" style="display: none;"></div>
+
+          <!-- Context-Aware Toolbar -->
+          <div id="studio-toolbar" class="studio-toolbar"></div>
+
+          <!-- Name, Metadata & Full Caption -->
+          <div class="studio-caption-card">
+            <div class="cap-header">
+              <div class="cap-title-row">
+                <span id="cap-tag" class="badge badge-a"></span>
+                <h2 id="cap-title"></h2>
+              </div>
+              <a id="cap-script-link" class="icon-btn" href="#" target="_blank" rel="noopener" style="font-size: 0.74rem;">Generator Script ↗</a>
+            </div>
+            <div id="cap-meta-row" class="cap-meta-row"></div>
+            <div id="cap-body" class="cap-body"></div>
+            <div id="cap-links-row" class="cap-links-row" style="display: none;"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Maziar Moussavi &amp; Sigitas Tamulevičius · Kaunas University of Technology</span>
+      <span>Visual &amp; 3D assets licensed under CC BY 4.0 · REE-AuNPoM-Hex</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/theme.js?v=1"></script>
+  <script type="module" src="js/studio.js?v=10"></script>
+</body>
+</html>

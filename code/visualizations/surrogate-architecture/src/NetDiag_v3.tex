@@ -1,0 +1,486 @@
+\documentclass[border=0pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.misc}
+\usepackage{amsmath}
+\PassOptionsToPackage{no-math}{fontspec}
+\usepackage[sfdefault,lining,scaled=0.88]{FiraSans}
+\usepackage[usefilenames,Scale=0.88,mathrm=sym,mathbf=sym]{firamath-otf}
+\setmathfont{FiraMath-Bold.otf}[version=bold, Scale=0.88]
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\astNetDiagSyncMath}{%
+  \ifdefstring{\f@series}{b}{\mathversion{bold}}{%
+    \ifdefstring{\f@series}{bx}{\mathversion{bold}}{\mathversion{normal}}}%
+}
+\appto\bfseries{\astNetDiagSyncMath}
+\appto\mdseries{\astNetDiagSyncMath}
+\appto\normalfont{\astNetDiagSyncMath}
+\makeatother
+\renewcommand{\texttt}[1]{{\textsf{#1}}}
+\AtBeginDocument{\let\mathbf\symbfup}
+\usepackage{tcolorbox}
+\tcbset{on line, boxsep=0pt, left=1.8pt, right=1.8pt, top=1.0pt, bottom=1.0pt, boxrule=0.45pt, arc=1.5pt}
+\newcommand{\mBox}[1]{\tcbox[colback=white, colframe=asGray!60]{#1}}
+\newcommand{\mBoxBlue}[1]{\tcbox[colback=asBlueTint, colframe=asBlue!70, coltext=asBlue]{#1}}
+
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  line cap=round,
+  line join=round,
+  unit/.initial=0.2cm,
+  % ------------------------------------------------------------------------
+  % Color Palette:
+  % - Inputs & Outputs: Gray
+  % - Fully Connected (FC): Purple
+  % - Normalizations (LN): Blue
+  % - Activations (GELU, Sigmoid, Softplus): Gold
+  % - Operations (Add, Mult, Slice, Concat, Scale): Teal
+  % ------------------------------------------------------------------------
+  Gray/.style={draw=asGray, fill=asGrayTint, text=asGrayDark},
+  Purple/.style={draw=asPurple, fill=asPurpleTint, text=asPurpleDark},
+  Blue/.style={draw=asBlue, fill=asBlueTint, text=asBlueDark},
+  Gold/.style={draw=asGold, fill=asGoldTint, text=asGoldDark},
+  Teal/.style={draw=asTeal, fill=asTealTint, text=asTealDark},
+  % ------------------------------------------------------------------------
+  % Universal Standardized Layer Box Style: Width = 2.80 cm, Height = 0.60 cm (3 units)
+  % ------------------------------------------------------------------------
+  layerBox/.style={
+    draw, rounded corners=2pt, line width=0.7pt,
+    align=center, inner sep=1.5pt,
+    minimum width=2.8cm, minimum height=0.60cm,
+    font=\fontsize{9}{11}\selectfont
+  },
+  opCircle/.style={
+    circle, draw, line width=0.85pt,
+    align=center, inner sep=1pt, minimum size=0.50cm,
+    font=\fontsize{9}{11}\selectfont\bfseries
+  },
+  vectorBox/.style={
+    draw, rectangle, rounded corners=2pt, line width=0.9pt,
+    align=center, inner sep=2.5pt, minimum height=0.60cm,
+    font=\fontsize{9}{11}\selectfont
+  },
+  cardBox/.style={
+    draw, rounded corners=3.5pt, line width=0.75pt,
+    align=center, inner sep=3.5pt,
+    font=\fontsize{9}{11}\selectfont
+  },
+  % ------------------------------------------------------------------------
+  % Unified Edge Styles: Exact 1pt thickness across all connections
+  % - Default: Black
+  % - Geom Path: Our Blue (asBlue)
+  % ------------------------------------------------------------------------
+  wire/.style={
+    ->, line width=1pt, draw=black
+  },
+  wireGeom/.style={
+    ->, line width=1pt, draw=asBlue
+  },
+  stageHeader/.style={
+    font=\fontsize{10}{12}\selectfont\bfseries, text=asGrayDark, align=center
+  },
+  subHeader/.style={
+    font=\fontsize{9}{11}\selectfont\bfseries, text=asGrayDark, align=center
+  }
+]
+
+% ------------------------------------------------------------------------
+% Precise OKHSL Color Definitions (palette.json)
+% ------------------------------------------------------------------------
+\definecolor{asGray}{HTML}{484848}       % G40
+\definecolor{asGrayTint}{HTML}{F8F8F8}   % G98
+\definecolor{asGrayDark}{HTML}{0B0B0B}   % G15
+
+\definecolor{asPurple}{HTML}{7F00E0}     % B50 Anchor
+\definecolor{asPurpleTint}{HTML}{F1EBFF} % B95
+\definecolor{asPurpleDark}{HTML}{1F003E} % B20
+
+\definecolor{asBlue}{HTML}{241EC3}       % A40 Anchor
+\definecolor{asBlueTint}{HTML}{D1DDFF}   % A90
+\definecolor{asBlueDark}{HTML}{080050}   % A20
+
+\definecolor{asGold}{HTML}{C9942C}       % D70 Anchor
+\definecolor{asGoldTint}{HTML}{FFF8EB}   % D98
+\definecolor{asGoldDark}{HTML}{3E2900}   % D30
+
+\definecolor{asTeal}{HTML}{27928D}       % C60 Anchor
+\definecolor{asTealTint}{HTML}{E4FFFC}   % C98
+\definecolor{asTealDark}{HTML}{001B1A}   % C20
+
+\definecolor{grpBgInput}{HTML}{FFFFFF}    % W
+\definecolor{grpBorderInput}{HTML}{BEBEBE} % G80
+\definecolor{grpBgBlock}{HTML}{FFFFFF}    % W
+\definecolor{grpBorderBlock}{HTML}{BEBEBE} % G80
+
+% ========================================================================
+% 0. OVERARCHING MAIN TITLE BLOCK (Centered at X = 8.70)
+% ========================================================================
+\node[anchor=north, align=center, font=\fontsize{10.2}{12.2}\selectfont\bfseries, text=asGrayDark] (main_title) at (8.70, -0.45) {
+  Physics-Informed Neural Surrogate Architecture for Spectral SERS Metasurface Response
+};
+
+% ========================================================================
+% STAGE 1: INPUT PREPROCESSING (Left Column: Center X = 3.30 cm)
+% ========================================================================
+\node[stageHeader] (hdr_s1) at (3.30, -1.50) {1. Input Preprocessing};
+
+% Raw Inputs Box: borderless table spanned across width without bullets, boxed params
+\node[cardBox, Gray, minimum width=5.80cm, text width=5.50cm, below=-0.02cm of hdr_s1] (raw_box) {
+  \centering Raw Design \& Spectral Inputs\\[2.5pt]
+  \fontsize{8.5}{10.5}\selectfont
+  \renewcommand{\arraystretch}{1.10}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+    \mBoxBlue{$P\,[\mu\mathrm{m}]$} & \textcolor{asBlue}{Lattice Period} \\
+    \mBoxBlue{$r\,[\mu\mathrm{m}]$} & \textcolor{asBlue}{Particle Radius} \\
+    \mBox{$\lambda\,[\mu\mathrm{m}]$} & Excitation Wavelength \\
+    \mBox{$n(\lambda)$} & Au Refractive Index ($\mathrm{Re}$) \\
+    \mBox{$k(\lambda)$} & Au Extinction Coefficient ($\mathrm{Im}$)
+  \end{tabular*}
+};
+
+% Unified Invariant Payload Box (3 Columns, spanned across width, left-aligned, boxed)
+\node[cardBox, Gray, minimum width=5.80cm, text width=5.50cm, inner sep=3.0pt, minimum height=2.15cm, below=0.18cm of raw_box] (inv_box) {
+  \centering Physics-Informed Invariants\\[2.5pt]
+  \fontsize{8.0}{10.0}\selectfont
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l l l @{}}
+    \textcolor{asBlue}{Geometric} & Spectral & Ratios \\
+    \mBoxBlue{$\ln P \, [\mu\mathrm{m}]$} & \mBox{$\ln \lambda \, [\mu\mathrm{m}]$} & \mBox{$P/\lambda$} \\
+    \mBoxBlue{$\ln r \, [\mu\mathrm{m}]$} & \mBox{$\varepsilon_1 = n^2 - k^2$} & \mBox{$r/\lambda$} \\
+    \mBoxBlue{$\ln(1 - 2r/P)$} & \mBox{$\varepsilon_2 = 2nk$} & \\
+  \end{tabular*}
+};
+
+% Concatenated Input Vector (W = 5.80 cm, H = 0.60 cm)
+\node[vectorBox, Gray, minimum width=5.80cm, below=0.18cm of inv_box] (n_in) {
+  Input Feature Vector $\mathbf{x} \in \mathbb{R}^8$ \quad \texttt{input}
+};
+
+\draw[wire] (raw_box.south) -- (inv_box.north);
+\draw[wire] (inv_box.south) -- (n_in.north);
+
+% ========================================================================
+% STAGES 3 & 4: BILINEAR BLOCKS 1 & 2 (Right Column Top: Y in [-1.20, -7.60] cm)
+% ========================================================================
+
+% ------------------------------------------------------------------------
+% STAGE 3: Bilinear Block 1 (Expanded W = 4.80 cm, Card: [7.00, 11.80] cm)
+% - Left Subcolumn (Center X = 8.60 cm): b1_gate, b1_mult, b1_fco, b1_add
+% - Right Subcolumn (Center X = 10.20 cm, nudged right 1.60 cm): b1_fca, b1_lna, b1_acta
+% ------------------------------------------------------------------------
+\node[stageHeader] (hdr_b1) at (9.40, -1.50) {3. Bilinear Block 1};
+
+\node[layerBox, Purple] (b1_fca)  at (10.20, -2.10) {FC [256] \ \scalebox{0.90}{\texttt{b1\_fc\_a}}};
+\node[layerBox, Blue]   (b1_lna)  at (10.20, -2.90) {LN [256] \ \scalebox{0.90}{\texttt{b1\_ln\_a}}};
+\node[layerBox, Gold]   (b1_acta) at (10.20, -3.70) {GELU \ \texttt{b1\_act\_a}};
+
+% Standard 0.20 cm gap between b1_acta level and b1_gate
+\node[layerBox, Purple] (b1_gate) at (8.60, -4.50) {FC [256] \ \scalebox{0.90}{\texttt{b1\_gate}}};
+\node[opCircle, Teal]   (b1_mult) at (8.60, -5.25) {\text{\mdseries$\odot$}};
+\node[left=3pt of b1_mult, font=\fontsize{7.5}{9}\selectfont\bfseries, text=asTealDark] {\texttt{b1\_mult}};
+\node[layerBox, Purple] (b1_fco)  at (8.60, -6.00) {FC [256] \ \scalebox{0.90}{\texttt{b1\_fc\_o}}};
+\node[opCircle, Teal]   (b1_add)  at (8.60, -6.75) {$+$};
+
+% Internal wiring for Block 1:
+\draw[wire] (b1_fca) -- (b1_lna);
+\draw[wire] (b1_lna) -- (b1_acta);
+% Edge to b1_mult drops directly from south of b1_acta (X = 10.20) into b1_mult.east
+\draw[wire, rounded corners=3pt] (b1_acta.south) |- (b1_mult.east);
+\draw[wireGeom] (b1_gate) -- (b1_mult);
+\draw[wire] (b1_mult) -- (b1_fco);
+\draw[wire] (b1_fco) -- (b1_add);
+
+% ------------------------------------------------------------------------
+% STAGE 4: Bilinear Block 2 (Expanded W = 4.80 cm, Card: [12.40, 17.20] cm)
+% - Left Subcolumn (Center X = 14.00 cm): b2_gate, b2_mult, b2_fco, b2_add
+% - Right Subcolumn (Center X = 15.60 cm, nudged right 1.60 cm): b2_fca, b2_lna, b2_acta
+% ------------------------------------------------------------------------
+\node[stageHeader] (hdr_b2) at (14.80, -1.50) {4. Bilinear Block 2};
+
+\node[layerBox, Purple] (b2_fca)  at (15.60, -2.10) {FC [256] \ \scalebox{0.90}{\texttt{b2\_fc\_a}}};
+\node[layerBox, Blue]   (b2_lna)  at (15.60, -2.90) {LN [256] \ \scalebox{0.90}{\texttt{b2\_ln\_a}}};
+\node[layerBox, Gold]   (b2_acta) at (15.60, -3.70) {GELU \ \texttt{b2\_act\_a}};
+
+% Standard 0.20 cm gap between b2_acta level and b2_gate
+\node[layerBox, Purple] (b2_gate) at (14.00, -4.50) {FC [256] \ \scalebox{0.90}{\texttt{b2\_gate}}};
+\node[opCircle, Teal]   (b2_mult) at (14.00, -5.25) {\text{\mdseries$\odot$}};
+\node[left=3pt of b2_mult, font=\fontsize{7.5}{9}\selectfont\bfseries, text=asTealDark] {\texttt{b2\_mult}};
+\node[layerBox, Purple] (b2_fco)  at (14.00, -6.00) {FC [256] \ \scalebox{0.90}{\texttt{b2\_fc\_o}}};
+\node[opCircle, Teal]   (b2_add)  at (14.00, -6.75) {$+$};
+
+% Internal wiring for Block 2:
+\draw[wire] (b2_fca) -- (b2_lna);
+\draw[wire] (b2_lna) -- (b2_acta);
+% Edge to b2_mult drops directly from south of b2_acta (X = 15.60) into b2_mult.east
+\draw[wire, rounded corners=3pt] (b2_acta.south) |- (b2_mult.east);
+\draw[wireGeom] (b2_gate) -- (b2_mult);
+\draw[wire] (b2_mult) -- (b2_fco);
+\draw[wire] (b2_fco) -- (b2_add);
+
+% ========================================================================
+% STAGE 2: DUAL-STREAM ENCODERS
+% Card Top = (n_in.south) - 0.40 cm | Title & Subtitles positioned above bus
+% ========================================================================
+% Left Track: Geometry Stem (Col 1: Center X = 1.80 cm)
+\node[layerBox, Teal]   (geo_slice) at (1.80, -9.70) {Slice [3] \ \scalebox{0.90}{\texttt{geo\_slice}}};
+\node[layerBox, Purple] (geo_fc1)   at (1.80, -10.50) {FC [64] \ \texttt{geo\_fc1}};
+\node[layerBox, Blue]   (geo_ln1)   at (1.80, -11.30) {LN [64] \ \texttt{geo\_ln1}};
+\node[layerBox, Gold]   (geo_act1)  at (1.80, -12.10) {GELU \ \texttt{geo\_act1}};
+\node[layerBox, Purple] (geo_fc2)   at (1.80, -12.90) {FC [128] \ \scalebox{0.90}{\texttt{geo\_fc2}}};
+\node[layerBox, Blue]   (geo_ln2)   at (1.80, -13.70) {LN [128] \ \scalebox{0.90}{\texttt{geo\_ln2}}};
+\node[layerBox, Gold]   (geo_act2)  at (1.80, -14.50) {GELU \ \texttt{geo\_act2}};
+
+\draw[wireGeom] (geo_slice) -- (geo_fc1);
+\draw[wireGeom] (geo_fc1) -- (geo_ln1);
+\draw[wireGeom] (geo_ln1) -- (geo_act1);
+\draw[wireGeom] (geo_act1) -- (geo_fc2);
+\draw[wireGeom] (geo_fc2) -- (geo_ln2);
+\draw[wireGeom] (geo_ln2) -- (geo_act2);
+
+% Right Track: Geo-Spectral Trunk (Col 2: Center X = 4.80 cm)
+\node[layerBox, Purple] (spec_fc1)  at (4.80, -9.70) {FC [128] \ \scalebox{0.90}{\texttt{spec\_fc1}}};
+\node[layerBox, Blue]   (spec_ln1)  at (4.80, -10.50) {LN [128] \ \scalebox{0.90}{\texttt{spec\_ln1}}};
+\node[layerBox, Gold]   (spec_act1) at (4.80, -11.30) {GELU \ \texttt{spec\_act1}};
+\node[layerBox, Purple] (spec_fc2)  at (4.80, -12.10) {FC [256] \ \scalebox{0.90}{\texttt{spec\_fc2}}};
+\node[layerBox, Blue]   (spec_ln2)  at (4.80, -12.90) {LN [256] \ \scalebox{0.90}{\texttt{spec\_ln2}}};
+\node[layerBox, Gold]   (spec_act2) at (4.80, -13.70) {GELU \ \texttt{spec\_act2}};
+
+\draw[wire] (spec_fc1) -- (spec_ln1);
+\draw[wire] (spec_ln1) -- (spec_act1);
+\draw[wire] (spec_act1) -- (spec_fc2);
+\draw[wire] (spec_fc2) -- (spec_ln2);
+\draw[wire] (spec_ln2) -- (spec_act2);
+
+% Branching before dual stream: edges from true origin (n_in.south) overlapping to branch point (3.30, -9.00)
+\draw[wireGeom, rounded corners=2.5pt] (n_in.south) -- (3.30, -9.00) -| (geo_slice.north);
+\draw[wire, rounded corners=2.5pt] (n_in.south) -- (3.30, -9.00) -| (spec_fc1.north);
+
+% Group 2 Title: compact top padding inside Card Top (drawn on top of wires with background shield)
+\node[stageHeader, anchor=north, fill=grpBgBlock, inner sep=1.5pt, rounded corners=2pt]
+  (hdr_s2) at ($(n_in.south -| 3.30, 0) + (0, -0.45cm)$) {2. Dual-Stream Encoders};
+
+% Stream Subheaders: shifted higher, clean text without expressions
+\node[subHeader, text=asBlue, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1pt, anchor=north] (sub_geo)  at ($(hdr_s2.south -| 1.80, 0) + (0, -0.05cm)$) {Geometry Stem};
+\node[subHeader, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1pt, anchor=north] (sub_spec) at ($(hdr_s2.south -| 4.80, 0) + (0, -0.05cm)$) {Geo-Spectral Trunk};
+
+% ========================================================================
+% STAGE 5: DECOUPLED READOUT HEADS (4-Heads Variant: Abs, EF_max, EE_V, EE_S)
+% Trimmed at bottom to Y = -13.80 cm, Card [7.00, 17.20] cm (W = 10.20 cm)
+% - Head 1: W = 2.80 cm, Center X = 8.60 cm [7.20, 10.00]
+% - Head 2: W = 2.20 cm, Center X = 11.30 cm [10.20, 12.40]
+% - Head 3: W = 2.20 cm, Center X = 13.70 cm [12.60, 14.80]
+% - Head 4: W = 2.00 cm, Center X = 16.00 cm [15.00, 17.00]
+% ========================================================================
+
+% HEAD 1: Absorptance (Sigmoid in (0, 1)) [W = 2.80 cm, Center X = 8.60 cm]
+\node[layerBox, Purple, minimum width=2.80cm] (h1_fc1)   at (8.60, -9.10) {FC [128] \ \scalebox{0.90}{\texttt{h1\_fc1}}};
+\node[layerBox, Blue, minimum width=2.80cm]   (h1_ln1)   at (8.60, -9.90) {LN [128] \ \scalebox{0.90}{\texttt{h1\_ln1}}};
+\node[layerBox, Gold, minimum width=2.80cm]   (h1_act1)  at (8.60, -10.70) {GELU \ \texttt{h1\_act1}};
+\node[layerBox, Purple, minimum width=2.80cm] (h1_out)   at (8.60, -11.50) {FC [1] \ \texttt{h1\_out}};
+\node[layerBox, Gold, minimum width=2.80cm]   (h1_bound) at (8.60, -12.30) {Sigmoid \ \texttt{h1\_bound}};
+\node[layerBox, Teal, minimum width=2.80cm]   (h1_scale) at (8.60, -13.10) {Scale \ \texttt{h1\_zscore}};
+
+\draw[wire] (h1_fc1) -- (h1_ln1);
+\draw[wire] (h1_ln1) -- (h1_act1);
+\draw[wire] (h1_act1) -- (h1_out);
+\draw[wire] (h1_out) -- (h1_bound);
+\draw[wire] (h1_bound) -- (h1_scale);
+
+% HEAD 2: Hotspot Peak E^4_max / EF_max (Softplus >= 0) [W = 2.20 cm, Center X = 11.30 cm]
+\node[layerBox, Purple, minimum width=2.20cm] (h2_fc1)   at (11.30, -9.10) {\texttt{h2\_fc1}};
+\node[layerBox, Blue, minimum width=2.20cm]   (h2_ln1)   at (11.30, -9.90) {\texttt{h2\_ln1}};
+\node[layerBox, Gold, minimum width=2.20cm]   (h2_act1)  at (11.30, -10.70) {\texttt{h2\_act1}};
+\node[layerBox, Purple, minimum width=2.20cm] (h2_out)   at (11.30, -11.50) {\texttt{h2\_out}};
+\node[layerBox, Gold, minimum width=2.20cm]   (h2_bound) at (11.30, -12.30) {\texttt{h2\_bound}};
+\node[layerBox, Teal, minimum width=2.20cm]   (h2_scale) at (11.30, -13.10) {\texttt{h2\_zscore}};
+
+\draw[wire] (h2_fc1) -- (h2_ln1);
+\draw[wire] (h2_ln1) -- (h2_act1);
+\draw[wire] (h2_act1) -- (h2_out);
+\draw[wire] (h2_out) -- (h2_bound);
+\draw[wire] (h2_bound) -- (h2_scale);
+
+% HEAD 3: Volumetric EE (Softplus >= 0) [W = 2.20 cm, Center X = 13.70 cm]
+\node[layerBox, Purple, minimum width=2.20cm] (h3_fc1)   at (13.70, -9.10) {\texttt{h3\_fc1}};
+\node[layerBox, Blue, minimum width=2.20cm]   (h3_ln1)   at (13.70, -9.90) {\texttt{h3\_ln1}};
+\node[layerBox, Gold, minimum width=2.20cm]   (h3_act1)  at (13.70, -10.70) {\texttt{h3\_act1}};
+\node[layerBox, Purple, minimum width=2.20cm] (h3_out)   at (13.70, -11.50) {\texttt{h3\_out}};
+\node[layerBox, Gold, minimum width=2.20cm]   (h3_bound) at (13.70, -12.30) {\texttt{h3\_bound}};
+\node[layerBox, Teal, minimum width=2.20cm]   (h3_scale) at (13.70, -13.10) {\texttt{h3\_zscore}};
+
+\draw[wire] (h3_fc1) -- (h3_ln1);
+\draw[wire] (h3_ln1) -- (h3_act1);
+\draw[wire] (h3_act1) -- (h3_out);
+\draw[wire] (h3_out) -- (h3_bound);
+\draw[wire] (h3_bound) -- (h3_scale);
+
+% HEAD 4: Surface EE (Softplus >= 0) [W = 2.00 cm, Center X = 16.00 cm]
+\node[layerBox, Purple, minimum width=2.00cm] (h4_fc1)   at (16.00, -9.10) {\texttt{h4\_fc1}};
+\node[layerBox, Blue, minimum width=2.00cm]   (h4_ln1)   at (16.00, -9.90) {\texttt{h4\_ln1}};
+\node[layerBox, Gold, minimum width=2.00cm]   (h4_act1)  at (16.00, -10.70) {\texttt{h4\_act1}};
+\node[layerBox, Purple, minimum width=2.00cm] (h4_out)   at (16.00, -11.50) {\texttt{h4\_out}};
+\node[layerBox, Gold, minimum width=2.00cm]   (h4_bound) at (16.00, -12.30) {\texttt{h4\_bound}};
+\node[layerBox, Teal, minimum width=2.00cm]   (h4_scale) at (16.00, -13.10) {\texttt{h4\_zscore}};
+
+\draw[wire] (h4_fc1) -- (h4_ln1);
+\draw[wire] (h4_ln1) -- (h4_act1);
+\draw[wire] (h4_act1) -- (h4_out);
+\draw[wire] (h4_out) -- (h4_bound);
+\draw[wire] (h4_bound) -- (h4_scale);
+
+% Branching before readout heads: edges from true origin (b2_add.south) overlapping along X = 14.00 to Y = -8.40
+\draw[wire, rounded corners=2.5pt] (b2_add.south) -- (14.00, -8.40) -- (8.60, -8.40) -- (h1_fc1.north);
+\draw[wire, rounded corners=2.5pt] (b2_add.south) -- (14.00, -8.40) -- (11.30, -8.40) -- (h2_fc1.north);
+\draw[wire, rounded corners=2.5pt] (b2_add.south) -- (14.00, -8.40) -- (13.70, -8.40) -- (h3_fc1.north);
+\draw[wire, rounded corners=2.5pt] (b2_add.south) -- (14.00, -8.40) -- (16.00, -8.40) -- (h4_fc1.north);
+
+% Group 5 Title & Head Subheaders: drawn on top of wires with background shield
+\node[stageHeader, fill=grpBgBlock, inner sep=1.5pt, rounded corners=2pt]
+  (hdr_heads) at (11.75, -7.70) {5. Decoupled Readout Heads};
+
+\node[subHeader, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1pt] at (8.60, -8.10) {Head 1};
+\node[subHeader, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1pt] at (11.30, -8.10) {Head 2};
+\node[subHeader, fill=grpBgBlock, inner sep=1.2pt, inner xsep=2.5pt, rounded corners=1pt] at (13.62, -8.10) {Head 3};
+\node[subHeader, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1pt] at (16.00, -8.10) {Head 4};
+
+% ========================================================================
+% INTER-COLUMN & SKIP ROUTING (Grid-Aligned: 0.40 and 0.20 away from G3 & G4)
+% - G3 Block Card: [7.00, 11.80] -> b1_fca at 6.60 (west entry), b1_gate at 6.80 (0.2 away)
+% - G4 Block Card: [12.40, 17.20] -> b2_fca at 12.00 (0.4 away), b2_gate at 12.20 (0.2 away)
+% ========================================================================
+% 1. h0 [256D] from spec_act2 to b1_fca and b1_add skip branch (overlapped along X = 6.60)
+\draw[wire, rounded corners=3pt] (spec_act2.east) -- (6.60, -13.70) -- (6.60, -2.10) -- (b1_fca.west);
+\draw[wire, rounded corners=3pt] (spec_act2.east) -- (6.60, -13.70) -- (6.60, -6.75) -- (b1_add.west);
+
+% 2. g [128D] directly from geo_act2 to b1_gate and b2_gate (overlapped along X = 6.80 up to Y = -7.20)
+\draw[wireGeom, rounded corners=3pt] (geo_act2.east) -- (6.80, -14.50) -- (6.80, -6.85) [sharp corners] arc[start angle=-90, end angle=90, radius=0.10cm] [rounded corners=3pt] -- (6.80, -4.50) -- (b1_gate.west);
+\draw[wireGeom, rounded corners=3pt] (geo_act2.east) -- (6.80, -14.50) -- (6.80, -7.20) -- (12.20, -7.20) -- (12.20, -6.85) [sharp corners] arc[start angle=-90, end angle=90, radius=0.10cm] [rounded corners=3pt] -- (12.20, -4.50) -- (b2_gate.west);
+
+% 3. Block 1 to Block 2 connection: edges from true origin b1_add.east overlapping to X = 12.00
+\draw[wire, rounded corners=3pt] (b1_add.east) -- (12.00, -6.75) -- (12.00, -2.10) -- (b2_fca.west);
+\draw[wire] (b1_add.east) -- (b2_add.west);
+
+% Operation node labels (shielded with background whiteout on top of outgoing skip wires)
+\node[right=3pt of b1_add, font=\fontsize{7.5}{9}\selectfont\bfseries, text=asTealDark, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1.5pt] {\texttt{b1\_add}};
+\node[right=3pt of b2_add, font=\fontsize{7.5}{9}\selectfont\bfseries, text=asTealDark, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1.5pt] {\texttt{b2\_add}};
+
+% ========================================================================
+% STAGE 6: OUTPUT ASSEMBLY & DECODED PHYSICAL METRICS (Expanded W = 10.20 cm)
+% ========================================================================
+
+% Output Concatenation (W = 9.80 cm, H = 0.60 cm, Card [7.00, 17.20] cm)
+\node[vectorBox, Teal, minimum width=9.80cm] (concat_out) at (12.10, -15.00) {
+  Concatenation $\mathbf{Z} = [Z_1, Z_2, Z_3, Z_4]^T \in \mathbb{R}^4$ \quad \texttt{concatOut}
+};
+
+% Converging readout head outputs into concat_out (overlapped along X = 12.10 below Y = -13.60)
+\draw[wire, rounded corners=2.5pt] (h1_scale.south) -- (8.60, -13.60) -- (12.10, -13.60) -- (concat_out.north);
+\draw[wire, rounded corners=2.5pt] (h2_scale.south) -- (11.30, -13.60) -- (12.10, -13.60) -- (concat_out.north);
+\draw[wire, rounded corners=2.5pt] (h3_scale.south) -- (13.70, -13.60) -- (12.10, -13.60) -- (concat_out.north);
+\draw[wire, rounded corners=2.5pt] (h4_scale.south) -- (16.00, -13.60) -- (12.10, -13.60) -- (concat_out.north);
+
+% Group 6 Title: drawn on top of wires with background shield
+\node[stageHeader, fill=grpBgBlock, inner sep=1.5pt, rounded corners=2pt]
+  (hdr_out) at (12.10, -14.30) {6. Output Assembly \& Decoded Physical Metrics};
+
+% Target latent equation vector (Gap = 0.20 cm below concat_out, W = 9.80 cm)
+\node[cardBox, Gray, inner sep=2.0pt, minimum width=9.80cm, minimum height=1.46cm, text width=9.60cm, below=0.20cm of concat_out] (targets_box) {
+  \centering Standardized Latent Predictions ($z$-score targets)\par\vspace{0.8pt}
+  \fontsize{7.4}{9.0}\selectfont
+  $\left[\, \mBox{$\dfrac{\mathrm{Abs} - \mu_1}{\sigma_1}$},\; \mBox{$\dfrac{\log_{10}(1 + E^4_{\max}) - \mu_2}{\sigma_2}$},\; \mBox{$\dfrac{\log_{10}(1 + \mathrm{EE}_V) - \mu_3}{\sigma_3}$},\; \mBox{$\dfrac{\log_{10}(1 + \mathrm{EE}_S) - \mu_4}{\sigma_4}$} \,\right]^T$
+};
+
+% Raw Spectral Metrics (W = 3.80 cm, left-aligned in card: X in [7.20, 11.00], center 9.10)
+\node[cardBox, Gray, align=flush left, minimum width=3.80cm, text width=3.55cm, minimum height=1.58cm, anchor=north] (metrics_box) at ($(targets_box.south -| 9.10, 0) + (0, -0.20cm)$) {
+  \centering Raw Spectral Metrics\par\vspace{2.5pt}
+  \fontsize{8.2}{10.2}\selectfont
+  \renewcommand{\arraystretch}{1.10}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}ll@{}}
+    \mBox{$\mathrm{Abs}(\lambda)$} & \mBox{$E^4_{\max}(\lambda)$} \\
+    \mBox{$\mathrm{EE}_V(\lambda)$} & \mBox{$\mathrm{EE}_S(\lambda)$}
+  \end{tabular}
+};
+
+% Final Design Metrics (W = 5.80 cm, right-aligned in card: X in [11.20, 17.00], center 14.10)
+\node[cardBox, Gray, align=flush left, minimum width=5.80cm, text width=5.50cm, minimum height=1.58cm, anchor=north] (final_box) at ($(targets_box.south -| 14.10, 0) + (0, -0.20cm)$) {
+  \centering Final Design Metrics\par\vspace{2.5pt}
+  \fontsize{7.5}{9.5}\selectfont
+  \renewcommand{\arraystretch}{1.10}
+  \setlength{\tabcolsep}{3.8pt}
+  \begin{tabular}{@{}llll@{}}
+    \mBox{$\mathrm{Abs}^L$} & \mBox{$\mathrm{EF}_{\max}^L$} & \mBox{$\mathrm{EE}_V^L$} & \mBox{$\mathrm{EE}_S^L$} \\
+    \mBox{$\mathrm{EE}_V^{\text{broad}}$} & \mBox{$\mathrm{EE}_V^{\text{analyte}}$} & \mBox{$\mathrm{EE}_S^{\text{broad}}$} & \mBox{$\mathrm{EE}_S^{\text{analyte}}$}
+  \end{tabular}
+};
+
+\draw[wire] (concat_out.south) -- (targets_box.north);
+\draw[wire] ($(targets_box.south -| metrics_box.north)$) -- (metrics_box.north);
+\draw[wire] (metrics_box.east) -- (final_box.west);
+
+% ========================================================================
+% ARCHITECTURE LEGEND (Left Column Bottom: 0.20 cm below Group 2 trimmed bottom)
+% ========================================================================
+\node[stageHeader] (hdr_leg) at (3.30, -15.50) {Architecture Legend};
+
+% Row 1: Split Gray nodes (W = 2.80 cm each, centers at 1.80 and 4.80 cm)
+\node[layerBox, Gray] (leg_n1a) at (1.80, -16.10) {Design Params};
+\node[layerBox, Gray] (leg_n1b) at (4.80, -16.10) {Target Metrics};
+
+% Row 2: Full-width node (FC [width]: Fully Connected)
+\node[layerBox, Purple, minimum width=5.80cm] (leg_n2) at (3.30, -16.90) {
+  FC [width]: \ Fully Connected
+};
+
+% Row 3: Full-width node (LN [width]: Layer Normalization)
+\node[layerBox, Blue, minimum width=5.80cm] (leg_n3) at (3.30, -17.70) {
+  LN [width]: \ Layer Normalization
+};
+
+% Row 4: Side-by-side nodes (W = 2.80 cm each, centers at 1.80 and 4.80 cm, single-line)
+\node[layerBox, Gold] (leg_act)  at (1.80, -18.50) {Activation Layers};
+\node[layerBox, Teal] (leg_util) at (4.80, -18.50) {Utilities \& Ops};
+
+% ========================================================================
+% BACKGROUND GROUP CARDS (Strict 0.20 cm Gaps and Trimmed Bottom Margins)
+% ========================================================================
+\begin{scope}[on background layer]
+  % Stage 1 Card: Left column [0.20, 6.40], top at -1.20, bottom at (n_in.south) - 0.20cm
+  \filldraw[fill=grpBgInput, draw=grpBorderInput, line width=0.7pt, rounded corners=4pt]
+    (0.20, -1.20) rectangle ($(n_in.south -| 6.40, 0) + (0, -0.20cm)$);
+
+  % Bilinear Block 1 Card: Col 3 [7.00, 11.80], Y in [-1.20, -7.20] (W = 4.80 cm)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (7.00, -1.20) rectangle (11.80, -7.20);
+
+  % Bilinear Block 2 Card: Col 5 [12.40, 17.20], Y in [-1.20, -7.20] (W = 4.80 cm)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (12.40, -1.20) rectangle (17.20, -7.20);
+
+  % Stage 2 Card: Top at (n_in.south - 0.40cm) and bottom at (geo_act2.south - 0.20cm)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    ($(n_in.south -| 0.20, 0) + (0, -0.40cm)$) rectangle ($(geo_act2.south -| 6.40, 0) + (0, -0.20cm)$);
+
+  % Stage 5 Card (Trimmed at bottom): Right column [7.00, 17.20], Y in [-7.40, -13.80] (W = 10.20 cm)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (7.00, -7.40) rectangle (17.20, -13.80);
+
+  % Stage 6 Card: Right column [7.00, 17.20], Y in [-14.00, final_box.south - 0.20cm] (W = 10.20 cm)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    (7.00, -14.00) rectangle ($(final_box.south -| 17.20, 0) + (0, -0.20cm)$);
+
+  % Architecture Legend Card: Top sits exactly 0.20 cm below Stage 2 trimmed bottom (geo_act2.south - 0.40cm)
+  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+    ($(geo_act2.south -| 0.20, 0) + (0, -0.40cm)$) rectangle ($(leg_act.south -| 6.40, 0) + (0, -0.20cm)$);
+\end{scope}
+
+% ========================================================================
+% CANVAS WIDTH ANCHOR: Keeps canvas width intact (X in [0.20, 17.20] cm)
+% Preserving 0.40 cm extra margin/space on the right
+% ========================================================================
+\path (17.20, -1.20);
+
+\end{tikzpicture}
+\end{document}

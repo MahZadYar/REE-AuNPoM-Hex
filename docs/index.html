@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raman Enhancement Efficacy — Interactive Companion Showcase</title>
+  <meta name="description" content="Unified Visual Studio (66 vector figures, 4 spectral movies, 19 interactive 3D models), Formula Atlas, and interactive Data Tables for REE-AuNPoM-Hex." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Raman Enhancement Efficacy — REE-AuNPoM-Hex Companion" />
+  <meta property="og:description" content="Interactive Visual Studio (66 light/dark vector figures, 4 dual-frame spectral movies, 19 3D WebGL models), Formula Atlas, and Data Tables." />
+  <meta property="og:url" content="https://mahzadyar.github.io/REE-AuNPoM-Hex/" />
+  <meta property="og:image" content="https://mahzadyar.github.io/REE-AuNPoM-Hex/assets/figures/toc-graphic.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/palette.css" />
+  <link rel="stylesheet" href="styles/main.css?v=12" />
+  <script>try{if(localStorage.getItem("ree-theme")==="dark")document.documentElement.dataset.theme="dark";}catch(_){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Raman Enhancement Efficacy</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Overview</a>
+        <a href="studio.html">Visual Studio</a>
+        <a href="theory.html">Formulas &amp; Theory</a>
+        <a href="tables.html">Data Tables</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="icon-btn theme-toggle-btn" type="button" aria-label="Toggle color theme">☾ Dark</button>
+        <a class="icon-btn" href="https://github.com/MahZadYar/REE-AuNPoM-Hex" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge-row">
+            <span class="badge badge-b">ACS Nano · Gold OA (CC BY 4.0)</span>
+            <span class="badge badge-c">REE-AuNPoM-Hex Companion</span>
+            <span class="badge badge-a">Lean 4 Verified (84 Theorems)</span>
+          </div>
+          <h1>Raman Enhancement Efficacy: A Spatially and Spectrally Aware Design Metric for Plasmonic SERS Metasurfaces</h1>
+          <p class="hero-authors">
+            <strong>Maziar Moussavi</strong><sup>1,*</sup> &amp; <strong>Sigitas Tamulevičius</strong><sup>1,2</sup><br />
+            <sup>1</sup>Institute of Materials Science &amp; <sup>2</sup>Department of Physics, Kaunas University of Technology, Lithuania
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-teal" href="studio.html">Open Visual Studio (66 Figs · 19 GLB · 4 MP4)</a>
+            <a class="btn btn-primary" href="theory.html">Formulas &amp; Theory</a>
+            <a class="btn btn-secondary" href="tables.html">Data Tables</a>
+          </div>
+        </div>
+        <div class="toc-card">
+          <a href="studio.html#entry=toc" style="display:block;">
+            <img src="assets/figures/toc-graphic.webp" data-light-src="assets/figures/toc-graphic.webp" data-dark-src="assets/figures/dark/toc-graphic.webp" alt="Table of Contents Graphic for Raman Enhancement Efficacy" />
+          </a>
+          <div class="toc-caption">
+            Table of Contents graphic — contrasting single-wavelength design proxies against spatially and spectrally aware Raman Enhancement Efficacy across hexagonal Au NPoM metasurfaces.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Abstract</h2>
+        <div class="abstract-box">
+          Rational computational design of plasmonic metasurfaces for surface-enhanced Raman scattering (SERS) requires objective criteria that reflect how molecules actually sample electromagnetic near fields across space, frequency, and polarization. Conventional single-wavelength design proxies—such as far-field optical absorptance and isolated hotspot field maxima—neglect both the analyte-accessible sensing domain and dispersive Stokes detuning, routinely misranking resonant architectures. Here, we formulate <strong>Raman Enhancement Efficacy</strong>, a physically grounded design framework that integrates the Lorentz-reciprocal two-frequency Enhancement Factor over the analyte-accessible spatial domain and molecular vibrational spectrum. Using periodic gold nanoparticle-on-mirror arrays as a canonical multimodal testbed combining full-wave electromagnetic simulations, a physics-guided dual-frame neural surrogate, and topological watershed optimization, we benchmark conventional proxies against broadband and analyte-weighted volumetric objectives across representative volatile gases. Contrasting laser-scaled and co-moving scattering coordinates reveals why single-wavelength proxies suffer from severe modal degeneracy and poor multi-analyte concordance, whereas spectrally aware optimization uncovers inter-order pump–Stokes double resonances that substantially boost integrated Raman signal while identifying broad, fabrication-resilient design plateaus.
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card accent-a">
+            <div class="stat-value">6,138 × 30</div>
+            <div class="stat-label">Full-Wave 3D FEM Sweep</div>
+            <div class="stat-desc">QA-validated baseline manifold (785–1171 nm) in COMSOL 6.4</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">11 Basins · 165 Optima</div>
+            <div class="stat-label">Refined-Mesh Verified</div>
+            <div class="stat-desc">3,854 curvature-seeded adaptive solves across 15 metrics</div>
+          </div>
+          <div class="stat-card accent-c">
+            <div class="stat-value">9 Gas Analytes</div>
+            <div class="stat-label">Cross-Section Benchmark</div>
+            <div class="stat-desc">SF₆, SO₂, CO₂, C₂H₂, H₂S, CH₄, C₂H₄, NH₃, H₂O</div>
+          </div>
+          <div class="stat-card accent-d">
+            <div class="stat-value">84 Theorems</div>
+            <div class="stat-label">Lean 4 Deductive Proofs</div>
+            <div class="stat-desc">Zero <code>sorry</code> obligations across 8 formal modules</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+      <div class="container">
+        <h2 class="section-title">Explore the Companion Suite</h2>
+        <p class="section-lead">Single-focus pages designed so you can inspect one figure, equation module, 3D modal basin, or data table at a time without clutter.</p>
+        <div class="pillar-grid">
+          <article class="pillar-card teal">
+            <span class="badge badge-c" style="align-self: flex-start;">Studio · Visuals &amp; 3D</span>
+            <h3>Visual Studio</h3>
+            <p>Unified stage for all 66 2D visuals (65 transparent vector PDFs + SVG schematic) with Pan/Zoom and Compare A|B split-curtain, 4 Full-HD spectral slice-show movies with a 9-gas Raman scrubber, and 19 interactive 3D models.</p>
+            <div class="pillar-meta">17 grouped entries · KaTeX captions · Deep links</div>
+            <a class="btn btn-teal" href="studio.html">Launch Visual Studio →</a>
+          </article>
+
+          <article class="pillar-card purple">
+            <span class="badge badge-b" style="align-self: flex-start;">Theory · Equations</span>
+            <h3>Formulas &amp; Theory</h3>
+            <p>Interactive KaTeX atlas covering positional grammar, Lorentz-reciprocal local EF, loading factors κ<sub>S</sub> &amp; κ<sub>V</sub>, Raman Enhancement Efficacy hierarchy, dual-frame kinematics, and linked Lean&nbsp;4 theorems.</p>
+            <div class="pillar-meta">7 modules · Interactive symbol chips · MATLAB ↔ Lean 4</div>
+            <a class="btn btn-primary" href="theory.html">Open Formula Atlas →</a>
+          </article>
+
+          <article class="pillar-card">
+            <span class="badge badge-a" style="align-self: flex-start;">Tables · Verified Data</span>
+            <h3>Canonical Data Tables</h3>
+            <p>Sortable, filterable manuscript and SI tables including the complete 165-optima explorer, proxy regret scorecards, and dual-frame correlation matrices with clickable basin pills into 3D Visual Studio.</p>
+            <div class="pillar-meta">8 curated tables · Parsed from LaTeX &amp; CSV sources</div>
+            <a class="btn btn-secondary" href="tables.html">Browse Data Tables →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+      <div class="container">
+        <h2 class="section-title">3-Pillar Open-Science Architecture</h2>
+        <p class="section-lead">Code, permanent archival data, and interactive visual exploration are decoupled for clean FAIR compliance.</p>
+        <div class="pillar-grid">
+          <article class="pillar-card">
+            <span class="badge badge-a" style="align-self: flex-start;">Pillar 1 · Software (MIT)</span>
+            <h3>ASSTEROID MATLAB Suite</h3>
+            <p>Research-agnostic simulation, adaptive sampling, physics-guided dual-frame neural surrogate (<code>ray_tensor</code>), watershed optimization, and GUI visualization engine.</p>
+            <div class="pillar-meta">Zenodo DOI #1: 10.5281/zenodo.XXXXXXX (pending tag)</div>
+            <a class="btn btn-secondary" href="https://github.com/MahZadYar/ASSTEROID" target="_blank" rel="noopener">Open on GitHub →</a>
+          </article>
+
+          <article class="pillar-card purple">
+            <span class="badge badge-b" style="align-self: flex-start;">Pillar 2 · Data &amp; Proofs (CC BY 4.0)</span>
+            <h3>REE-AuNPoM-Hex Data &amp; Proofs</h3>
+            <p>Unzipped preview CSVs, <code>REE-AuNPoM-Hex_database.mat</code>, hierarchical <code>REE-AuNPoM-Hex_dataset.h5</code>, COMSOL <code>.mph</code>, indexed raw sweeps, audits, and <code>Lean 4</code> proofs.</p>
+            <div class="pillar-meta">Zenodo DOI #2: 10.5281/zenodo.XXXXXXX (pending release)</div>
+            <span class="btn btn-secondary btn-disabled" aria-disabled="true">Zenodo DOI Pending Release</span>
+          </article>
+
+          <article class="pillar-card teal">
+            <span class="badge badge-c" style="align-self: flex-start;">Pillar 3 · Showcase &amp; Plot Code</span>
+            <h3>Interactive Web Companion</h3>
+            <p>19 interactive 3D WebGL models, 66 vector figures &amp; schematics, Movies S1–S4, Formula Atlas, Data Tables, and paper figure/table generation code.</p>
+            <div class="pillar-meta">github.com/MahZadYar/REE-AuNPoM-Hex</div>
+            <a class="btn btn-teal" href="studio.html#entry=series-nearfield-3d&var=nearfield-3d-23">Inspect Basin 2|3 in 3D →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+      <div class="container">
+        <h2 class="section-title">Citation</h2>
+        <p class="section-lead">Published under Gold Open Access (CC BY 4.0). DOI placeholders will be updated upon final release.</p>
+        <div class="bibtex-box">
+          <button id="copy-bibtex" class="icon-btn copy-btn" type="button">Copy BibTeX</button>
+          <pre id="bibtex-code">@article{Moussavi2026_REE,
+  author  = {Moussavi, Maziar and Tamulevi\v{c}ius, Sigitas},
+  title   = {Raman Enhancement Efficacy: A Spatially and Spectrally Aware Design Metric for Plasmonic SERS Metasurfaces},
+  journal = {ACS Nano},
+  year    = {2026},
+  note    = {Gold Open Access (CC BY 4.0); DOI pending}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Maziar Moussavi &amp; Sigitas Tamulevičius · Kaunas University of Technology</span>
+      <span>Visual assets: CC BY 4.0 · Web app &amp; scripts: MIT · REE-AuNPoM-Hex</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const copyBtn = document.getElementById("copy-bibtex");
+      copyBtn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(document.getElementById("bibtex-code").textContent);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = orig), 1500);
+      });
+    })();
+  </script>
+  <script type="module" src="js/theme.js?v=1"></script>
+</body>
+</html>

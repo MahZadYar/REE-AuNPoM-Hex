@@ -1,0 +1,413 @@
+function outFiles = exploreEFmaxDenominators3D(options)
+%exploreEFmaxDenominators3D Non-invasive exploratory 3D iso-surface GLBs
+%   under coordinate normalizations / denominators of (P, D, lambda):
+%     1. P_DoP_lamoP    : (P,     D/P, lambda/P)
+%     2. PoLam_DoLam_lam: (P/lam, D/lam, lambda)
+%     3. PoLam_DoP_lam  : (P/lam, D/P,   lambda)
+%
+%   Reads the already-computed 2 nm iso-surface vertex cloud from
+%   plot_data_<Metric>_iso_points_2nm.mat and laser-line optima from
+%   Database/database.mat without modifying the default pipeline or out/*.glb.
+    arguments
+        options.Metric (1,1) string {mustBeMember(options.Metric, ["Abs", "EF_max", "EE_V", "EE_S"])} = "EF_max"
+        options.VariantKeys string = ["P_DoP_lamoP", "PoLam_DoLam_lam", "PoLam_DoP_lam"]
+    end
+
+    metric = options.Metric;
+    srcDir = string(fileparts(mfilename("fullpath")));
+    visDir = fileparts(srcDir);
+    sharedDir = fullfile(fileparts(visDir), "_shared");
+    addpath(sharedDir);
+
+    rootDir = findWorkspaceRoot(srcDir);
+    outDir = fullfile(visDir, "out", "explore");
+    if ~isfolder(outDir)
+        mkdir(outDir);
+    end
+
+    pdFile = fullfile(srcDir, sprintf("plot_data_%s_iso_points_2nm.mat", metric));
+    if ~isfile(pdFile)
+        error("exploreEFmaxDenominators3D:MissingPlotData", ...
+            "Missing %s. Run buildMetricLandscapes3D first.", pdFile);
+    end
+    pd = load(pdFile);
+
+    % Invert affine worldCoords back to exact physical (P, D, lambda) in nm
+    P = interp1(double(pd.xVec), double(pd.pPhys), double(pd.pos(:, 1)), "linear", "extrap");
+    D = interp1(double(pd.yVec), double(pd.dPhys), double(pd.pos(:, 2)), "linear", "extrap");
+    L = interp1(double(pd.zVec), double(pd.lamPhys), double(pd.pos(:, 3)), "linear", "extrap");
+
+    % Load 11 <Metric>_laser optima from Database/database.mat
+    optP = zeros(0, 1); optD = zeros(0, 1); optL = zeros(0, 1); optTags = string.empty(0, 1);
+    dbMatPath = fullfile(rootDir, "Database", "database.mat");
+    if isfile(dbMatPath)
+        Sopt = load(dbMatPath, "db");
+        if isfield(Sopt, "db") && isfield(Sopt.db, "Optima")
+            opt = Sopt.db.Optima;
+            idx = string(opt.optimizedMetric(:)) == (metric + "_laser");
+            if any(idx)
+                optTags = string(opt.basinTag(idx));
+                optP = double(opt.period(idx));
+                optD = 2.0 * double(opt.radius(idx));
+                optL = repmat(double(pd.lamPhys(1)), numel(optP), 1);
+            end
+        end
+    end
+
+    variants = { ...
+        struct( ...
+            "key", "P_DoP_lamoP", ...
+            "name", metric + "_iso_P_DoP_lamoP", ...
+            "xFn", @(p, d, l) p, ...
+            "yFn", @(p, d, l) d ./ p, ...
+            "zFn", @(p, d, l) l ./ p, ...
+            "xLim", [400, 1400], "yLim", [0.0, 1.0], "zLim", [0.5, 3.0], ...
+            "xTicks", 400:200:1400, "yTicks", 0.0:0.2:1.0, "zTicks", 0.5:0.5:3.0, ...
+            "xFmt", "%g", "yFmt", "%.1f", "zFmt", "%.1f", ...
+            "xLabel", "Lattice Period \itP\bf (nm)", ...
+            "yLabel", "Filling Ratio \itD / P", ...
+            "zLabel", "Normalized Wavelength \lambda / \itP"), ...
+        struct( ...
+            "key", "PoLam_DoLam_lam", ...
+            "name", metric + "_iso_PoLam_DoLam_lam", ...
+            "xFn", @(p, d, l) p ./ l, ...
+            "yFn", @(p, d, l) d ./ l, ...
+            "zFn", @(p, d, l) l, ...
+            "xLim", [0.3, 1.8], "yLim", [0.0, 1.8], "zLim", [785, 1200], ...
+            "xTicks", 0.4:0.2:1.8, "yTicks", 0.2:0.2:1.8, "zTicks", 800:100:1200, ...
+            "xFmt", "%.1f", "yFmt", "%.1f", "zFmt", "%g", ...
+            "xLabel", "Normalized Period \itP / \lambda", ...
+            "yLabel", "Normalized Diameter \itD / \lambda", ...
+            "zLabel", "Wavelength \lambda (nm)"), ...
+        struct( ...
+            "key", "PoLam_DoP_lam", ...
+            "name", metric + "_iso_PoLam_DoP_lam", ...
+            "xFn", @(p, d, l) p ./ l, ...
+            "yFn", @(p, d, l) d ./ p, ...
+            "zFn", @(p, d, l) l, ...
+            "xLim", [0.3, 1.8], "yLim", [0.0, 1.0], "zLim", [785, 1200], ...
+            "xTicks", 0.4:0.2:1.8, "yTicks", 0.0:0.2:1.0, "zTicks", 800:100:1200, ...
+            "xFmt", "%.1f", "yFmt", "%.1f", "zFmt", "%g", ...
+            "xLabel", "Normalized Period \itP / \lambda", ...
+            "yLabel", "Filling Ratio \itD / P", ...
+            "zLabel", "Wavelength \lambda (nm)") ...
+    };
+
+    outFiles = string.empty(0, 1);
+    for vIdx = 1:numel(variants)
+        v = variants{vIdx};
+        if ~any(options.VariantKeys == v.key)
+            continue;
+        end
+        Xv = v.xFn(P, D, L);
+        Yv = v.yFn(P, D, L);
+        Zv = v.zFn(P, D, L);
+
+        keep = isfinite(Xv) & isfinite(Yv) & isfinite(Zv) ...
+            & Xv >= v.xLim(1) & Xv <= v.xLim(2) ...
+            & Yv >= v.yLim(1) & Yv <= v.yLim(2) ...
+            & Zv >= v.zLim(1) & Zv <= v.zLim(2);
+
+        xw = (Xv(keep) - v.xLim(1)) / (v.xLim(2) - v.xLim(1)) - 0.5;
+        yw = (Yv(keep) - v.yLim(1)) / (v.yLim(2) - v.yLim(1)) - 0.5;
+        zw = 0.5 - (Zv(keep) - v.zLim(1)) / (v.zLim(2) - v.zLim(1));
+        posW = single([xw, yw, zw]);
+        rgbaW = pd.rgbaU8(keep, :);
+
+        meshes = {};
+        materials = {};
+        imagesPng = {};
+
+        % Mesh 0: Transformed EF_max iso-surface point cloud
+        materials{end+1} = struct( ...
+            "name", "iso_cloud", ...
+            "alphaMode", "BLEND", ...
+            "pbrMetallicRoughness", struct( ...
+                "baseColorFactor", [1, 1, 1, 1], ...
+                "metallicFactor", 0, ...
+                "roughnessFactor", 1), ...
+            "extensions", struct("KHR_materials_unlit", struct()));
+        meshes{end+1} = struct( ...
+            "name", v.name, ...
+            "position", posW, ...
+            "color0", rgbaW, ...
+            "material", 0, ...
+            "mode", 0);
+
+        % Mesh 1..3: Bounding box, ticks, gridlines, and axis/tick labels
+        [axMeshes, axMats, axImgs] = buildTransformedAxes(v, numel(materials), numel(imagesPng));
+        meshes = [meshes, axMeshes]; %#ok<AGROW>
+        materials = [materials, axMats]; %#ok<AGROW>
+        imagesPng = [imagesPng, axImgs]; %#ok<AGROW>
+
+        % Optima 3D markers & labels at transformed (X_opt, Y_opt, Z_opt)
+        if ~isempty(optP)
+            ox = (v.xFn(optP, optD, optL) - v.xLim(1)) / (v.xLim(2) - v.xLim(1)) - 0.5;
+            oy = (v.yFn(optP, optD, optL) - v.yLim(1)) / (v.yLim(2) - v.yLim(1)) - 0.5;
+            oz = 0.5 - (v.zFn(optP, optD, optL) - v.zLim(1)) / (v.zLim(2) - v.zLim(1));
+            inBox = ox >= -0.5 & ox <= 0.5 & oy >= -0.5 & oy <= 0.5 & oz >= -0.5 & oz <= 0.5;
+            if any(inBox)
+                [optMeshes, optMats, optImgs] = buildOptimaMarkers3D( ...
+                    ox(inBox), oy(inBox), oz(inBox), optTags(inBox), ...
+                    numel(materials), numel(imagesPng));
+                meshes = [meshes, optMeshes]; %#ok<AGROW>
+                materials = [materials, optMats]; %#ok<AGROW>
+                imagesPng = [imagesPng, optImgs]; %#ok<AGROW>
+            end
+        end
+
+        dst = fullfile(outDir, v.name + ".glb");
+        writeGlb(dst, meshes, materials, imagesPng, ExtensionsUsed="KHR_materials_unlit");
+        info = dir(dst);
+        fprintf("Wrote %s: %d / %d pts (%.1f%%), %.2f MB\n", ...
+            dst, size(posW, 1), size(pd.pos, 1), 100.0 * nnz(keep) / numel(keep), info.bytes / (1024^2));
+        outFiles(end+1, 1) = dst; %#ok<AGROW>
+    end
+end
+
+%% ========================================================================
+function [meshes, mats, imgs] = buildTransformedAxes(v, matStartIdx, texStartIdx)
+    x0 = -0.5; x1 = 0.5;
+    y0 = -0.5; y1 = 0.5;
+    z0 = -0.5; z1 = 0.5;
+    tickLen = 0.022;
+
+    boxPts = [x0 y0 z0; x1 y0 z0; x1 y1 z0; x0 y1 z0; ...
+              x0 y0 z1; x1 y0 z1; x1 y1 z1; x0 y1 z1];
+    boxIdx = [0; 1; 1; 2; 2; 3; 3; 0; ...
+              4; 5; 5; 6; 6; 7; 7; 4; ...
+              0; 4; 1; 5; 2; 6; 3; 7];
+    gridPts = zeros(0, 3);
+    gridIdx = zeros(0, 1);
+
+    function [pts, idxs] = addSeg(pts, idxs, a, b)
+        i0 = size(pts, 1);
+        pts = [pts; a; b];
+        idxs = [idxs; i0; i0 + 1];
+    end
+
+    axisPts = [x0 y0 z1; x1 y0 z1; ...
+               x0 y0 z1; x0 y1 z1; ...
+               x0 y0 z1; x0 y0 z0];
+    axisIdx = (0:5).';
+
+    xW = (v.xTicks - v.xLim(1)) / (v.xLim(2) - v.xLim(1)) - 0.5;
+    yW = (v.yTicks - v.yLim(1)) / (v.yLim(2) - v.yLim(1)) - 0.5;
+    zW = 0.5 - (v.zTicks - v.zLim(1)) / (v.zLim(2) - v.zLim(1));
+
+    for tx = xW
+        [boxPts, boxIdx] = addSeg(boxPts, boxIdx, [tx, y0, z1], [tx, y0 - tickLen, z1]);
+        [gridPts, gridIdx] = addSeg(gridPts, gridIdx, [tx, y0, z0], [tx, y1, z0]);
+        [gridPts, gridIdx] = addSeg(gridPts, gridIdx, [tx, y0, z0], [tx, y0, z1]);
+        [gridPts, gridIdx] = addSeg(gridPts, gridIdx, [tx, y1, z0], [tx, y1, z1]);
+    end
+    for ty = yW
+        [boxPts, boxIdx] = addSeg(boxPts, boxIdx, [x0, ty, z1], [x0 - tickLen, ty, z1]);
+        [gridPts, gridIdx] = addSeg(gridPts, gridIdx, [x0, ty, z0], [x1, ty, z0]);
+        [gridPts, gridIdx] = addSeg(gridPts, gridIdx, [x0, ty, z0], [x0, ty, z1]);
+        [gridPts, gridIdx] = addSeg(gridPts, gridIdx, [x1, ty, z0], [x1, ty, z1]);
+    end
+    for tz = zW
+        [boxPts, boxIdx] = addSeg(boxPts, boxIdx, [x0, y0, tz], [x0, y0 - tickLen, tz]);
+        [gridPts, gridIdx] = addSeg(gridPts, gridIdx, [x0, y0, tz], [x0, y1, tz]);
+        [gridPts, gridIdx] = addSeg(gridPts, gridIdx, [x0, y1, tz], [x1, y1, tz]);
+    end
+
+    meshes = { ...
+        struct("name", "domain_box_and_ticks", "position", single(boxPts), "indices", uint32(boxIdx), "material", matStartIdx, "mode", 1), ...
+        struct("name", "major_gridlines", "position", single(gridPts), "indices", uint32(gridIdx), "material", matStartIdx + 1, "mode", 1), ...
+        struct("name", "primary_axes", "position", single(axisPts), "indices", uint32(axisIdx), "material", matStartIdx + 2, "mode", 1)};
+
+    mats = { ...
+        struct("name", "box_white_transp", "alphaMode", "BLEND", ...
+            "pbrMetallicRoughness", struct("baseColorFactor", [1, 1, 1, 0.35], "metallicFactor", 0, "roughnessFactor", 1), ...
+            "extensions", struct("KHR_materials_unlit", struct())), ...
+        struct("name", "grid_white_transp", "alphaMode", "BLEND", ...
+            "pbrMetallicRoughness", struct("baseColorFactor", [1, 1, 1, 0.12], "metallicFactor", 0, "roughnessFactor", 1), ...
+            "extensions", struct("KHR_materials_unlit", struct())), ...
+        struct("name", "axes_opaque_white", ...
+            "pbrMetallicRoughness", struct("baseColorFactor", [1, 1, 1, 1], "metallicFactor", 0, "roughnessFactor", 1), ...
+            "extensions", struct("KHR_materials_unlit", struct()))};
+
+    imgs = {};
+
+    % Axis titles + tick labels
+    cards = { ...
+        {"title_X", v.xLabel, [0.0, y0 - 0.10, z1], [1 0 0], [0 1 0], 0.032, [1 1 1], 9.0, "bold"}, ...
+        {"title_Y", v.yLabel, [x0 - 0.12, 0.0, z1], [0 1 0], [-1 0 0], 0.032, [1 1 1], 9.0, "bold"}, ...
+        {"title_Z", v.zLabel, [x0, y0 - 0.10, 0.0], [0 0 -1], [0 1 0], 0.032, [1 1 1], 9.0, "bold"}};
+
+    for i = 1:numel(v.xTicks)
+        cards{end+1} = {"xt_" + i, sprintf(v.xFmt, v.xTicks(i)), [xW(i), y0 - 0.048, z1], [1 0 0], [0 1 0], 0.022, [0.85 0.85 0.85], 7.5, "normal"}; %#ok<AGROW>
+    end
+    for i = 1:numel(v.yTicks)
+        cards{end+1} = {"yt_" + i, sprintf(v.yFmt, v.yTicks(i)), [x0 - 0.055, yW(i), z1], [1 0 0], [0 1 0], 0.022, [0.85 0.85 0.85], 7.5, "normal"}; %#ok<AGROW>
+    end
+    for i = 1:numel(v.zTicks)
+        cards{end+1} = {"zt_" + i, sprintf(v.zFmt, v.zTicks(i)), [x0, y0 - 0.048, zW(i)], [0 0 -1], [0 1 0], 0.022, [0.85 0.85 0.85], 7.5, "normal"}; %#ok<AGROW>
+    end
+
+    for k = 1:numel(cards)
+        c = cards{k};
+        [pngBytes, aspect] = renderSimpleTextPng(c{2}, c{7}, c{8}, c{9});
+        r = c{4} / max(norm(c{4}), 1e-8);
+        u = c{5} / max(norm(c{5}), 1e-8);
+        hw = 0.5 * c{6} * aspect;
+        hh = 0.5 * c{6};
+        ctr = c{3};
+        posQ = single([ctr - hw*r - hh*u; ctr + hw*r - hh*u; ctr + hw*r + hh*u; ctr - hw*r + hh*u]);
+        uvQ = single([0 1; 1 1; 1 0; 0 0]);
+        idxQ = uint32([0; 1; 2; 0; 2; 3]);
+
+        texIdx = texStartIdx + numel(imgs);
+        matIdx = matStartIdx + numel(mats);
+        imgs{end+1} = pngBytes; %#ok<AGROW>
+        mats{end+1} = struct( ...
+            "name", c{1} + "_mat", ...
+            "doubleSided", true, ...
+            "alphaMode", "BLEND", ...
+            "pbrMetallicRoughness", struct( ...
+                "baseColorFactor", [1, 1, 1, 1], ...
+                "baseColorTexture", struct("index", texIdx, "texCoord", 0), ...
+                "metallicFactor", 0, ...
+                "roughnessFactor", 1), ...
+            "extensions", struct("KHR_materials_unlit", struct())); %#ok<AGROW>
+        meshes{end+1} = struct( ...
+            "name", c{1}, ...
+            "position", posQ, ...
+            "texcoord0", uvQ, ...
+            "indices", idxQ, ...
+            "material", matIdx, ...
+            "mode", 4); %#ok<AGROW>
+    end
+end
+
+%% ========================================================================
+function [meshes, mats, imgs] = buildOptimaMarkers3D(ox, oy, oz, tags, matStartIdx, texStartIdx)
+    % 3D crosshair ticks + gold/white labels for the 11 EF_max_laser optima
+    n = numel(ox);
+    d = 0.015;
+    tickPts = zeros(6 * n, 3);
+    tickIdx = (0:(6 * n - 1)).';
+    for i = 1:n
+        b = 6 * (i - 1);
+        tickPts(b + 1, :) = [ox(i) - d, oy(i), oz(i)];
+        tickPts(b + 2, :) = [ox(i) + d, oy(i), oz(i)];
+        tickPts(b + 3, :) = [ox(i), oy(i) - d, oz(i)];
+        tickPts(b + 4, :) = [ox(i), oy(i) + d, oz(i)];
+        tickPts(b + 5, :) = [ox(i), oy(i), oz(i) - d];
+        tickPts(b + 6, :) = [ox(i), oy(i), oz(i) + d];
+    end
+
+    meshes = {struct( ...
+        "name", "optima_3d_markers", ...
+        "position", single(tickPts), ...
+        "indices", uint32(tickIdx), ...
+        "material", matStartIdx, ...
+        "mode", 1)};
+    mats = {struct( ...
+        "name", "optima_gold", ...
+        "pbrMetallicRoughness", struct("baseColorFactor", [201/255, 148/255, 44/255, 1], "metallicFactor", 0, "roughnessFactor", 1), ...
+        "extensions", struct("KHR_materials_unlit", struct()))};
+    imgs = {};
+
+    for i = 1:n
+        [pngBytes, aspect] = renderSimpleTextPng(tags(i), [1.0, 0.95, 0.8], 7.5, "bold");
+        hW = 0.022;
+        hw = 0.5 * hW * aspect;
+        hh = 0.5 * hW;
+        ctr = [ox(i), oy(i) + 0.018, oz(i) + 0.015];
+        posQ = single([ctr + [-hw, -hh, 0]; ctr + [hw, -hh, 0]; ctr + [hw, hh, 0]; ctr + [-hw, hh, 0]]);
+        uvQ = single([0 1; 1 1; 1 0; 0 0]);
+        idxQ = uint32([0; 1; 2; 0; 2; 3]);
+
+        texIdx = texStartIdx + numel(imgs);
+        matIdx = matStartIdx + numel(mats);
+        imgs{end+1} = pngBytes; %#ok<AGROW>
+        mats{end+1} = struct( ...
+            "name", "opt_lbl_" + i + "_mat", ...
+            "doubleSided", true, ...
+            "alphaMode", "BLEND", ...
+            "pbrMetallicRoughness", struct( ...
+                "baseColorFactor", [1, 1, 1, 1], ...
+                "baseColorTexture", struct("index", texIdx, "texCoord", 0), ...
+                "metallicFactor", 0, ...
+                "roughnessFactor", 1), ...
+            "extensions", struct("KHR_materials_unlit", struct())); %#ok<AGROW>
+        meshes{end+1} = struct( ...
+            "name", "opt_lbl_" + i, ...
+            "position", posQ, ...
+            "texcoord0", uvQ, ...
+            "indices", idxQ, ...
+            "material", matIdx, ...
+            "mode", 4); %#ok<AGROW>
+    end
+end
+
+%% ========================================================================
+function [pngBytes, aspect] = renderSimpleTextPng(txt, fgRgb, fontSize, fontWeight)
+    figW = 3.6; figH = 0.65; dpi = 220;
+    fig = figure("Visible", "off", "Color", "k", "InvertHardcopy", "off", ...
+        "Units", "inches", "Position", [1, 1, figW, figH]);
+    fig.PaperUnits = "inches"; fig.PaperPosition = [0, 0, figW, figH];
+    ax = axes(fig, "Position", [0, 0, 1, 1], "Color", "none");
+    axis(ax, "off"); xlim(ax, [0, 1]); ylim(ax, [0, 1]);
+
+    if fontWeight == "bold"
+        fmtStr = "{\bf\fontname{Fira Math}" + string(txt) + "}";
+    else
+        fmtStr = "{\rm\fontname{Fira Math}" + string(txt) + "}";
+    end
+    t = text(ax, 0.5, 0.5, fmtStr, "FontName", "Fira Sans", "FontSize", fontSize, ...
+        "FontWeight", fontWeight, "Color", fgRgb, ...
+        "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
+    drawnow;
+    ext = t.Extent;
+    close(fig);
+
+    figW2 = max(0.5, ext(3) * figW * 1.18);
+    figH2 = max(0.25, ext(4) * figH * 1.25);
+    aspect = figW2 / figH2;
+
+    fig = figure("Visible", "off", "Color", "k", "InvertHardcopy", "off", ...
+        "Units", "inches", "Position", [1, 1, figW2, figH2]);
+    fig.PaperUnits = "inches"; fig.PaperPosition = [0, 0, figW2, figH2];
+    ax = axes(fig, "Position", [0, 0, 1, 1], "Color", "none");
+    axis(ax, "off"); xlim(ax, [0, 1]); ylim(ax, [0, 1]);
+    text(ax, 0.5, 0.5, fmtStr, "FontName", "Fira Sans", "FontSize", fontSize, ...
+        "FontWeight", fontWeight, "Color", fgRgb, ...
+        "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
+    drawnow;
+
+    tmpPng = tempname() + ".png";
+    print(fig, tmpPng, "-dpng", sprintf("-r%d", dpi));
+    close(fig);
+    rgb = im2double(imread(tmpPng));
+    delete(tmpPng);
+
+    alpha = min(max(max(rgb, [], 3) ./ max(max(fgRgb), 1e-6), 0.0), 1.0);
+    rgba = uint8(cat(3, ...
+        round(min(rgb(:, :, 1) ./ max(alpha, 1e-3), 1.0) * 255), ...
+        round(min(rgb(:, :, 2) ./ max(alpha, 1e-3), 1.0) * 255), ...
+        round(min(rgb(:, :, 3) ./ max(alpha, 1e-3), 1.0) * 255), ...
+        round(alpha * 255)));
+
+    tmpOut = tempname() + ".png";
+    imwrite(rgba(:, :, 1:3), tmpOut, "Alpha", double(rgba(:, :, 4)) / 255.0);
+    fid = fopen(tmpOut, "rb");
+    pngBytes = fread(fid, Inf, "*uint8");
+    fclose(fid);
+    delete(tmpOut);
+end
+
+function rootDir = findWorkspaceRoot(startDir)
+    d = string(startDir);
+    for k = 1:8
+        if isfolder(fullfile(d, "Database")) && isfolder(fullfile(d, "Deliverables"))
+            rootDir = d;
+            return;
+        end
+        d = fileparts(d);
+    end
+    error("exploreEFmaxDenominators3D:RootNotFound", "Could not locate workspace root from %s", startDir);
+end

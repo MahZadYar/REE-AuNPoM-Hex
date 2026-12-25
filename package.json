@@ -1,0 +1,16 @@
+{
+  "name": "raman-enhancement-efficacy-showcase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive GitHub Pages showcase and Meshopt GLB compression tooling for REE-AuNPoM-Hex (Raman Enhancement Efficacy).",
+  "scripts": {
+    "compress-glbs": "node scripts/compress_glbs.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.1.2",
+    "@gltf-transform/extensions": "^4.1.2",
+    "@gltf-transform/functions": "^4.1.2",
+    "meshoptimizer": "^0.22.0"
+  }
+}

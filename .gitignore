@@ -1,0 +1,13 @@
+# Node dependencies (local GLB compression tooling)
+node_modules/
+npm-debug.log*
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp

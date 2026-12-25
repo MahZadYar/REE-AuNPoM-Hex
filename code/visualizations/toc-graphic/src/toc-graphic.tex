@@ -1,0 +1,460 @@
+% !TEX program = lualatex
+% ACS Table of Contents (TOC) Graphic — 8.25 cm x 4.45 cm (3.25 in x 1.75 in)
+% Full-height field plates with outlined white titles inside the plots,
+% regular-weight multi-line Gold Nanoparticle label, Particle Size (D) &
+% Lattice Period (P) inside the middle sphere, and reversed non-crossing arrows.
+\documentclass[tikz,border=0pt]{standalone}
+
+\usepackage{amsmath}
+\usepackage[mathrm=sym,mathbf=sym]{unicode-math}
+\usepackage{fontspec}
+\setsansfont{Fira Sans Extra Condensed}
+\setmainfont{Fira Sans Extra Condensed}
+\setmathfont{FiraMath-Regular.otf}
+\setmathfont{FiraMath-Bold.otf}[version=bold]
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\usetikzlibrary{
+  arrows.meta,
+  calc,
+  decorations.pathmorphing,
+  positioning
+}
+
+% --- OKHSL Canonical Palette (STYLE.md) ---
+\definecolor{astA10}{HTML}{000117}
+\definecolor{astA40}{HTML}{241ec3}
+\definecolor{astA60}{HTML}{5d78da}
+\definecolor{astA90}{HTML}{d1ddff}
+
+\definecolor{astB40}{HTML}{5d00a6}
+\definecolor{astB50}{HTML}{7f00e0}
+\definecolor{astB60}{HTML}{994ef3}
+\definecolor{astB80}{HTML}{c8aef9}
+\definecolor{astB95}{HTML}{f1ebff}
+\definecolor{astB98}{HTML}{f9f6ff}
+
+\definecolor{astC40}{HTML}{005350}
+\definecolor{astC60}{HTML}{27928d}
+\definecolor{astC80}{HTML}{6bd1cb}
+\definecolor{astC95}{HTML}{c2fcf7}
+
+\definecolor{astD40}{HTML}{5f4100}
+\definecolor{astD60}{HTML}{a77600}
+\definecolor{astD70}{HTML}{c9942c}
+\definecolor{astD80}{HTML}{ebb34f}
+\definecolor{astD90}{HTML}{fcd99f}
+\definecolor{astD95}{HTML}{ffeccd}
+
+\definecolor{astG10}{HTML}{030303}
+\definecolor{astG20}{HTML}{161616}
+\definecolor{astG30}{HTML}{2e2e2e}
+\definecolor{astG40}{HTML}{484848}
+\definecolor{astG50}{HTML}{636363}
+\definecolor{astG80}{HTML}{bebebe}
+\definecolor{astG95}{HTML}{eeeeee}
+\definecolor{astC20}{HTML}{001b1a}
+\definecolor{astD20}{HTML}{201300}
+\definecolor{astB20}{HTML}{1f003e}
+\definecolor{astB70}{HTML}{ad87ed}
+\definecolor{astC70}{HTML}{48b2ac}
+
+% Theme-dependent tokens (compile with \def\DARKMODE{1}\input{toc-graphic.tex} for dark)
+\ifdefined\DARKMODE
+  \colorlet{tocB1Fill}{astD20}
+  \colorlet{tocB1Edge}{astD80}
+  \colorlet{tocB1Text}{astD90}
+  \colorlet{tocB2Fill}{astG10}
+  \colorlet{tocB2Head}{astB40}
+  \colorlet{tocB2Edge}{astB70}
+  \colorlet{tocB2Text}{astG95}
+  \colorlet{tocB3Fill}{astC20}
+  \colorlet{tocB3Edge}{astC80}
+  \colorlet{tocB3Text}{astC95}
+  \colorlet{tocMuted}{astG80}
+  \colorlet{tocStrong}{astG95}
+  \colorlet{tocFlowArrow}{astB70}
+  \colorlet{tocArr1}{astD70}
+  \colorlet{tocArr2}{astB70}
+  \colorlet{tocArr3}{astC70}
+  \def\tocSpecPlate{plates/plate_analyte_spectrum_dark.pdf}
+\else
+  \colorlet{tocB1Fill}{astD95}
+  \colorlet{tocB1Edge}{astD60}
+  \colorlet{tocB1Text}{astD40}
+  \colorlet{tocB2Fill}{astB98}
+  \colorlet{tocB2Head}{astB40}
+  \colorlet{tocB2Edge}{astB40}
+  \colorlet{tocB2Text}{astG20}
+  \colorlet{tocB3Fill}{astC95}
+  \colorlet{tocB3Edge}{astC60}
+  \colorlet{tocB3Text}{astC40}
+  \colorlet{tocMuted}{astG50}
+  \colorlet{tocStrong}{astG10}
+  \colorlet{tocFlowArrow}{astB40}
+  \colorlet{tocArr1}{astD60}
+  \colorlet{tocArr2}{astB40}
+  \colorlet{tocArr3}{astC60}
+  \def\tocSpecPlate{plates/plate_analyte_spectrum.pdf}
+\fi
+
+% --- Auto-generated plate geometry & data anchors ---
+\input{plates/toc_coords.tex}
+
+% --- Pure-vector white text with crisp black outline (works cleanly in LuaLaTeX) ---
+% Usage: \outlinedText{x,y}{font_spec}{text}
+\newcommand{\outlinedText}[3]{%
+  \foreach \ox/\oy in {-0.48/0, 0.48/0, 0/-0.48, 0/0.48, -0.34/-0.34, 0.34/-0.34, -0.34/0.34, 0.34/0.34}{%
+    \node[anchor=center, inner sep=0.4pt, font=#2, text=astG10] at ($(#1) + (\ox pt, \oy pt)$) {#3};%
+  }%
+  \node[anchor=center, inner sep=0.4pt, font=#2, text=white] at (#1) {#3};%
+}
+
+% --- Diverse miniature gas analyte molecules (soft separation halos for crisp contrast) ---
+% 1. Linear triatomic (CO2: O=C=O)
+\newcommand{\molLinearTri}[4]{% x, y, angle, glow
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \ifnum#4=1
+      \fill[astD90, opacity=0.40] (0,0) circle (0.165);
+      \fill[astD95, opacity=0.55] (0,0) circle (0.105);
+    \fi
+    \draw[white, line width=1.10pt, line cap=round, opacity=0.58] (-0.090,0) -- (0.090,0);
+    \draw[astG10, line width=0.52pt, line cap=round] (-0.090,0.014) -- (0.090,0.014);
+    \draw[astG10, line width=0.52pt, line cap=round] (-0.090,-0.014) -- (0.090,-0.014);
+    \fill[astG20, draw=white, line width=0.19pt] (0,0) circle (0.035);
+    \fill[astA60, draw=white, line width=0.20pt] (-0.090,0) circle (0.033);
+    \fill[astA60, draw=white, line width=0.20pt] ( 0.090,0) circle (0.033);
+  \end{scope}%
+}
+
+% 2. Bent triatomic (H2O)
+\newcommand{\molBentTri}[4]{% x, y, angle, glow
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \ifnum#4=1
+      \fill[astD90, opacity=0.40] (0,0) circle (0.165);
+      \fill[astD95, opacity=0.55] (0,0) circle (0.105);
+    \fi
+    \draw[white, line width=1.10pt, line cap=round, opacity=0.58] (-0.070,-0.046) -- (0,0.018) -- (0.070,-0.046);
+    \draw[astG10, line width=0.50pt, line cap=round] (-0.070,-0.046) -- (0,0.018) -- (0.070,-0.046);
+    \fill[astC60, draw=white, line width=0.20pt] (0,0.018) circle (0.038);
+    \fill[white, draw=astG20, line width=0.25pt] (-0.070,-0.046) circle (0.026);
+    \fill[white, draw=astG20, line width=0.25pt] ( 0.070,-0.046) circle (0.026);
+  \end{scope}%
+}
+
+% 3. Tetrahedral / pyramidal (CH4 / NH3)
+\newcommand{\molTetra}[4]{% x, y, angle, glow
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \ifnum#4=1
+      \fill[astD90, opacity=0.40] (0,0) circle (0.17);
+      \fill[astD95, opacity=0.55] (0,0) circle (0.105);
+    \fi
+    \foreach \ax/\ay in {0/0.086, -0.076/-0.044, 0.076/-0.044, 0.034/0.018}{
+      \draw[white, line width=1.00pt, line cap=round, opacity=0.55] (0,0) -- (\ax,\ay);
+      \draw[astG10, line width=0.46pt, line cap=round] (0,0) -- (\ax,\ay);
+    }
+    \fill[astG20, draw=white, line width=0.20pt] (0,0) circle (0.038);
+    \fill[white, draw=astG20, line width=0.24pt] (0,0.086) circle (0.025);
+    \fill[white, draw=astG20, line width=0.24pt] (-0.076,-0.044) circle (0.025);
+    \fill[white, draw=astG20, line width=0.24pt] ( 0.076,-0.044) circle (0.025);
+  \end{scope}%
+}
+
+% 4. Linear alkyne (C2H2: H-C#C-H)
+\newcommand{\molAlkyne}[4]{% x, y, angle, glow
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \ifnum#4=1
+      \fill[astD90, opacity=0.42] (0,0) circle (0.175);
+      \fill[astD95, opacity=0.58] (0,0) circle (0.110);
+    \fi
+    \draw[white, line width=1.10pt, line cap=round, opacity=0.58] (-0.105,0) -- (0.105,0);
+    \draw[astG10, line width=0.46pt, line cap=round] (-0.105,0) -- (0.105,0);
+    \draw[astG10, line width=0.34pt] (-0.036,0.019) -- (0.036,0.019);
+    \draw[astG10, line width=0.34pt] (-0.036,-0.019) -- (0.036,-0.019);
+    \fill[astG20, draw=white, line width=0.19pt] (-0.040,0) circle (0.032);
+    \fill[astG20, draw=white, line width=0.19pt] ( 0.040,0) circle (0.032);
+    \fill[white, draw=astG20, line width=0.24pt] (-0.105,0) circle (0.024);
+    \fill[white, draw=astG20, line width=0.24pt] ( 0.105,0) circle (0.024);
+  \end{scope}%
+}
+
+% 5. Octahedral / star (SF6)
+\newcommand{\molOcta}[4]{% x, y, angle, glow
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \ifnum#4=1
+      \fill[astD90, opacity=0.40] (0,0) circle (0.17);
+      \fill[astD95, opacity=0.55] (0,0) circle (0.105);
+    \fi
+    \foreach \ax/\ay in {0/0.086, 0/-0.086, -0.086/0, 0.086/0}{
+      \draw[white, line width=0.98pt, line cap=round, opacity=0.55] (0,0) -- (\ax,\ay);
+      \draw[astG10, line width=0.44pt, line cap=round] (0,0) -- (\ax,\ay);
+    }
+    \fill[astD70, draw=white, line width=0.20pt] (0,0) circle (0.036);
+    \foreach \ax/\ay in {0/0.086, 0/-0.086, -0.086/0, 0.086/0}{
+      \fill[astC80, draw=astG20, line width=0.20pt] (\ax,\ay) circle (0.025);
+    }
+  \end{scope}%
+}
+
+% 6. Planar alkene (C2H4: H2C=CH2)
+\newcommand{\molAlkene}[4]{% x, y, angle, glow
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \ifnum#4=1
+      \fill[astD90, opacity=0.40] (0,0) circle (0.17);
+      \fill[astD95, opacity=0.55] (0,0) circle (0.105);
+    \fi
+    \draw[white, line width=1.02pt, line cap=round, opacity=0.55] (-0.095,0.048) -- (-0.042,0) -- (-0.095,-0.048);
+    \draw[white, line width=1.02pt, line cap=round, opacity=0.55] ( 0.095,0.048) -- ( 0.042,0) -- ( 0.095,-0.048);
+    \draw[white, line width=1.08pt, line cap=round, opacity=0.58] (-0.042,0) -- (0.042,0);
+    \draw[astG10, line width=0.44pt, line cap=round] (-0.095,0.048) -- (-0.042,0) -- (-0.095,-0.048);
+    \draw[astG10, line width=0.44pt, line cap=round] ( 0.095,0.048) -- ( 0.042,0) -- ( 0.095,-0.048);
+    \draw[astG10, line width=0.40pt] (-0.042,0.015) -- (0.042,0.015);
+    \draw[astG10, line width=0.40pt] (-0.042,-0.015) -- (0.042,-0.015);
+    \fill[astG20, draw=white, line width=0.18pt] (-0.042,0) circle (0.031);
+    \fill[astG20, draw=white, line width=0.18pt] ( 0.042,0) circle (0.031);
+    \foreach \ax/\ay in {-0.095/0.048, -0.095/-0.048, 0.095/0.048, 0.095/-0.048}{
+      \fill[white, draw=astG20, line width=0.22pt] (\ax,\ay) circle (0.022);
+    }
+  \end{scope}%
+}
+
+% 7. Bent triatomic variant (SO2 / H2S colored central atom)
+\newcommand{\molBentColor}[5]{% x, y, angle, glow, centerColor
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \ifnum#4=1
+      \fill[astD90, opacity=0.40] (0,0) circle (0.165);
+      \fill[astD95, opacity=0.55] (0,0) circle (0.105);
+    \fi
+    \draw[white, line width=1.10pt, line cap=round, opacity=0.58] (-0.070,-0.046) -- (0,0.018) -- (0.070,-0.046);
+    \draw[astG10, line width=0.50pt, line cap=round] (-0.070,-0.046) -- (0,0.018) -- (0.070,-0.046);
+    \fill[#5, draw=white, line width=0.20pt] (0,0.018) circle (0.037);
+    \fill[white, draw=astG20, line width=0.24pt] (-0.070,-0.046) circle (0.025);
+    \fill[white, draw=astG20, line width=0.24pt] ( 0.070,-0.046) circle (0.025);
+  \end{scope}%
+}
+
+\begin{document}
+\sffamily
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Exact ACS TOC Canvas: 8.25 cm x 4.45 cm (3.25 in x 1.75 in)
+  \useasboundingbox (0,0) rectangle (8.25,4.45);
+  % Transparent canvas (no opaque white page fill)
+
+  % Full-height field plate anchors (4.25 cm tall inside 4.45 cm canvas)
+  \coordinate (p1SW) at (0.10, 0.10);
+  \coordinate (p2SW) at (2.74, 0.10);
+
+  % Derived field geometry inside Zone 1 (p1) and Zone 2 (p2)
+  \coordinate (p1SphereC) at ($(p1SW) + (0.5*\plateFieldW, \npCenterYCm)$);
+  \coordinate (p1TopMid)  at ($(p1SW) + (0.5*\plateFieldW, \plateFieldH)$);
+  \coordinate (p2SphereC) at ($(p2SW) + (0.5*\plateFieldW, \npCenterYCm)$);
+  \coordinate (p2Gap)     at ($(p2SW) + (0.5*\plateFieldW, \gapYCm)$);
+  \coordinate (p2PortR)   at ($(p2SW) + (\plateFieldW - 0.10, \plateFieldH - 0.09)$);
+  \coordinate (p2CellR)   at ($(p2SW) + (\plateFieldW - 0.08, 2.30)$);
+
+  % =========================================================================
+  % ZONE 1 — Full-Height Split Two-Frequency Near-Field (Basin 2|3)
+  % =========================================================================
+  \node[anchor=south west, inner sep=0pt] at (p1SW) {%
+    \includegraphics[width=\plateFieldW cm, height=\plateFieldH cm]{plates/plate_split_nearfield.pdf}%
+  };
+
+  % Outlined white title & regular sub-labels INSIDE the top of the plot
+  \outlinedText{$(p1TopMid) + (0, -0.26)$}{\fontsize{7.3pt}{8.0pt}\selectfont\bfseries}{Two-Frequency SERS}
+  \outlinedText{$(p1TopMid) + (-0.25*\plateFieldW, -0.58)$}{\fontsize{6.3pt}{6.8pt}\selectfont}{Pump ($\nu_{\mathrm{L}}$)}
+  \outlinedText{$(p1TopMid) + ( 0.25*\plateFieldW, -0.58)$}{\fontsize{6.3pt}{6.8pt}\selectfont}{Stokes ($\nu_{\mathrm{R}}$)}
+
+  % Symmetrical \vec{E}_L | \vec{E}_R (frameless, outlined white) beside center split line
+  \outlinedText{$(p1TopMid) + (-0.20, -0.90)$}{\fontsize{6.2pt}{6.6pt}\selectfont}{$\vec{E}_{\mathrm{L}}$}
+  \outlinedText{$(p1TopMid) + ( 0.20, -0.90)$}{\fontsize{6.2pt}{6.6pt}\selectfont}{$\vec{E}_{\mathrm{R}}$}
+
+  % Symmetrical incoming Pump & outgoing red-shifted Stokes wavy photon arrows
+  % (center-aligned to their respective halves at 0.25w / 0.75w, identical height!)
+  \draw[
+    draw=astA90, line width=1.05pt,
+    decorate, decoration={snake, amplitude=1.35pt, segment length=4.5pt, post length=3.2pt},
+    -{Triangle[length=4.0pt, width=3.4pt]}
+  ] ($(p1SW) + (0.25*\plateFieldW, 3.42)$) -- ($(p1SW) + (0.25*\plateFieldW, 2.04)$);
+  \draw[
+    draw=astD90, line width=1.05pt,
+    decorate, decoration={snake, amplitude=1.50pt, segment length=6.8pt, post length=3.2pt},
+    -{Triangle[length=4.0pt, width=3.4pt]}
+  ] ($(p1SW) + (0.75*\plateFieldW, 2.04)$) -- ($(p1SW) + (0.75*\plateFieldW, 3.42)$);
+
+  % Diverse wandering gas analyte molecules (including near the lower gap flanks!)
+  \molLinearTri{0.96}{2.72}{-16}{0}       % CO2-like (left upper-mid)
+  \molBentTri{0.98}{2.12}{14}{0}          % H2O-like (left mid)
+  \molTetra{0.37}{1.64}{-10}{0}           % CH4-like (left side)
+  \molBentColor{0.39}{0.52}{22}{0}{astD70}% H2S-like (left lower near gap)
+  \molAlkyne{1.94}{1.98}{24}{1}           % C2H2-like glowing emitter (right lobe)
+  \molOcta{2.22}{2.70}{20}{0}             % SF6-like (right upper-mid)
+  \molAlkene{2.20}{0.56}{-28}{0}          % C2H4-like (right lower near gap)
+
+  % 5-line non-bold label cleanly centered inside the solid D40 gold sphere
+  \node[
+    align=center, inner sep=0.4pt,
+    font=\fontsize{6.0pt}{6.6pt}\selectfont, text=white
+  ] at (p1SphereC) {Gold\\[-0.4pt]Nanoparticle\\[-0.4pt]on Mirror\\[-0.4pt](Hexagonal\\[-0.4pt]Array)};
+
+  % =========================================================================
+  % FLOW ARROW 1 (Near-Field x Stokes -> Local EF)
+  % =========================================================================
+  \draw[-{Triangle[length=3.5pt, width=3.1pt]}, color=tocFlowArrow, line width=0.90pt]
+    (2.50, 2.22) -- (2.72, 2.22);
+  \node[font=\fontsize{7.0pt}{7.0pt}\selectfont\bfseries, text=tocFlowArrow] at (2.61, 2.40) {$\times$};
+
+  % =========================================================================
+  % ZONE 2 — Full-Height Clean Two-Frequency Local EF Map (NO streamlines)
+  % =========================================================================
+  \node[anchor=south west, inner sep=0pt] at (p2SW) {%
+    \includegraphics[width=\plateFieldW cm, height=\plateFieldH cm]{plates/plate_ef_clean.pdf}%
+  };
+
+  % Anchor 1: Top far-field port dashed gold line
+  \draw[astD80, line width=1.10pt, dash pattern=on 2.6pt off 1.6pt]
+    ($(p2SW) + (0.09, \plateFieldH - 0.09)$) -- (p2PortR);
+
+  % Anchor 2: Whole unit-cell accessible volume (dashed white contour)
+  \draw[
+    draw=white, draw opacity=0.88, line width=0.72pt,
+    dash pattern=on 2.6pt off 1.8pt, rounded corners=2.2pt
+  ] ($(p2SW) + (0.08, \mirrorTopYCm + 0.08)$) rectangle ($(p2SW) + (\plateFieldW - 0.08, \plateFieldH - 0.20)$);
+
+  % Outlined white labels vertically aligned with Pump/Stokes (-0.58) and E_L/E_R (-0.90)
+  \outlinedText{$(p2SW) + (0.5*\plateFieldW, \plateFieldH - 0.58)$}{\fontsize{6.3pt}{6.8pt}\selectfont}{Local Enhancement Factor}
+  \outlinedText{$(p2SW) + (0.5*\plateFieldW, \plateFieldH - 0.90)$}{\fontsize{6.1pt}{6.6pt}\selectfont}{$\mathrm{EF}(\vec{r},\Delta\widetilde{\nu}) \propto |\vec{E}_{\mathrm{L}}\!\cdot\!\vec{E}_{\mathrm{R}}|^2$}
+
+  % ALL 9 GAS ANALYTES sampling the open volume V_acc (clear of Lattice Period arrow at y=0.60!)
+  \molLinearTri{3.12}{3.08}{18}{0}         % 1. CO2 (upper left)
+  \molTetra{4.56}{3.06}{-12}{0}            % 2. CH4 (upper right)
+  \molOcta{3.92}{2.72}{14}{0}              % 3. SF6 (upper center)
+  \molBentTri{3.16}{2.36}{-18}{0}          % 4. H2O (mid left)
+  \molAlkyne{4.62}{2.32}{26}{0}            % 5. C2H2 (mid right)
+  \molAlkene{3.93}{2.02}{6}{0}             % 6. C2H4 (above sphere apex)
+  \molBentColor{3.02}{1.52}{-24}{0}{astA60}% 7. SO2 (lower-left air)
+  \molBentColor{4.80}{1.50}{22}{0}{astD70} % 8. H2S (lower-right air)
+  \molTetra{3.04}{0.38}{30}{0}             % 9. NH3 (bottom-left near gap)
+  \molBentTri{4.78}{0.36}{-20}{0}          % + H2O near bottom-right gap
+
+  % Anchor dots drawn crisp on top of dashed contours
+  \fill[astD60, draw=white, line width=0.35pt] (p2PortR) circle (0.048);
+  \fill[astB50, draw=white, line width=0.35pt] (p2CellR) circle (0.050);
+
+  % Anchor 3: Bottom 5 nm gap hotspot glowing teal ring
+  \fill[astC80, opacity=0.40] (p2Gap) circle (0.135);
+  \fill[astC60, draw=white, line width=0.40pt] (p2Gap) circle (0.050);
+
+  % Design Space inside upper D40 gold sphere; Particle Size on diameter; Lattice Period spanning cell walls!
+  \node[
+    anchor=center, inner sep=0.2pt,
+    font=\fontsize{6.3pt}{6.6pt}\selectfont\bfseries, text=white
+  ] at ($(p2SphereC) + (0, 0.34)$) {Design Space:};
+
+  % Particle Size label (no backing box) with split arrows on sphere diameter
+  \node[
+    inner xsep=2.0pt, inner ysep=0.2pt,
+    font=\fontsize{6.0pt}{6.2pt}\selectfont, text=white
+  ] (psLbl) at ($(p2SphereC) + (0, 0.00)$) {Particle Size};
+  \draw[
+    draw=white, line width=0.62pt,
+    {Triangle[length=2.8pt, width=2.6pt]}-
+  ] ($(p2SphereC) + (-\npRadiusCm + 0.04, 0.00)$) -- (psLbl.west);
+  \draw[
+    draw=white, line width=0.62pt,
+    -{Triangle[length=2.8pt, width=2.6pt]}
+  ] (psLbl.east) -- ($(p2SphereC) + (\npRadiusCm - 0.04, 0.00)$);
+
+  % Lattice Period label (no backing box) with split arrows extending to both cell walls!
+  \node[
+    inner xsep=2.0pt, inner ysep=0.2pt,
+    font=\fontsize{6.0pt}{6.2pt}\selectfont, text=white
+  ] (lpLbl) at ($(p2SphereC) + (0, -0.34)$) {Lattice Period};
+  \draw[draw=astG10, draw opacity=0.55, line width=1.40pt]
+    ($(p2SW) + (0.02, \npCenterYCm - 0.34)$) -- (lpLbl.west);
+  \draw[draw=astG10, draw opacity=0.55, line width=1.40pt]
+    (lpLbl.east) -- ($(p2SW) + (\plateFieldW - 0.02, \npCenterYCm - 0.34)$);
+  \draw[
+    draw=white, line width=0.62pt,
+    {Triangle[length=2.8pt, width=2.6pt]}-
+  ] ($(p2SW) + (0.01, \npCenterYCm - 0.34)$) -- (lpLbl.west);
+  \draw[
+    draw=white, line width=0.62pt,
+    -{Triangle[length=2.8pt, width=2.6pt]}
+  ] (lpLbl.east) -- ($(p2SW) + (\plateFieldW - 0.01, \npCenterYCm - 0.34)$);
+
+  % =========================================================================
+  % ZONE 3 — Squeezed Title/Plot Gaps -> Taller Block 2 & Block 3!
+  % =========================================================================
+  % --- Block 1 (Top): Far-field Absorptance ---
+  \coordinate (b1SW) at (5.38, 3.58);
+  \coordinate (b1NE) at (8.15, 4.35);
+  \fill[tocB1Fill, rounded corners=2.4pt] (b1SW) rectangle (b1NE);
+  \draw[tocB1Edge, line width=0.60pt, rounded corners=2.4pt] (b1SW) rectangle (b1NE);
+  \node[align=center, font=\fontsize{6.5pt}{6.8pt}\selectfont\bfseries, text=tocB1Text]
+    at (6.765, 3.965) {Far-field Laser Absorptance\\[0.2pt]\normalfont\fontsize{6.0pt}{6.5pt}\selectfont\color{tocB1Text}$\mathrm{Abs}^{\mathrm{L}}$: tracks absorbed\\[-0.4pt]\normalfont\fontsize{6.0pt}{6.5pt}\selectfont\color{tocB1Text}laser power only};
+
+  % Divider 1: vs.
+  \node[anchor=center, font=\fontsize{6.0pt}{6.0pt}\selectfont\bfseries, text=tocMuted] at (6.765, 3.44) {vs.};
+
+  % --- Block 2 (Middle, TALLER hero block): Raman Enhancement Efficacy ---
+  \coordinate (b2SW) at (5.38, 1.50);
+  \coordinate (b2NE) at (8.15, 3.30);
+  \fill[tocB2Fill, rounded corners=2.6pt] (b2SW) rectangle (b2NE);
+
+  % Solid purple header strip inside top of Block 2
+  \fill[tocB2Head, rounded corners=2.2pt] (5.38, 3.00) rectangle (8.15, 3.30);
+  \fill[tocB2Head] (5.38, 3.00) rectangle (8.15, 3.14);
+  \node[anchor=center, font=\fontsize{6.5pt}{6.8pt}\selectfont\bfseries, text=white]
+    at (6.765, 3.15) {Raman Enhancement Efficacy};
+
+  % Crisp outer border around Block 2
+  \draw[tocB2Edge, line width=0.80pt, rounded corners=2.6pt] (b2SW) rectangle (b2NE);
+
+  % Embedded clean multi-analyte spectral integration plot (squeezed height = 0.78 cm)
+  \node[anchor=south west, inner sep=0pt] at (5.515, 2.16) {%
+    \includegraphics[width=\specW cm, height=\specH cm]{\tocSpecPlate}%
+  };
+
+  % Spacious native-Fira caption inside Block 2
+  \node[anchor=center, align=center, inner sep=0.2pt, font=\fontsize{6.0pt}{6.6pt}\selectfont, text=tocB2Text]
+    at (6.765, 1.83) {$\mathrm{EE}_V^{\text{analyte}}$: integrates local EF\\[-0.2pt]over volume \& analyte spectrum};
+
+  % Divider 2: vs.
+  \node[anchor=center, font=\fontsize{6.0pt}{6.0pt}\selectfont\bfseries, text=tocMuted] at (6.765, 1.36) {vs.};
+
+  % --- Block 3 (Bottom, TALLER): Hotspot Enhancement Factor ---
+  \coordinate (b3SW) at (5.38, 0.42);
+  \coordinate (b3NE) at (8.15, 1.22);
+  \fill[tocB3Fill, rounded corners=2.4pt] (b3SW) rectangle (b3NE);
+  \draw[tocB3Edge, line width=0.60pt, rounded corners=2.4pt] (b3SW) rectangle (b3NE);
+  \node[align=center, font=\fontsize{6.4pt}{6.7pt}\selectfont\bfseries, text=tocB3Text]
+    at (6.765, 0.82) {Hotspot Laser Enhancement\\[0.2pt]\normalfont\fontsize{6.0pt}{6.5pt}\selectfont\color{tocB3Text}$\mathrm{EF}_{\max}^{\mathrm{L}}$: single-point peak\\[-0.4pt]\normalfont\fontsize{6.0pt}{6.5pt}\selectfont\color{tocB3Text}at the laser frequency};
+
+  % --- Question on the LAST LINE ---
+  \node[anchor=base, font=\fontsize{6.6pt}{7.2pt}\selectfont\bfseries, text=tocStrong]
+    at (6.765, 0.14) {Which metric for rational design?};
+
+  % =========================================================================
+  % CALLOUT ARROWS — Reversed: Pointing FROM Physical Habitats TO Each Block!
+  % =========================================================================
+  % 1. Gold arrow: top far-field port -> Block 1
+  \draw[
+    draw=tocArr1, line width=0.85pt, rounded corners=1.6pt,
+    -{Triangle[length=3.4pt, width=3.0pt]}
+  ] ($(p2PortR) + (0.055, 0)$) -- (5.23, 4.26) |- (5.38, 3.965);
+
+  % 2. Purple arrow: whole unit-cell accessible volume -> Block 2 (straight!)
+  \draw[
+    draw=tocArr2, line width=1.05pt,
+    -{Triangle[length=3.8pt, width=3.3pt]}
+  ] ($(p2CellR) + (0.055, 0)$) -- (5.38, 2.40);
+
+  % 3. Teal arrow: 5 nm bottom gap hotspot -> Block 3
+  \draw[
+    draw=tocArr3, line width=0.85pt, rounded corners=1.6pt,
+    -{Triangle[length=3.4pt, width=3.0pt]}
+  ] ($(p2Gap) + (0.06, 0)$) -- (5.23, 0.20) |- (5.38, 0.82);
+
+\end{tikzpicture}
+\end{document}

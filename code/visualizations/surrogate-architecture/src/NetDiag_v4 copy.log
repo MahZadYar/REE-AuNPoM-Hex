@@ -1,0 +1,1057 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.25)  2 DEC 2026 18:42
+entering extended mode
+ restricted \write18 enabled.
+ file:line:error style messages enabled.
+ %&-line parsing enabled.
+**"./NetDiag_v4 copy.tex"
+(NetDiag_v4 copy.tex
+LaTeX2e <2026-11-01>
+L3 programming layer <2026-09-09>
+(C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/standalone\standalone.cls
+Document Class: standalone 2025/02/22 v1.5a Class to compile TeX sub-files standalone
+(C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/tools\shellesc.sty
+Package: shellesc 2026/06/26 v1.0d unified shell escape interface for LaTeX
+Package shellesc Info: Restricted shell escape enabled on input line 77.
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifluatex.sty
+Package: ifluatex 2019/10/25 v1.5 ifluatex legacy package. Use iftex instead.
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty
+Package: iftex 2026/11/17 v1.0h TeX engine tests
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/xkeyval\xkeyval.sty
+Package: xkeyval 2022/06/16 v2.9 package option processing (HA)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkeyval.tex (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\xkvutils.tex
+\XKV@toks=\toks17
+\XKV@tempa@toks=\toks18
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/xkeyval\keyval.tex))
+\XKV@depth=\count276
+File: xkeyval.tex 2014/12/03 v2.7a key=value parser (HA)
+))
+\sa@internal=\count277
+\c@sapage=\count278
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/standalone\standalone.cfg
+File: standalone.cfg 2025/02/22 v1.5a Default configuration file for 'standalone' class
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2026-06-04 v1.4n Standard LaTeX document class
+(C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/base\size10.clo
+File: size10.clo 2026-06-04 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count279
+\c@section=\count280
+\c@subsection=\count281
+\c@subsubsection=\count282
+\c@paragraph=\count283
+\c@subparagraph=\count284
+\c@figure=\count285
+\c@table=\count286
+\abovecaptionskip=\skip49
+\belowcaptionskip=\skip50
+\bibindent=\dimen150
+)
+\sa@box=\box53
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/frontendlayer\tikz.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgf.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfrcs.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil-common.tex
+\pgfutil@everybye=\toks19
+\pgfutil@tempdima=\dimen151
+\pgfutil@tempdimb=\dimen152
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil-latex.def
+\pgfutil@abb=\box54
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfrcs.code.tex (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf\pgf.revision.tex)
+Package: pgfrcs 2026-08-01 v3.1.12 (3.1.12)
+))
+Package: pgf 2026-08-01 v3.1.12 (3.1.12)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgfcore.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+Package: graphicx 2026-06-26 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+Package: graphics 2026-05-17 v1.4h Standard LaTeX Graphics (DPC,SPQR)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen153
+\Gin@req@width=\dimen154
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/systemlayer\pgfsys.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsys.code.tex
+Package: pgfsys 2026-08-01 v3.1.12 (3.1.12)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys.code.tex
+\pgfkeys@pathtoks=\toks20
+\pgfkeys@temptoks=\toks21
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeyslibraryfiltered.code.tex
+\pgfkeys@tmptoks=\toks22
+))
+\pgf@x=\dimen155
+\pgf@y=\dimen156
+\pgf@xa=\dimen157
+\pgf@ya=\dimen158
+\pgf@xb=\dimen159
+\pgf@yb=\dimen160
+\pgf@xc=\dimen161
+\pgf@yc=\dimen162
+\pgf@xd=\dimen163
+\pgf@yd=\dimen164
+\w@pgf@writea=\write3
+\r@pgf@reada=\read2
+\c@pgf@counta=\count287
+\c@pgf@countb=\count288
+\c@pgf@countc=\count289
+\c@pgf@countd=\count290
+\t@pgf@toka=\toks23
+\t@pgf@tokb=\toks24
+\t@pgf@tokc=\toks25
+\pgf@sys@id@count=\count291
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgf.cfg
+File: pgf.cfg 2026-08-01 v3.1.12 (3.1.12)
+)
+Driver file for pgf: pgfsys-pdftex.def
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsys-pdftex.def
+File: pgfsys-pdftex.def 2026-08-01 v3.1.12 (3.1.12)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsys-common-pdf.def
+File: pgfsys-common-pdf.def 2026-08-01 v3.1.12 (3.1.12)
+))) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsyssoftpath.code.tex
+File: pgfsyssoftpath.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgfsyssoftpath@smallbuffer@items=\count292
+\pgfsyssoftpath@bigbuffer@items=\count293
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsysprotocol.code.tex
+File: pgfsysprotocol.code.tex 2026-08-01 v3.1.12 (3.1.12)
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/xcolor\xcolor.sty
+Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 274.
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/graphics\mathcolor.ltx)
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1349.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1353.
+Package xcolor Info: Model `RGB' extended on input line 1365.
+Package xcolor Info: Model `HTML' substituted by `rgb' on input line 1367.
+Package xcolor Info: Model `Hsb' substituted by `hsb' on input line 1368.
+Package xcolor Info: Model `tHsb' substituted by `hsb' on input line 1369.
+Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
+Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
+Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcore.code.tex
+Package: pgfcore 2026-08-01 v3.1.12 (3.1.12)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code.tex (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathutil.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathparser.code.tex
+\pgfmath@dimen=\dimen165
+\pgfmath@count=\count294
+\pgfmath@box=\box55
+\pgfmath@toks=\toks26
+\pgfmath@stack@operand=\toks27
+\pgfmath@stack@operation=\toks28
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.basic.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.trigonometric.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.random.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.comparison.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.base.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.round.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.misc.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunctions.integerarithmetics.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathcalc.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfloat.code.tex
+\c@pgfmathroundto@lastzeros=\count295
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfint.code.tex) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepoints.code.tex
+File: pgfcorepoints.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgf@picminx=\dimen166
+\pgf@picmaxx=\dimen167
+\pgf@picminy=\dimen168
+\pgf@picmaxy=\dimen169
+\pgf@pathminx=\dimen170
+\pgf@pathmaxx=\dimen171
+\pgf@pathminy=\dimen172
+\pgf@pathmaxy=\dimen173
+\pgf@xx=\dimen174
+\pgf@xy=\dimen175
+\pgf@yx=\dimen176
+\pgf@yy=\dimen177
+\pgf@zx=\dimen178
+\pgf@zy=\dimen179
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepathconstruct.code.tex
+File: pgfcorepathconstruct.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgf@path@lastx=\dimen180
+\pgf@path@lasty=\dimen181
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepathusage.code.tex
+File: pgfcorepathusage.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgf@shorten@end@additional=\dimen182
+\pgf@shorten@start@additional=\dimen183
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorescopes.code.tex
+File: pgfcorescopes.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgfpic=\box56
+\pgf@hbox=\box57
+\pgf@layerbox@main=\box58
+\pgf@picture@serial@count=\count296
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoregraphicstate.code.tex
+File: pgfcoregraphicstate.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgflinewidth=\dimen184
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoretransformations.code.tex
+File: pgfcoretransformations.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgf@pt@x=\dimen185
+\pgf@pt@y=\dimen186
+\pgf@pt@temp=\dimen187
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorequick.code.tex
+File: pgfcorequick.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoreobjects.code.tex
+File: pgfcoreobjects.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepathprocessing.code.tex
+File: pgfcorepathprocessing.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorearrows.code.tex
+File: pgfcorearrows.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgfarrowsep=\dimen188
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoreshade.code.tex
+File: pgfcoreshade.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgf@max=\dimen189
+\pgf@sys@shading@range@num=\count297
+\pgf@shadingcount=\count298
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoreimage.code.tex
+File: pgfcoreimage.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoreexternal.code.tex
+File: pgfcoreexternal.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgfexternal@startupbox=\box59
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorelayers.code.tex
+File: pgfcorelayers.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoretransparency.code.tex
+File: pgfcoretransparency.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepatterns.code.tex
+File: pgfcorepatterns.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorerdf.code.tex
+File: pgfcorerdf.code.tex 2026-08-01 v3.1.12 (3.1.12)
+))) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmoduleshapes.code.tex
+File: pgfmoduleshapes.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgfnodeparttextbox=\box60
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmoduleplot.code.tex
+File: pgfmoduleplot.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfcomp-version-0-65.sty
+Package: pgfcomp-version-0-65 2026-08-01 v3.1.12 (3.1.12)
+\pgf@nodesepstart=\dimen190
+\pgf@nodesepend=\dimen191
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfcomp-version-1-18.sty
+Package: pgfcomp-version-1-18 2026-08-01 v3.1.12 (3.1.12)
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgffor.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfkeys.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys.code.tex)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/pgf/math\pgfmath.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code.tex)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgffor.code.tex
+Package: pgffor 2026-08-01 v3.1.12 (3.1.12)
+\pgffor@iter=\dimen192
+\pgffor@skip=\dimen193
+\pgffor@stack=\toks29
+\pgffor@toks=\toks30
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz\tikz.code.tex
+Package: tikz 2026-08-01 v3.1.12 (3.1.12)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibraryplothandlers.code.tex
+File: pgflibraryplothandlers.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgf@plot@mark@count=\count299
+\pgfplotmarksize=\dimen194
+)
+\tikz@lastx=\dimen195
+\tikz@lasty=\dimen196
+\tikz@lastxsaved=\dimen197
+\tikz@lastysaved=\dimen198
+\tikz@lastmovetox=\dimen199
+\tikz@lastmovetoy=\dimen256
+\tikzleveldistance=\dimen257
+\tikzsiblingdistance=\dimen258
+\tikz@figbox=\box61
+\tikz@figbox@bg=\box62
+\tikz@tempbox=\box63
+\tikz@tempbox@bg=\box64
+\tikztreelevel=\count300
+\tikznumberofchildren=\count301
+\tikznumberofcurrentchild=\count302
+\tikz@fig@count=\count303
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodulematrix.code.tex
+File: pgfmodulematrix.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgfmatrixcurrentrow=\count304
+\pgfmatrixcurrentcolumn=\count305
+\pgf@matrix@numberofcolumns=\count306
+)
+\tikz@expandcount=\count307
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibrarytopaths.code.tex
+File: tikzlibrarytopaths.code.tex 2026-08-01 v3.1.12 (3.1.12)
+))) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibraryarrows.meta.code.tex
+File: pgflibraryarrows.meta.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgfarrowinset=\dimen259
+\pgfarrowlength=\dimen260
+\pgfarrowwidth=\dimen261
+\pgfarrowlinewidth=\dimen262
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibrarypositioning.code.tex
+File: tikzlibrarypositioning.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibrarycalc.code.tex
+File: tikzlibrarycalc.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryfit.code.tex
+File: tikzlibraryfit.code.tex 2026-08-01 v3.1.12 (3.1.12)
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibrarybackgrounds.code.tex
+File: tikzlibrarybackgrounds.code.tex 2026-08-01 v3.1.12 (3.1.12)
+\pgf@layerbox@background=\box65
+\pgf@layerboxsaved@background=\box66
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryshapes.geometric.code.tex
+File: tikzlibraryshapes.geometric.code.tex 2026-08-01 v3.1.12 (3.1.12)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shapes\pgflibraryshapes.geometric.code.tex
+File: pgflibraryshapes.geometric.code.tex 2026-08-01 v3.1.12 (3.1.12)
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/libraries\tikzlibraryshapes.misc.code.tex
+File: tikzlibraryshapes.misc.code.tex 2026-08-01 v3.1.12 (3.1.12)
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shapes\pgflibraryshapes.misc.code.tex
+File: pgflibraryshapes.misc.code.tex 2026-08-01 v3.1.12 (3.1.12)
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+Package: amsmath 2026-08-26 v2.18e AMS math features
+\@mathmargin=\skip51
+
+For additional information on amsmath, use the `?' option.
+(C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+Package: amstext 2026/06/26 v2.01 AMS text
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks31
+\ex@=\dimen263
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen264
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count308
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count309
+\leftroot@=\count310
+LaTeX Info: Redefining \overline on input line 370.
+LaTeX Info: Redefining \colon on input line 381.
+\classnum@=\count311
+\DOTSCASE@=\count312
+LaTeX Info: Redefining \ldots on input line 467.
+LaTeX Info: Redefining \dots on input line 470.
+LaTeX Info: Redefining \cdots on input line 591.
+\Mathstrutbox@=\box67
+\strutbox@=\box68
+LaTeX Info: Redefining \big on input line 693.
+LaTeX Info: Redefining \Big on input line 694.
+LaTeX Info: Redefining \bigg on input line 695.
+LaTeX Info: Redefining \Bigg on input line 696.
+\big@size=\dimen265
+LaTeX Font Info:    Redeclaring font encoding OML on input line 714.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 715.
+\macc@depth=\count313
+LaTeX Info: Redefining \bmod on input line 876.
+LaTeX Info: Redefining \pmod on input line 881.
+LaTeX Info: Redefining \smash on input line 911.
+LaTeX Info: Redefining \relbar on input line 941.
+LaTeX Info: Redefining \Relbar on input line 942.
+\c@MaxMatrixCols=\count314
+\dotsspace@=\muskip17
+\c@parentequation=\count315
+\dspbrk@lvl=\count316
+\tag@help=\toks32
+\row@=\count317
+\column@=\count318
+\maxfields@=\count319
+\andhelp@=\toks33
+\eqnshift@=\dimen266
+\alignsep@=\dimen267
+\tagshift@=\dimen268
+\tagwidth@=\dimen269
+\totwidth@=\dimen270
+\lineht@=\dimen271
+\@envbody=\toks34
+\multlinegap=\skip52
+\multlinetaggap=\skip53
+\mathdisplay@stack=\toks35
+LaTeX Info: Redefining \[ on input line 2937.
+LaTeX Info: Redefining \] on input line 2938.
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/fira\FiraSans.sty
+Package: FiraSans 2022/09/17 (Bob Tennent and autoinst) Style file for Fira Sans fonts.
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifxetex.sty
+Package: ifxetex 2019/10/25 v0.7 ifxetex legacy package. Use iftex instead.
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/base\textcomp.sty
+Package: textcomp 2024/04/24 v2.1b Standard LaTeX package
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/fontaxes\fontaxes.sty
+Package: fontaxes 2026-01-02 v2.0.2 Font selection axes (deprecated)
+Applying: [2024-11-01] Use figureversions if present on input line 74.
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/figureversions\figureversions.sty
+Package: figureversions 2025-04-29 v1.0.1 Figure versions
+)
+Already applied: [0000-00-00] Fall back to v1 on input line 76.
+)) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/firamath-otf\firamath-otf.sty
+Package: firamath-otf 2023/09/08 v. 0.03b (Herbert Voss) Supports fira math fonts for all luatex/xetex .
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/unicode-math\unicode-math.sty (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\expl3.sty
+Package: expl3 2026-09-09 L3 programming layer (loader) 
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\l3backend-pdftex.def
+File: l3backend-pdftex.def 2026-09-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count320
+))
+Package: unicode-math 2023/08/13 v0.8r Unicode maths in XeLaTeX and LuaLaTeX
+
+
+C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/unicode-math\unicode-math.sty:40: Package unicode-math Error: Cannot be run with pdftex!
+(unicode-math)                Use XeLaTeX or LuaLaTeX instead.
+
+Type <return> to continue.
+ ...                                              
+                                                  
+l.40 ...ror:nn {unicode-math} {unsupported-engine}
+                                                  
+
+LaTeX does not know anything more about this error, sorry.
+
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+
+
+)
+
+C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/firamath-otf\firamath-otf.sty:50: LaTeX Error: Unknown option `mathrm=sym' for package `unicode-math'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.50 ^^M
+        
+The option `mathrm=sym' was not declared in package `unicode-math', perhaps you
+misspelled its name. Try typing  <return>  to proceed.
+
+
+C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/firamath-otf\firamath-otf.sty:50: LaTeX Error: Unknown option `mathbf=sym' for package `unicode-math'.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.50 ^^M
+        
+The option `mathbf=sym' was not declared in package `unicode-math', perhaps you
+misspelled its name. Try typing  <return>  to proceed.
+
+C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/firamath-otf\firamath-otf.sty:65: Undefined control sequence.
+l.65 \defaultfontfeatures
+                         {\firamath@defaultfeatures}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/firamath-otf\firamath-otf.sty:68: Undefined control sequence.
+l.68   \setmathfont
+                   {FiraMath-\fira@weight.otf}[
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+
+C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/firamath-otf\firamath-otf.sty:68: LaTeX Error: Missing \begin{document}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.68   \setmathfont{F
+                     iraMath-\fira@weight.otf}[
+You're in trouble here.  Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/firamath-otf\firamath-otf.sty:73: Undefined control sequence.
+l.73   \setmathfont
+                   [version=pnum,Numbers=Proportional,Scale=\firamath@scale]...
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+
+Overfull \hbox (233.47356pt too wide) in paragraph at lines 68--74
+[]\OT1/cmr/m/n/10 FiraMath-Regular.otf[ Scale=0.88, Num-bers=Lining,Monospaced, ] [version=pnum,Numbers=Proportional,Scale=0.88]FiraMath-
+ []
+
+)
+NetDiag_v4 copy.tex:8: Undefined control sequence.
+<recently read> \setmathfont 
+                             
+l.8 \setmathfont
+                {FiraMath-Bold.otf}[version=bold, Scale=0.88]
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+
+NetDiag_v4 copy.tex:8: LaTeX Error: Missing \begin{document}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.8 \setmathfont{F
+                  iraMath-Bold.otf}[version=bold, Scale=0.88]
+You're in trouble here.  Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+(C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count321
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcolorbox.sty
+Package: tcolorbox 2026/05/28 version 6.10.0 text color boxes
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/tools\verbatim.sty
+Package: verbatim 2026-08-17 v1.5z LaTeX2e package for verbatim enhancements
+\every@verbatim=\toks36
+\verbatim@line=\toks37
+\verbatim@in@stream=\read3
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/environ\environ.sty
+Package: environ 2014/05/04 v0.3 A new way to define environments
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/trimspaces\trimspaces.sty
+Package: trimspaces 2009/09/17 v1.1 Trim spaces around a token list
+))
+\tcb@titlebox=\box69
+\tcb@upperbox=\box70
+\tcb@lowerbox=\box71
+\tcb@phantombox=\box72
+\c@tcbbreakpart=\count322
+\c@tcblayer=\count323
+\c@tcolorbox@number=\count324
+\l__tcobox_tmpa_box=\box73
+\l__tcobox_tmpa_dim=\dimen272
+\tcb@temp=\box74
+\tcb@temp=\box75
+\tcb@temp=\box76
+\tcb@temp=\box77
+)
+LaTeX Font Info:    Trying to load font information for OT1+FiraSans-LF on input line 28.
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/fira\ot1firasans-lf.fd
+File: OT1FiraSans-LF.fd 2019/10/10 (autoinst) Font definitions for OT1/FiraSans-LF.
+)
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <10> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 28.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 8.80005pt on input line 28.
+ (NetDiag_v4 copy.aux)
+\openout1 = `"NetDiag_v4 copy.aux"'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count325
+\scratchdimen=\dimen273
+\scratchbox=\box78
+\nofMPsegments=\count326
+\nofMParguments=\count327
+\everyMPshowfont=\toks38
+\MPscratchCnt=\count328
+\MPscratchDim=\dimen274
+\MPnumerator=\count329
+\makeMPintoPDFobject=\count330
+\everyMPtoPDFconversion=\toks39
+) (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
+ (C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
+))
+\c@mv@tabular=\count331
+\c@mv@boldtabular=\count332
+\pgf@layerbox@fg=\box79
+\pgf@layerboxsaved@fg=\box80
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <9.8> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 135.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 8.62404pt on input line 135.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <9.8> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 135.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 8.62404pt on input line 135.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <7.4> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 138.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 6.51202pt on input line 138.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <7.4> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 139.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 6.51202pt on input line 139.
+LaTeX Font Info:    Calculating math sizes for size <7.4> on input line 139.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.7> not available
+(Font)              size <5> substituted on input line 139.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.7> not available
+(Font)              size <5> substituted on input line 139.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.7> not available
+(Font)              size <5> substituted on input line 139.
+
+LaTeX Font Info:    Trying to load font information for TS1+FiraSans-LF on input line 139.
+(C:\Users\Maziar\AppData\Local\Programs\MiKTeX\tex/latex/fira\ts1firasans-lf.fd
+File: TS1FiraSans-LF.fd 2019/10/10 (autoinst) Font definitions for TS1/FiraSans-LF.
+)
+LaTeX Font Info:    Font shape `TS1/FiraSans-LF/m/n' in size <7.4> not available
+(Font)              Font shape `TS1/FiraSans-LF/regular/n' tried instead on input line 139.
+LaTeX Font Info:    Font shape `TS1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 6.51202pt on input line 139.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <9.6> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 145.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 8.44804pt on input line 145.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <9.6> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 145.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 8.44804pt on input line 145.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <9> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 147.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 7.92004pt on input line 147.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <7.2> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 149.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 6.33603pt on input line 149.
+LaTeX Font Info:    Calculating math sizes for size <7.2> on input line 149.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.59999> not available
+(Font)              size <5> substituted on input line 149.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.59999> not available
+(Font)              size <5> substituted on input line 149.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.59999> not available
+(Font)              size <5> substituted on input line 149.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <5.03996> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 149.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 4.43518pt on input line 149.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <3.59999> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 149.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 3.168pt on input line 149.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <8.2> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 150.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 7.21603pt on input line 150.
+LaTeX Font Info:    Calculating math sizes for size <8.2> on input line 152.
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <4.09999> not available
+(Font)              size <5> substituted on input line 152.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <4.09999> not available
+(Font)              size <5> substituted on input line 152.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <4.09999> not available
+(Font)              size <5> substituted on input line 152.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <6.7> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 163.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 5.89603pt on input line 163.
+LaTeX Font Info:    Calculating math sizes for size <6.7> on input line 163.
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.34999> not available
+(Font)              size <5> substituted on input line 163.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.34999> not available
+(Font)              size <5> substituted on input line 163.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.34999> not available
+(Font)              size <5> substituted on input line 163.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <7> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 164.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 6.16003pt on input line 164.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <5.4> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 169.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 4.75201pt on input line 169.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <5> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 171.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 4.40002pt on input line 171.
+
+Overfull \hbox (25.91068pt too wide) in alignment at lines 167--172
+[] [] []
+ []
+
+NetDiag_v4 copy.tex:176: Undefined control sequence.
+<recently read> \mathbf 
+                        
+l.176   Input Feature Vector $\mathbf
+                                     {x} \in \mathbb{R}^9$ \quad \texttt{input}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+NetDiag_v4 copy.tex:176: Undefined control sequence.
+l.176 ...ut Feature Vector $\mathbf{x} \in \mathbb
+                                                  {R}^9$ \quad \texttt{input}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <8> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 190.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 7.04004pt on input line 190.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <8> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 190.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 7.04004pt on input line 190.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <7.1> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 197.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 6.24803pt on input line 197.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <7.1> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 197.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 6.24803pt on input line 197.
+LaTeX Font Info:    Calculating math sizes for size <7.1> on input line 197.
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.55> not available
+(Font)              size <5> substituted on input line 197.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.55> not available
+(Font)              size <5> substituted on input line 197.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.55> not available
+(Font)              size <5> substituted on input line 197.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <6.2> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 197.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 5.45602pt on input line 197.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <8.4> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 201.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 7.39203pt on input line 201.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <8.4> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 201.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 7.39203pt on input line 201.
+LaTeX Font Info:    Calculating math sizes for size <8.4> on input line 201.
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <4.2> not available
+(Font)              size <5> substituted on input line 201.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <4.2> not available
+(Font)              size <5> substituted on input line 201.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <4.2> not available
+(Font)              size <5> substituted on input line 201.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <4.2> not available
+(Font)              size <5> substituted on input line 201.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/b/it' in size <4.2> not available
+(Font)              size <5> substituted on input line 201.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/b/n' in size <4.2> not available
+(Font)              size <5> substituted on input line 201.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <6.2> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 202.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 5.45602pt on input line 202.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <5.8> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 204.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 5.10402pt on input line 204.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <5.8> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 204.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 5.10402pt on input line 204.
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.55> not available
+(Font)              size <5> substituted on input line 206.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/b/it' in size <3.55> not available
+(Font)              size <5> substituted on input line 206.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/b/n' in size <3.55> not available
+(Font)              size <5> substituted on input line 206.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <7> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 253.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 6.16003pt on input line 253.
+NetDiag_v4 copy.tex:255: Undefined control sequence.
+<recently read> \mathbf 
+                        
+l.255 ...act2.east) + (0.04cm, 0.02cm)$) {$\mathbf
+                                                  {d}$};
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <6> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 286.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 5.28003pt on input line 286.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <6> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 286.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 5.28003pt on input line 286.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <6.8> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 300.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 5.98402pt on input line 300.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <6.8> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 300.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 5.98402pt on input line 300.
+LaTeX Font Info:    Calculating math sizes for size <6.8> on input line 300.
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.4> not available
+(Font)              size <5> substituted on input line 300.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.4> not available
+(Font)              size <5> substituted on input line 300.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.4> not available
+(Font)              size <5> substituted on input line 300.
+
+NetDiag_v4 copy.tex:300: Undefined control sequence.
+<recently read> \mathbf 
+                        
+l.300 ...xtbf{Shared \texttt{CBT} Tensor} $\mathbf
+                                                  {G}{=}[\mathbf{g}_L,\mathb...
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+NetDiag_v4 copy.tex:300: Undefined control sequence.
+l.300 ...exttt{CBT} Tensor} $\mathbf{G}{=}[\mathbf
+                                                  {g}_L,\mathbf{g}_R]$};
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+NetDiag_v4 copy.tex:300: Undefined control sequence.
+l.300 ...nsor} $\mathbf{G}{=}[\mathbf{g}_L,\mathbf
+                                                  {g}_R]$};
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <5.9> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 310.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 5.19202pt on input line 310.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <5.9> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 310.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 5.19202pt on input line 310.
+LaTeX Font Info:    Trying to load font information for OMS+FiraSans-LF on input line 322.
+LaTeX Font Info:    No file OMSFiraSans-LF.fd. on input line 322.
+
+LaTeX Font Warning: Font shape `OMS/FiraSans-LF/m/n' undefined
+(Font)              using `OMS/cmsy/m/n' instead
+(Font)              for symbol `textbraceleft' on input line 322.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <5.6> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 328.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 4.92802pt on input line 328.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <5.6> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 328.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 4.92802pt on input line 328.
+
+LaTeX Font Warning: Font shape `OMS/FiraSans-LF/b/n' undefined
+(Font)              using `OMS/FiraSans-LF/m/n' instead
+(Font)              for symbol `textbraceleft' on input line 328.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.4> not available
+(Font)              size <5> substituted on input line 332.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/b/it' in size <3.4> not available
+(Font)              size <5> substituted on input line 332.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/b/n' in size <3.4> not available
+(Font)              size <5> substituted on input line 332.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/b/n' in size <7.2> not available
+(Font)              Font shape `OT1/FiraSans-LF/bold/n' tried instead on input line 473.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/bold/n' will be
+(Font)              scaled to size 6.33603pt on input line 473.
+NetDiag_v4 copy.tex:473: Undefined control sequence.
+<recently read> \mathbf 
+                        
+l.473 ...(15.88, -6.54) {\textbf{Overlap} $\mathbf
+                                                  {h}_{\text{int}} \in \math...
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+NetDiag_v4 copy.tex:473: Undefined control sequence.
+l.473 ...lap} $\mathbf{h}_{\text{int}} \in \mathbb
+                                                  {R}^{256}$};
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+NetDiag_v4 copy.tex:488: Undefined control sequence.
+<recently read> \mathbf 
+                        
+l.488   Concatenation $\mathbf
+                              {Z} = [Z_1, Z_2, Z_3, Z_4]^T \in \mathbb{R}^4$...
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+NetDiag_v4 copy.tex:488: Undefined control sequence.
+l.488 ...f{Z} = [Z_1, Z_2, Z_3, Z_4]^T \in \mathbb
+                                                  {R}^4$ \quad \texttt{conca...
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <7.3> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 505.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 6.42403pt on input line 505.
+LaTeX Font Info:    Calculating math sizes for size <7.3> on input line 506.
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.65> not available
+(Font)              size <5> substituted on input line 506.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.65> not available
+(Font)              size <5> substituted on input line 506.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.65> not available
+(Font)              size <5> substituted on input line 506.
+
+
+Overfull \hbox (43.1726pt too wide) in paragraph at lines 506--507
+ []$[][]$[] 
+ []
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <7.8> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 511.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 6.86403pt on input line 511.
+LaTeX Font Info:    Calculating math sizes for size <7.8> on input line 514.
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <5.45998> not available
+(Font)              size <5> substituted on input line 514.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.9> not available
+(Font)              size <5> substituted on input line 514.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <5.45998> not available
+(Font)              size <5> substituted on input line 514.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.9> not available
+(Font)              size <5> substituted on input line 514.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <5.45998> not available
+(Font)              size <5> substituted on input line 514.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.9> not available
+(Font)              size <5> substituted on input line 514.
+
+
+Overfull \hbox (23.61995pt too wide) in paragraph at lines 514--518
+[][][]  
+ []
+
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <5.17996> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 527.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 4.55838pt on input line 527.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/m/n' in size <3.7> not available
+(Font)              Font shape `OT1/FiraSans-LF/regular/n' tried instead on input line 527.
+LaTeX Font Info:    Font shape `OT1/FiraSans-LF/regular/n' will be
+(Font)              scaled to size 3.25601pt on input line 527.
+NetDiag_v4 copy.tex:559: Undefined control sequence.
+<recently read> \mathbf 
+                        
+l.559 ...ctfont, text=asTealDark] {Disp.\ $\mathbf
+                                                  {d}$};
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+[1
+
+{C:/Users/Maziar/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}] [2
+Non-PDF special ignored!
+<special> papersize=504.5353pt,590.53534pt
+{C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/fira/fir_ugbesn.enc}{C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/fira/fir_d67aat.enc}] (NetDiag_v4 copy.aux)
+ ***********
+LaTeX2e <2026-11-01>
+L3 programming layer <2026-09-09>
+ ***********
+
+
+LaTeX Font Warning: Size substitutions with differences
+(Font)              up to 1.65001pt have occurred.
+
+
+LaTeX Font Warning: Some font shapes were not available, defaults substituted.
+
+ ) 
+Here is how much of TeX's memory you used:
+ 18924 strings out of 467310
+ 414493 string characters out of 5402327
+ 1051908 words of memory out of 5000000
+ 48048 multiletter control sequences out of 15000+600000
+ 807604 words of font info for 133 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 102i,16n,107p,492b,1499s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/fira/FiraSans-Bold.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/fira/FiraSans-Regular.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmbsy7.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx6.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx7.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx8.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmex7.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi9.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmmib6.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmmib7.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmmib8.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/Maziar/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy9.pfb>
+Output written on "NetDiag_v4 copy.pdf" (2 pages, 376813 bytes).
+PDF statistics:
+ 142 PDF objects out of 1000 (max. 8388607)
+ 0 named destinations out of 1000 (max. 500000)
+ 13 words of extra memory for PDF output out of 10000 (max. 10000000)
+
