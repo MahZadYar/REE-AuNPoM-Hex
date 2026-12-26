@@ -7,7 +7,7 @@ Generate Equation 10 Pointwise Non-Factorizability Proof Audit:
       Deliverables/Tables/pointwise-nonfactorizability-summary/out/pointwise-nonfactorizability-summary.tex
 
 Reads strictly from canonical repository ground truth:
-  - Database/Raw/Simulation/optima_v2_extended_telemetry.csv (165 optima, 3,851 solves)
+  - Database/Raw/Simulation/optima_v2_extended_telemetry.csv (165 optima, 3,854 solves)
   - Database/Params/Analyte_*_785nm_100_4200.csv (9-gas reference spectra)
   - Codebase/utilities/audits/results_d2/d2_summary_table.csv (24 3D meshes, phase_align_I1_I2)
 
@@ -176,7 +176,11 @@ def fmt_basin_tex(b: str) -> str:
 
 
 def fmt_basin_plot(b: str) -> str:
-    return b.replace("-", "\u2212")
+    if b.endswith("-"):
+        return f"{b[:-1]}$^-$"
+    if b.endswith("+"):
+        return f"{b[:-1]}$^+$"
+    return b
 
 
 def fmt_eta(v: float) -> str:
@@ -524,19 +528,14 @@ def make_figure(records: list[dict], ranking_results: list[dict], stats: dict) -
     configure_style()
 
     fig_w = 16.2 / 2.54  # 6.378 in (STYLE.md §4.1)
-    fig_h = 12.6 / 2.54  # 4.961 in
+    fig_h = 11.8 / 2.54  # 4.646 in
     fig = plt.figure(figsize=(fig_w, fig_h), facecolor="none")
 
     gs = fig.add_gridspec(
         2, 2,
         left=0.075, right=0.980,
-        bottom=0.088, top=0.895,
-        wspace=0.29, hspace=0.36,
-    )
-
-    fig.suptitle(
-        "Pointwise Non-Factorizability of Two-Frequency Enhancement Efficacy Across 165 Optima (3,851 Solves)",
-        fontsize=9.0, fontweight="bold", color=K, y=0.968,
+        bottom=0.092, top=0.945,
+        wspace=0.29, hspace=0.38,
     )
 
     # Split masks
@@ -586,13 +585,13 @@ def make_figure(records: list[dict], ranking_results: list[dict], stats: dict) -
     diag_deg = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
 
     ax_a.text(850, 990, "1:1", fontsize=6.3, color=D60, rotation=diag_deg, ha="left", va="bottom", rotation_mode="anchor")
-    ax_a.text(1020, 12100, "10×", fontsize=6.3, color=G50, rotation=diag_deg, ha="left", va="bottom", rotation_mode="anchor")
+    ax_a.text(620, 7350, "10×", fontsize=6.3, color=G50, rotation=diag_deg, ha="left", va="bottom", rotation_mode="anchor")
     ax_a.text(44, 5400, "100×", fontsize=6.3, color=G50, rotation=diag_deg, ha="left", va="bottom", rotation_mode="anchor")
     ax_a.text(320, 2.8, r"$\eta_{\mathrm{NF},V} < 1$" + "\n(8.3% of Stokes)", fontsize=6.2, color=D60, ha="center", va="bottom")
 
     ax_a.set_xlabel(r"Factored Product $\langle M_L \rangle_V \langle M_R \rangle_V$", fontsize=8.0, fontweight="normal")
     ax_a.set_ylabel(r"Exact $\langle \mathrm{EF} \rangle_V = \mathrm{EE}_V / \kappa_V$", fontsize=8.0, fontweight="normal")
-    ax_a.set_title("(a) Exact vs. Factored Parity", loc="left", fontsize=8.0, fontweight="bold", pad=4.5)
+    ax_a.set_title("a  Exact vs. Factored Parity", loc="left", fontsize=8.0, fontweight="bold", pad=4.5)
 
     handles_a = [
         Line2D([], [], ls="none", marker="o", ms=3.8, mfc=A60, mec="none", alpha=0.75, label=r"Stokes ($\eta_{\mathrm{NF},V} \geq 1$)"),
@@ -639,7 +638,7 @@ def make_figure(records: list[dict], ranking_results: list[dict], stats: dict) -
 
     ax_b.set_xlabel("Parent Modal Basin ($m|n_p^{\\pm}$)", fontsize=8.0, fontweight="normal")
     ax_b.set_ylabel(r"Stokes Non-Factorizability $\eta_{\mathrm{NF},D}$", fontsize=8.0, fontweight="normal")
-    ax_b.set_title("(b) Modal-Basin Breakdown (IQR & Range)", loc="left", fontsize=8.0, fontweight="bold", pad=4.5)
+    ax_b.set_title("b  Modal-Basin Breakdown (IQR & Range)", loc="left", fontsize=8.0, fontweight="bold", pad=4.5)
 
     handles_b = [
         Line2D([], [], color=B60, lw=2.4, marker="o", ms=3.5, mfc=B40, mec="white", mew=0.35, label=r"Volumetric $\eta_{\mathrm{NF},V}$"),
@@ -684,14 +683,14 @@ def make_figure(records: list[dict], ranking_results: list[dict], stats: dict) -
         290, 0.25,
         f"Laser CS$_V$ med: {stats['cs_sat_V_laser']['median']:.3f}\n"
         f"Stokes CS$_V$ med: {stats['cs_sat_V_stokes']['median']:.3f}\n"
-        f"D2 3D $\\bar{{\\alpha}}_V$: {stats['d2_alpha_bar_V_all']['min']:.3f}–{stats['d2_alpha_bar_V_all']['max']:.3f}",
+        f"3D mesh $\\bar{{\\alpha}}_V$: {stats['d2_alpha_bar_V_all']['min']:.3f}–{stats['d2_alpha_bar_V_all']['max']:.3f}",
         fontsize=6.1, color=G30, ha="right", va="bottom",
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=G90, lw=0.5, alpha=0.75),
     )
 
     ax_c.set_xlabel(r"CS Ceiling $\sqrt{(1+\mathrm{CV}_{V,L}^2)(1+\mathrm{CV}_{V,R}^2)}$", fontsize=8.0, fontweight="normal")
     ax_c.set_ylabel(r"Observed $\eta_{\mathrm{NF},V}$", fontsize=8.0, fontweight="normal")
-    ax_c.set_title("(c) Covariance Scaling & CS Envelope", loc="left", fontsize=8.0, fontweight="bold", pad=4.5)
+    ax_c.set_title("c  Covariance Scaling & CS Envelope", loc="left", fontsize=8.0, fontweight="bold", pad=4.5)
 
     # ------------------------------------------------------------------
     # Panel (d): Optimization Failure Under Naive Factorization
@@ -732,14 +731,14 @@ def make_figure(records: list[dict], ranking_results: list[dict], stats: dict) -
     ax_d.set_yticks(y_positions)
     ax_d.set_yticklabels([x["short_label"] for x in ordered], fontsize=6.9)
     ax_d.set_xlim(0.0, 108.0)
-    ax_d.set_ylim(-0.65, y_positions[0] + 0.65)
+    ax_d.set_ylim(-0.92, y_positions[0] + 0.65)
     ax_d.set_xticks([0, 20, 40, 60, 80, 100])
     ax_d.set_xticklabels(["0", "−20", "−40", "−60", "−80", "−100"], fontsize=7.0)
     ax_d.grid(True, axis="x", which="major")
     ax_d.set_axisbelow(True)
 
     ax_d.set_xlabel("Exact-EE Regret of Factored #1 Design (%)", fontsize=8.0, fontweight="normal")
-    ax_d.set_title("(d) Ranking Failure Under Factorization", loc="left", fontsize=8.0, fontweight="bold", pad=4.5)
+    ax_d.set_title("d  Ranking Failure Under Factorization", loc="left", fontsize=8.0, fontweight="bold", pad=4.5)
 
     handles_d = [
         Patch(facecolor=D70, edgecolor=K, lw=0.35, alpha=0.88, label="Vol. #1 flip (9/9)"),

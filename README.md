@@ -19,7 +19,7 @@ Interactive companion web suite and paper-specific visualization/table generatio
 | :--- | :--- | :--- |
 | **1. Research-Agnostic Software** | [GitHub `MahZadYar/ASSTEROID`](https://github.com/MahZadYar/ASSTEROID) · Zenodo DOI #1 *(pending tag)* | General-purpose MATLAB simulation, adaptive sampling, physics-guided dual-frame neural surrogate (`ray_tensor`), watershed optimization, and GUI visualization engine. |
 | **2. Canonical Data & Formal Proofs** | Zenodo DOI #2 *(pending release)* | `REE-AuNPoM-Hex_database.mat`, hierarchical `REE-AuNPoM-Hex_dataset.h5`, CSV/JSON exports, COMSOL `.mph`, clean raw FEM sweeps, audits, and Lean 4 formal proof suite (84 theorems, zero `sorry`). |
-| **3. Visual Companion & Plot Code** | **This Repository** (`REE-AuNPoM-Hex`) · [GitHub Pages](https://mahzadyar.github.io/REE-AuNPoM-Hex/) | 4-page Light/Dark Visual Companion: **Visual Studio** (66 transparent vector figures + SVG schematic in both light & dark themes, 4 Full-HD dual-frame movies with a 9-gas Raman scrubber, 19 interactive 3D WebGL models), **Formulas & Theory**, **Canonical Data Tables**, and all figure/table generation scripts. |
+| **3. Visual Companion & Plot Code** | **This Repository** (`REE-AuNPoM-Hex`) · [GitHub Pages](https://mahzadyar.github.io/REE-AuNPoM-Hex/) | 4-page Light/Dark Visual Companion: **Visual Studio** (70 transparent vector figures + SVG schematic in both light & dark themes, 4 Full-HD dual-frame movies with a 9-gas Raman scrubber, 19 interactive 3D WebGL models), **Formulas & Theory**, **Canonical Data Tables**, and all figure/table generation scripts. |
 
 ---
 
@@ -27,11 +27,11 @@ Interactive companion web suite and paper-specific visualization/table generatio
 
 - **Overview (`index.html`)**: Abstract, study metrics, Light/Dark TOC graphic, 3-pillar open-science links, and one-click BibTeX copy.
 - **Visual Studio (`studio.html`)**:
-  - **66 2D figures & schematics** (65 transparent vector PDFs rendered directly via `PDF.js` + scalable SVG unit cell), each with a matched OKHSL dark-theme twin, Pan/Zoom, and full-width **Compare A|B** split-curtain.
+  - **70 2D figures & schematics** (69 transparent vector PDFs rendered directly via `PDF.js` + scalable SVG unit cell), each with a matched OKHSL dark-theme twin, Pan/Zoom, and full-width **Compare A|B** split-curtain.
   - **4 Dual-Frame Spectral Movies (`Movies S1–S4`)**: Full-HD `faststart` MP4 slice-shows with a custom Play/Pause & 9-gas Raman-shift bookmark scrubber (`SF₆` 774 cm⁻¹ → `H₂O` 3657 cm⁻¹).
   - **19 Interactive 3D WebGL Models**: 11 modal near-field basins (with unlit OKHSL streamlines) + 8 dual-frame 3D metric landscape point clouds (`EXT_meshopt_compression` + `KHR_mesh_quantization`).
 - **Formulas & Theory (`theory.html`)**: 7 interactive KaTeX equation modules, clickable symbol inspection chips, cross-pillar MATLAB ↔ Lean 4 dictionary, and theorem provenance.
-- **Data Tables (`tables.html`)**: 8 sortable, filterable canonical manuscript & SI tables (including the 165-optima explorer) with clickable basin pills linking directly to 3D Visual Studio.
+- **Data Tables (`tables.html`)**: 13 sortable, filterable canonical manuscript & SI tables (including the 165-optima explorer and S5 physical realism audits) with clickable basin pills linking directly to 3D Visual Studio.
 
 ---
 
@@ -48,7 +48,7 @@ Interactive companion web suite and paper-specific visualization/table generatio
 │   ├── js/                         # theme.js, studio.js, theory.js, tables.js
 │   ├── data/                       # catalog.json, tables.json, models_manifest.json
 │   └── assets/
-│       ├── figures/                # 65 transparent vector PDFs + npom-unit-cell.svg (+ dark/ twins)
+│       ├── figures/                # 69 transparent vector PDFs + npom-unit-cell.svg (+ dark/ twins)
 │       ├── movies/                 # 4 Full-HD faststart dual-frame MP4s (Movies S1–S4)
 │       └── models/                 # 19 Meshopt-compressed .glb models (11 near-fields + 8 landscapes)
 ├── code/

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Sync REE-AuNPoM-Hex showcase assets, figure/table scripts, catalog.json
-(including unified 17-entry Studio taxonomy), and tables.json into
+(including unified 18-entry Studio taxonomy), and tables.json into
 Deliverables/Release-Showcase/.
 
 Strictly read-only with respect to workspace source files. Never mutates
@@ -39,16 +39,21 @@ ACTIVE_VIS_PACKAGES = [
     "analytes-spectra",
     "comsol-convergence-audit",
     "field-physics-audit",
+    "gap-and-support-realism-audit",
+    "ibc-film-and-au-dispersion-audit",
     "metric-landscape-slices",
     "metric-landscapes",
     "metric-landscapes-3d",
     "metric-metrology-distributions",
     "metric-ranking-matrix",
+    "mirrorless-and-axial-confocal-audit",
     "nearfield-2d",
     "nearfield-3d",
     "npom-unit-cell",
+    "oblique-finite-na-audit",
     "optima-spectra-summary",
     "pointwise-nonfactorizability-audit",
+    "polarization-crosspol-anisotropic-audit",
     "sim-repeatability",
     "surrogate-architecture",
     "surrogate-training-and-performance",
@@ -58,11 +63,16 @@ ACTIVE_VIS_PACKAGES = [
 ACTIVE_TABLE_PACKAGES = [
     "_shared",
     "basin-optima-summary",
+    "gap-and-support-realism-summary",
+    "ibc-film-and-au-dispersion-summary",
     "intra-basin-regret",
     "manuscript-metrics-summary",
+    "mirrorless-and-axial-confocal-summary",
+    "oblique-finite-na-summary",
     "optima-fem-verification",
     "optima-master-88",
     "pointwise-nonfactorizability-summary",
+    "polarization-crosspol-anisotropic-summary",
     "spectral-frame-correlations",
     "surrogate-tiers",
 ]
@@ -191,6 +201,10 @@ STEM_TO_PKG = {
     "sim-repeatability": "sim-repeatability",
     "comsol-convergence-audit": "comsol-convergence-audit",
     "ibc-film-and-au-dispersion-audit": "ibc-film-and-au-dispersion-audit",
+    "gap-and-support-realism-audit": "gap-and-support-realism-audit",
+    "oblique-finite-na-audit": "oblique-finite-na-audit",
+    "mirrorless-and-axial-confocal-audit": "mirrorless-and-axial-confocal-audit",
+    "polarization-crosspol-anisotropic-audit": "polarization-crosspol-anisotropic-audit",
     "pointwise-nonfactorizability-audit": "pointwise-nonfactorizability-audit",
     "modal-dispersion-trajectories": "metric-landscapes-3d",
     "dimensionless-dispersion-prototype": "metric-landscapes-3d",
@@ -299,6 +313,7 @@ def clean_latex_text(raw: str) -> str:
     txt = re.sub(r"\\ce\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}", lambda m: re.sub(r"[\^\{\}]", "", m.group(1)), txt)
     for _ in range(3):
         txt = re.sub(r"\\(?:textbf|emph|textit|textrm|mathrm|text|texttt|mathsf|mathbf|textsuperscript|tiny|footnotesize|scriptsize|small)\{([^{}]*)\}", r"\1", txt)
+    txt = txt.replace(r"\text{\textdegree}", "°").replace(r"\textdegree", "°")
     txt = txt.replace("~", " ").replace("\\,", " ").replace("\\%", "%").replace("\\&", "&").replace("\\#", "#")
     txt = txt.replace("---", "—").replace("--", "–").replace("``", '"').replace("''", '"')
     txt = txt.replace("\\allowbreak", "").replace("\\ ", " ")
@@ -319,6 +334,7 @@ def sanitize_math_for_katex(math_src: str) -> str:
     """Keep LaTeX math strictly KaTeX-compatible (no mhchem, no unsupported macros)."""
     m = replace_ce_macros(math_src, wrap_in_math=False)
     m = m.replace(r"\allowbreak", "")
+    m = m.replace(r"\text{\textdegree}", r"^\circ").replace(r"\textdegree", r"^\circ")
     m = m.replace(r"\%", "%")
     m = m.replace("≤", r"\le ").replace("≥", r"\ge ").replace("−", "-")
     return m.strip()
@@ -378,6 +394,7 @@ def latex_to_katex_html(raw: str) -> str:
             s = replace_macro_with_tag(s, "footnotesize", '<span class="tbl-sub">', "</span>")
             s = replace_macro_with_tag(s, "scriptsize", '<span class="tbl-sub">', "</span>")
             s = s.replace(r"\%", "%").replace(r"\&", "&amp;").replace(r"\#", "#").replace(r"\,", "&thinsp;").replace(r"\ ", " ")
+            s = s.replace(r"\textdegree", "°")
             s = s.replace("~", "&nbsp;")
             s = s.replace("---", "&mdash;").replace("--", "&ndash;")
             s = s.replace(r"\dagger", "†")
@@ -770,6 +787,18 @@ def parse_latex_tabular_panels(tex_path: Path) -> list[dict]:
 
             raw_cells = split_latex_row(r_clean)
 
+            # Reset header row state when encountering a mid-table \rowcolor{astTableHead}
+            # full-width \multicolumn banner (e.g. "Part A:" / "Part B:" sub-panels).
+            mc_full = re.match(r"^\s*\\multicolumn\{(\d+)\}\{[^}]*\}\{(.*)\}\s*$", r_clean, re.S)
+            if had_rowhead and mc_full and "&" not in r_clean and int(mc_full.group(1)) > 1:
+                inner_banner = unwrap_thdr(mc_full.group(2))
+                if current_data_rows:
+                    flush_panel()
+                    current_header_rows = []
+                current_panel_title = inner_banner
+                in_header = True
+                continue
+
             # Check if this row is purely a \rowcolor{astTableHead} row
             if had_rowhead or (in_header and not had_midrule and any(r"\thdr" in c for c in raw_cells)):
                 hdr_cells = []
@@ -1029,9 +1058,97 @@ def build_tables_json() -> dict:
                 {**parse_latex_tabular_panels(TABLES_TEX_DIR / "pointwise-nonfactorizability-summary.tex")[0], "title": "Panel B: Exact Pointwise Non-Factorizability Ratios (3,854 Solves)", "titleHtml": r"Panel B: Exact Pointwise Non-Factorizability Ratios ($3{,}854$ Adaptive Solves)"},
             ],
         },
+        {
+            "id": "ibc-au-dispersion",
+            "tag": "Tables S31–32 · Au",
+            "shortTitle": "IBC & Au Dispersion",
+            "title": "Planar Leontovich IBC Validation & Au Optical-Constant Dispersion Sensitivity",
+            "titleHtml": r"Planar Leontovich IBC Validation &amp; Au Optical-Constant Dispersion Sensitivity",
+            "source": "ibc-slab-ladder-summary.tex + au-dispersion-summary.tex",
+            "caption": "Table S31 benchmarks the planar Leontovich IBC against pure finite-thickness Au slabs (no glass backing). Table S32 quantifies sensitivity across four Au optical-constant datasets (Olmon-SC, Olmon-TS, McPeak, and Johnson–Christy).",
+            "captionHtml": r"<strong>Table S31:</strong> Pure Au slab thickness convergence ladder (no glass backing) benchmarking the planar Leontovich IBC. <strong>Table S32:</strong> Four-dataset Au optical-constant dispersion sensitivity across intrinsic and evaporated datasets.",
+            "panels": [
+                {**p, "title": "Table S31: Pure Au Slab Thickness Convergence Ladder (No Glass)", "titleHtml": r"Table S31: Pure Au Slab Thickness Convergence Ladder (No Glass)"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "ibc-slab-ladder-summary.tex")
+            ] + [
+                {**p, "title": "Table S32: Four-Dataset Au Optical-Constant Dispersion Sensitivity", "titleHtml": r"Table S32: Four-Dataset Au Optical-Constant Dispersion Sensitivity"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "au-dispersion-summary.tex")
+            ],
+        },
+        {
+            "id": "gap-support-realism",
+            "tag": "Tables S33–34 · Supports",
+            "shortTitle": "Gap, Supports & Facets",
+            "title": "Gap-Height Scaling, Mechanical-Support Controls & Nanofacet Sensitivity",
+            "titleHtml": r"Gap-Height Scaling, Mechanical-Support Controls &amp; Nanofacet Sensitivity",
+            "source": "gap-and-support-peak-summary.tex + supported-stokes-and-broadband-summary.tex",
+            "caption": "Table S33 reports cross-support peak-recovered volumetric Enhancement Efficacy across dielectric nanopedestals, spacers, and facets. Table S34 compares Stokes-integrated broadband EE_V^broad across supported architectures.",
+            "captionHtml": r"<strong>Table S33:</strong> Cross-support peak-recovered volumetric Enhancement Efficacy across dielectric nanopedestals, spacers, and nanofacets. <strong>Table S34:</strong> Stokes-integrated broadband $\mathrm{EE}_V^{\text{broad}}$ comparison across supported architectures.",
+            "panels": [
+                {**p, "title": "Table S33: Cross-Support Peak-Recovered Volumetric Enhancement Efficacy", "titleHtml": r"Table S33: Cross-Support Peak-Recovered Volumetric Enhancement Efficacy"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "gap-and-support-peak-summary.tex")
+            ] + [
+                {**p, "title": "Table S34: Stokes-Integrated Broadband (EE_V^broad) Under Supports", "titleHtml": r"Table S34: Stokes-Integrated Broadband ($\mathrm{EE}_V^{\text{broad}}$) Under Supports"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "supported-stokes-and-broadband-summary.tex")
+            ],
+        },
+        {
+            "id": "oblique-finite-na",
+            "tag": "Tables S35–36 · Finite NA",
+            "shortTitle": "Oblique & Finite-NA",
+            "title": "Oblique-Incidence Angular Acceptance & Finite-NA Collection Summary",
+            "titleHtml": r"Oblique-Incidence Angular Acceptance &amp; Finite-NA Collection Summary",
+            "source": "oblique-angular-and-na-summary.tex + oblique-stokes-and-broadband-summary.tex",
+            "caption": "Table S35 summarizes unpolarized angular half-widths and finite-NA retention. Table S36 details unpolarized Stokes-integrated broadband EE_V^broad across incidence angles and collection apertures.",
+            "captionHtml": r"<strong>Table S35:</strong> Unpolarized angular half-widths ($\theta_{50\%}$) and finite-NA retention. <strong>Table S36:</strong> Unpolarized Stokes-integrated broadband $\mathrm{EE}_V^{\text{broad}}$ across incidence angles and collection apertures.",
+            "panels": [
+                {**p, "title": "Table S35: Unpolarized Angular Half-Widths & Finite-NA Retention", "titleHtml": r"Table S35: Unpolarized Angular Half-Widths &amp; Finite-NA Retention"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "oblique-angular-and-na-summary.tex")
+            ] + [
+                {**p, "title": "Table S36: Unpolarized Stokes-Integrated Broadband (EE_V^broad)", "titleHtml": r"Table S36: Unpolarized Stokes-Integrated Broadband ($\mathrm{EE}_V^{\text{broad}}$)"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "oblique-stokes-and-broadband-summary.tex")
+            ],
+        },
+        {
+            "id": "mirrorless-confocal",
+            "tag": "Tables S37–38 · Mirror",
+            "shortTitle": "Mirrorless & Confocal",
+            "title": "Mirrorless Lattice Controls & Axial Confocal Confinement Summary",
+            "titleHtml": r"Mirrorless Lattice Controls &amp; Axial Confocal Confinement Summary",
+            "source": "mirrorless-brackets-and-stokes-summary.tex + axial-confinement-and-confocal-summary.tex",
+            "caption": "Table S37 contrasts mirror-coupled hexagonal Au NPoM metasurfaces against mirrorless Au-sphere lattice controls. Table S38 quantifies axial confinement quantiles, cumulative shares, and confocal slab-height convergence.",
+            "captionHtml": r"<strong>Table S37:</strong> Mirrorless hexagonal Au-sphere lattice benchmarks and mirror-coupling gain. <strong>Table S38:</strong> Axial confinement quantiles, cumulative shares, and outer-slab field contributions.",
+            "panels": [
+                {**p, "title": f"Table S37 — {p['title']}" if p.get("title") else "Table S37: Mirrorless Lattice Benchmarks & Stokes Gain",
+                 "titleHtml": f"Table S37 &mdash; {p['titleHtml']}" if p.get("titleHtml") else r"Table S37: Mirrorless Lattice Benchmarks &amp; Stokes Gain"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "mirrorless-brackets-and-stokes-summary.tex")
+            ] + [
+                {**p, "title": "Table S38: Axial Confinement Quantiles & Confocal Slab Shares", "titleHtml": r"Table S38: Axial Confinement Quantiles &amp; Confocal Slab Shares"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "axial-confinement-and-confocal-summary.tex")
+            ],
+        },
+        {
+            "id": "polarization-anisotropic",
+            "tag": "Tables S39–40 · Tensors",
+            "shortTitle": "C₆ Pol. & Raman Tensors",
+            "title": "Continuous C₆ Polarization Stability & Anisotropic Raman Tensor Summary",
+            "titleHtml": r"Continuous $C_6$ Polarization Stability &amp; Anisotropic Raman Tensor Summary",
+            "source": "polarization-symmetry-and-circular-summary.tex + anisotropic-raman-tensor-summary.tex",
+            "caption": "Table S39 verifies continuous C_6 azimuthal stability, direct cross-polarization, and circular excitation. Table S40 compares broadband unpolarized volumetric and surface Enhancement Efficacy across anisotropic Raman tensors.",
+            "captionHtml": r"<strong>Table S39:</strong> Continuous $C_6$ azimuthal stability, direct cross-polarization, and circular excitation. <strong>Table S40:</strong> Broadband unpolarized volumetric and surface Enhancement Efficacy across anisotropic Raman tensors.",
+            "panels": [
+                {**p, "title": f"Table S39 — {p['title']}" if p.get("title") else "Table S39: C₆ Azimuthal Stability, Cross-Pol. & Circular Excitation",
+                 "titleHtml": f"Table S39 &mdash; {p['titleHtml']}" if p.get("titleHtml") else r"Table S39: $C_6$ Azimuthal Stability, Cross-Pol.\ &amp; Circular Excitation"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "polarization-symmetry-and-circular-summary.tex")
+            ] + [
+                {**p, "title": f"Table S40 — {p['title']}" if p.get("title") else "Table S40: Anisotropic Raman Tensor Broadband Summary",
+                 "titleHtml": f"Table S40 &mdash; {p['titleHtml']}" if p.get("titleHtml") else r"Table S40: Anisotropic Raman Tensor Broadband Summary"}
+                for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "anisotropic-raman-tensor-summary.tex")
+            ],
+        },
     ]
 
-    # Validate zero empty panels and zero leftover raw \thdr / \tiny
+    # Validate zero empty panels and zero leftover raw \thdr / \tiny / \textdegree
     for t in tables:
         if not t["panels"]:
             raise RuntimeError(f"Table '{t['id']}' parsed 0 panels!")
@@ -1040,7 +1157,7 @@ def build_tables_json() -> dict:
                 raise RuntimeError(f"Table '{t['id']}' panel '{p['title']}' has 0 rows!")
             for r in p["rows"]:
                 for c in r:
-                    if r"\thdr" in c["html"] or r"\tiny" in c["html"]:
+                    if r"\thdr" in c["html"] or r"\tiny" in c["html"] or r"\textdegree" in c["html"]:
                         raise RuntimeError(f"Leftover raw macro in table '{t['id']}': {c['html'][:80]}")
 
     return {"tables": tables}
@@ -1079,7 +1196,7 @@ def main() -> int:
         })
         print(f"      {mv['dstName']} ({size_mb:.2f} MB)")
 
-    print("[4/6] Syncing 65 vector 2D visuals (light + dark transparent PDFs + SVG) ...")
+    print("[4/6] Syncing 70 vector 2D visuals (69 light + dark transparent PDFs + 1 SVG) ...")
     fig_out = DOCS_DIR / "assets" / "figures"
     fig_dark_out = fig_out / "dark"
     fig_out.mkdir(parents=True, exist_ok=True)
@@ -1099,7 +1216,7 @@ def main() -> int:
     all_figs.extend(s02)
     s04 = parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "S04.tex", "si", "SI Modal & Metric Atlas (S5–S30)", len(s02) + 1)
     all_figs.extend(s04)
-    s05 = parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "S05.tex", "si", "SI Numerical Verification (S31–S33)", len(s02) + len(s04) + 1)
+    s05 = parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "S05.tex", "si", "SI Numerical & Realism Validation (S31–S38)", len(s02) + len(s04) + 1)
     all_figs.extend(s05)
 
     toc_entry = {
@@ -1273,7 +1390,7 @@ def main() -> int:
     total_2d = len(all_figs) + len(extra_visuals)
     print(f"      Synced {total_2d} 2D visuals ({len(all_figs)} manuscript + {len(extra_visuals)} extra, {fig_bytes / (1024 * 1024):.2f} MB)")
 
-    print("[5/6] Building unified catalog.json (including 17-entry studio taxonomy) ...")
+    print("[5/6] Building unified catalog.json (including 18-entry studio taxonomy) ...")
     models_manifest_path = DOCS_DIR / "data" / "models_manifest.json"
     if not models_manifest_path.exists():
         raise FileNotFoundError(f"Run compress_glbs.mjs first! Missing: {models_manifest_path}")
@@ -1356,7 +1473,7 @@ def main() -> int:
             "links": links or [],
         }
 
-    # Build 17-entry Studio taxonomy across 4 sidebar groups
+    # Build 18-entry Studio taxonomy across 4 sidebar groups
     basin_two_wl_slugs = {"11", "12m", "12p", "13m", "13p", "22", "23", "24", "25"}
 
     nf2d_vars = [
@@ -1546,7 +1663,7 @@ def main() -> int:
         {"id": "series-landscapes-3d", "group": "interactive3d", "badge": "8 GLB + 2", "title": "3D Metric Landscapes", "modes": ["static"], "comparable": False, "variations": ls3d_vars},
         {"id": "series-movies", "group": "interactive3d", "badge": "4 MP4", "title": "Dual-Frame Spectral Movies", "modes": ["static"], "comparable": False, "variations": movie_vars},
 
-        # Group 4: Methods & Verification Audits (3)
+        # Group 4: Methods & Verification Audits (4)
         {"id": "series-surrogate", "group": "audits", "badge": "S1,3,4", "title": "Surrogate & Sampling Pipeline", "modes": ["static"], "comparable": False,
          "variations": [
              v_from_fig("adaptive-sampling-vs-surrogate", label="S1 Adaptive Sampling"),
@@ -1558,14 +1675,25 @@ def main() -> int:
              v_from_fig("adaptive-spectral-fem-audit", label="S29 Adaptive Spectral FEM"),
              v_from_fig("field-physics-audit", label="S30 Field Physics Audit"),
          ]},
-        {"id": "series-numerical", "group": "audits", "badge": "S31–34", "title": "Numerical Verification", "modes": ["static"], "comparable": False,
+        {"id": "series-numerical", "group": "audits", "badge": "S31–33", "title": "Numerical & Reciprocity Audits", "modes": ["static"], "comparable": False,
          "variations": [
              v_from_fig("sim-repeatability", label="S31 Repeatability"),
              v_from_fig("comsol-convergence-audit", label="S32 COMSOL Convergence"),
              v_from_fig("pointwise-nonfactorizability-audit", label="S33 Non-Factorizability",
                         links=[{"label": "Non-Factorizability Table", "href": "tables.html#table=verification-audits"}]),
+         ]},
+        {"id": "series-realism", "group": "audits", "badge": "S34–38", "title": "Physical Realism & Optics Audits", "modes": ["static"], "comparable": False,
+         "variations": [
              v_from_fig("ibc-film-and-au-dispersion-audit", label="S34 IBC & Au Dispersion",
-                        links=[{"label": "Verification Audits Table", "href": "tables.html#table=verification-audits"}]),
+                        links=[{"label": "IBC & Au Dispersion Table", "href": "tables.html#table=ibc-au-dispersion"}]),
+             v_from_fig("gap-and-support-realism-audit", label="S35 Gap, Supports & Facets",
+                        links=[{"label": "Gap & Supports Table", "href": "tables.html#table=gap-support-realism"}]),
+             v_from_fig("oblique-finite-na-audit", label="S36 Oblique & Finite-NA",
+                        links=[{"label": "Oblique & Finite-NA Table", "href": "tables.html#table=oblique-finite-na"}]),
+             v_from_fig("mirrorless-and-axial-confocal-audit", label="S37 Mirrorless & Confocal",
+                        links=[{"label": "Mirrorless & Confocal Table", "href": "tables.html#table=mirrorless-confocal"}]),
+             v_from_fig("polarization-crosspol-anisotropic-audit", label="S38 C₆ Pol. & Anisotropic Tensors",
+                        links=[{"label": "C₆ Pol. & Tensors Table", "href": "tables.html#table=polarization-anisotropic"}]),
          ]},
     ]
 

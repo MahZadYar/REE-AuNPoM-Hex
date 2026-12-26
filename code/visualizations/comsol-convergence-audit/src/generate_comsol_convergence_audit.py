@@ -38,7 +38,7 @@ OUT_DIR = THIS_DIR.parent / "out"
 
 CM_TO_IN = 1.0 / 2.54
 FIG_W_CM = 16.2
-FIG_H_CM = 16.8
+FIG_H_CM = 16.2
 
 
 def register_fira_fonts() -> None:
@@ -97,8 +97,8 @@ def configure_style(pal: dict[str, str]) -> None:
             "figure.facecolor": "none",
             "xtick.direction": "in",
             "ytick.direction": "in",
-            "xtick.top": False,
-            "ytick.right": False,
+            "xtick.top": True,
+            "ytick.right": True,
             "xtick.major.width": 0.5,
             "ytick.major.width": 0.5,
             "xtick.minor.width": 0.4,
@@ -210,7 +210,7 @@ def plot_panel_a(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.axvline(3e-4, color=pal["D70"], ls="--", lw=0.65, alpha=0.85, zorder=1)
     ax.text(
         8.5e-3, 1.2e-2,
-        "Hard solver\nfailure cliff\n(F2/T1a ≥ 10⁻⁴;\nall ≥ 10⁻³)",
+        "Solver pivot cliff\n(F2, T1a ≥ 10⁻⁴;\nall ≥ 10⁻³)",
         fontsize=6.1, color=pal["G30"], ha="center", va="center", zorder=2,
     )
 
@@ -248,13 +248,13 @@ def plot_panel_a(ax: plt.Axes, pal: dict[str, str]) -> None:
 
     # Clean callouts
     ax.annotate(
-        "prod DP 10⁻⁷\n≤ 2.6×10⁻¹⁰%",
+        "Baseline DP 10⁻⁷\n≤ 2.6×10⁻¹⁰%",
         xy=(1e-7, dp_full_ee[0]), xytext=(1.4e-7, 2.5e-8),
         fontsize=6.05, color=pal["A40"], ha="left", va="bottom",
         arrowprops=dict(arrowstyle="-", color=pal["A60"], lw=0.5),
     )
     ax.annotate(
-        "SP 10⁻⁶ IR\n≤ 0.024%",
+        "Mixed-prec. SP 10⁻⁶\n≤ 0.024%",
         xy=(1e-6, sp_full_ee[1]), xytext=(1.0e-6, 1.4e-3),
         fontsize=6.05, color=pal["B40"], ha="center", va="top",
         arrowprops=dict(arrowstyle="-", color=pal["B70"], lw=0.5),
@@ -267,8 +267,8 @@ def plot_panel_a(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.xaxis.set_minor_locator(mticker.NullLocator())
     ax.set_yticks([1e-10, 1e-8, 1e-6, 1e-4, 1e-2, 1e0])
     ax.yaxis.set_minor_locator(mticker.NullLocator())
-    ax.set_xlabel("Pivot threshold ε (DP or SP)")
-    ax.set_ylabel("Max |ΔEE_V| vs. MUMPS (%)")
+    ax.set_xlabel(r"Pivot threshold $\varepsilon$ (DP or SP)")
+    ax.set_ylabel(r"Max $|\Delta\mathrm{EE}_V|$ vs. MUMPS (%)")
     ax.grid(True, which="major")
     ax.legend(loc="lower right", fontsize=6.05, bbox_to_anchor=(0.985, 0.02), handlelength=1.4)
     add_panel_title(ax, "a", "Solver Pivot Sweep & Precision Parity")
@@ -295,8 +295,8 @@ def plot_panel_b(ax: plt.Axes, pal: dict[str, str]) -> None:
     g_names = {
         "F0": "F0 (0|1)",
         "F3": "F3 (1|0)",
-        "F1": "F1 (1|3−)",
-        "F4": "F4 (1|3+)",
+        "F1": r"F1 (1|3$^-$)",
+        "F4": r"F4 (1|3$^+$)",
         "F2": "F2 (2|3)",
         "F5": "F5 (2|5)",
     }
@@ -333,7 +333,7 @@ def plot_panel_b(ax: plt.Axes, pal: dict[str, str]) -> None:
 
     ax.axvline(1.0, color=pal["D70"], ls="--", lw=0.65, alpha=0.85, zorder=1)
     ax.axhline(1.0, color=pal["G60"], ls=":", lw=0.6, alpha=0.8, zorder=1)
-    ax.text(1.03, 52.0, "prod scale\n(s = 1.0)", fontsize=6.0, color=pal["D50"], ha="left", va="top")
+    ax.text(1.03, 52.0, "baseline scale\n" + r"($s_{\mathrm{global}} = 1.0$)", fontsize=6.0, color=pal["D50"], ha="left", va="top")
     ax.text(2.44, 1.25, "1%", fontsize=6.1, color=pal["G50"], ha="right", va="bottom")
 
     ax.set_yscale("log")
@@ -343,19 +343,19 @@ def plot_panel_b(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.set_xticklabels(["0.5", "1.0", "1.5", "2.0", "2.35"])
     ax.set_yticks([1e-2, 1e-1, 1e0, 1e1])
     ax.yaxis.set_minor_locator(mticker.NullLocator())
-    ax.set_xlabel("Unclamped global mesh scale s_global")
-    ax.set_ylabel("|ΔEE_V| vs. ord=3 (%)")
+    ax.set_xlabel(r"Global mesh refinement factor $s_{\mathrm{global}}$")
+    ax.set_ylabel(r"$|\Delta\mathrm{EE}_V|$ vs. cubic ref. (%)")
     ax.grid(True, which="major")
     ax.legend(
         loc="lower left",
         ncol=2,
         fontsize=6.0,
-        title="GCI₂₁ (DOF⁻¹/³)",
+        title=r"$\mathrm{GCI}_{21}$ ($\mathrm{DOF}^{-1/3}$)",
         title_fontsize=6.1,
         columnspacing=0.8,
         handlelength=1.25,
     )
-    add_panel_title(ax, "b", "Global Mesh Convergence & GCI₂₁ (785 nm)")
+    add_panel_title(ax, "b", r"Global Mesh Convergence & $\mathrm{GCI}_{21}$ (785 nm)")
 
 
 # ---------------------------------------------------------------------------
@@ -406,12 +406,12 @@ def plot_panel_c(ax: plt.Axes, pal: dict[str, str]) -> None:
 
     # Non-overlapping annotation layout (offsets in points)
     ann_cfg = {
-        "S1_UltraFast_SP":   ("S1 UltraFast SP",    (6,   0),   "left",   "center", pal["B40"], "normal", False),
-        "S2_FastProd_SP":    ("S2 FastProd SP",     (-10, 12),  "right",  "bottom", pal["B40"], "normal", True),
-        "S4_BL3_Bulk_SP":    ("S4 BL3+Bulk\nSP (rec.)", (-10, -14), "right", "top",  pal["A40"], "bold",   True),
-        "S3_Z2Z5_Opt_SP":    ("S3 Z2+Z5 Opt SP",    (14, -14),  "left",   "top",    pal["B40"], "normal", True),
-        "prod_ord2_m030":    ("prod (ord=2 DP)",    (8,   9),   "left",   "bottom", pal["D60"], "bold",   True),
-        "S5_HighAcc_BL3_DP": ("S5 HighAcc\nBL3 DP", (-6,  8),   "right",  "bottom", pal["B40"], "normal", False),
+        "S1_UltraFast_SP":   ("S1 Ultra-fast SP",       (6,   0),   "left",   "center", pal["B40"], "normal", False),
+        "S2_FastProd_SP":    ("S2 Fast SP",             (-10, 12),  "right",  "bottom", pal["B40"], "normal", True),
+        "S4_BL3_Bulk_SP":    ("Refined v2.0\n(BL3+Bulk SP)", (-10, -14), "right", "top", pal["A40"], "bold",  True),
+        "S3_Z2Z5_Opt_SP":    ("S3 Z2+Z5 SP",            (14, -14),  "left",   "top",    pal["B40"], "normal", True),
+        "prod_ord2_m030":    ("Baseline (ord=2 DP)",    (8,   9),   "left",   "bottom", pal["D60"], "bold",   True),
+        "S5_HighAcc_BL3_DP": ("S5 High-acc.\nBL3 DP",   (-6,  8),   "right",  "bottom", pal["B40"], "normal", False),
     }
     for ptag, ts, ea, eo in presets:
         lbl, offset, ha, va, col, fw, use_arr = ann_cfg[ptag]
@@ -441,7 +441,7 @@ def plot_panel_c(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.set_yticklabels(["0.1", "1", "10", "100"])
     ax.yaxis.set_minor_locator(mticker.NullLocator())
     ax.set_xlabel("Total solve time across 6 geometries (s)")
-    ax.set_ylabel("Max |ΔEE_V| vs. ord=3 (%)")
+    ax.set_ylabel(r"Max $|\Delta\mathrm{EE}_V|$ vs. cubic ref. (%)")
     ax.grid(True, which="major")
     ax.legend(loc="upper right", fontsize=6.1)
     add_panel_title(ax, "c", "Engineered Mesh–Solver Pareto Frontier")
@@ -454,7 +454,7 @@ def plot_panel_d(ax: plt.Axes, pal: dict[str, str]) -> None:
     r11_rows = read_csv_rows(DATA_DIR / "c1e_r11_ranking.csv")
     tag_to_basin = {
         "R11_01": "0|1", "R11_10": "1|0", "R11_11": "1|1",
-        "R11_12m": "1|2−", "R11_12p": "1|2+", "R11_13m": "1|3−", "R11_13p": "1|3+",
+        "R11_12m": r"1|2$^-$", "R11_12p": r"1|2$^+$", "R11_13m": r"1|3$^-$", "R11_13p": r"1|3$^+$",
         "R11_22": "2|2", "R11_23": "2|3", "R11_24": "2|4", "R11_25": "2|5",
     }
     m2 = {r["geomTag"]: r for r in r11_rows if r["caseTag"] == "prod_ord2_m030" and r.get("status") == "ok"}
@@ -492,7 +492,7 @@ def plot_panel_d(ax: plt.Axes, pal: dict[str, str]) -> None:
 
     ax.text(
         0.97, 0.05,
-        f"11/11 exact rank match\nρ_S = {rho:.4f}, med |Δ| = {med_abs:.2f}%",
+        f"11/11 exact rank match\n$\\rho_S = {rho:.4f}$, med $|\\Delta| = {med_abs:.2f}\\%$",
         transform=ax.transAxes,
         ha="right", va="bottom",
         fontsize=6.15, color=pal["G30"],
@@ -505,9 +505,9 @@ def plot_panel_d(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.set_ylim(-6.0, 2.8)
     ax.set_yticks([-6, -4, -2, 0, 2])
     ax.set_xlabel("Canonical modal basin (ordered #1 → #11)")
-    ax.set_ylabel("ΔEE_V: prod vs. ord=3 (%)")
+    ax.set_ylabel(r"$\Delta\mathrm{EE}_V$: baseline vs. cubic (%)")
     ax.grid(True, axis="y", which="major")
-    add_panel_title(ax, "d", f"All-11-Basin R11 Ranking (ρ_S = {rho:.4f})")
+    add_panel_title(ax, "d", rf"All-11-Basin $\mathbf{{R}}_{{11}}$ Ranking ($\rho_S = {rho:.4f}$)")
 
 
 # ---------------------------------------------------------------------------
@@ -516,12 +516,12 @@ def plot_panel_d(ax: plt.Axes, pal: dict[str, str]) -> None:
 def plot_panel_e(ax: plt.Axes, pal: dict[str, str]) -> None:
     decays = json.loads((DATA_DIR / "c3b_shootout_decays.json").read_text(encoding="utf-8"))
     profiles = [
-        ("live_apml_30u",         "live_apml_30u (prod)",      pal["A40"], "-",  1.35),
-        ("vial_smooth_20g_fj98",  "vial_smooth_20g_fj98",      pal["B50"], "-",  1.15),
-        ("vial_true_16g_fj95",    "vial_true_16g_fj95",        pal["C60"], "--", 1.05),
-        ("modave_sh_log_16g_b01", "modave_sh_log_16g_b01",     pal["D60"], "-.", 1.05),
-        ("comsol_rational_16",    "comsol_rational_16 (fail)", pal["G30"], ":",  1.15),
-        ("comsol_poly_12",        "comsol_poly_12 (fail)",     pal["G60"], "-.", 0.95),
+        ("live_apml_30u",         "First-shell APML (30u, baseline)", pal["A40"], "-",  1.35),
+        ("vial_smooth_20g_fj98",  r"Smooth APML ($C^1$, 20g)",         pal["B50"], "-",  1.15),
+        ("vial_true_16g_fj95",    "Vial APML (16g)",                   pal["C60"], "--", 1.05),
+        ("modave_sh_log_16g_b01", "Modave log-PML (16g)",              pal["D60"], "-.", 1.05),
+        ("comsol_rational_16",    "COMSOL rational (non-passive)",     pal["G30"], ":",  1.15),
+        ("comsol_poly_12",        "COMSOL polynomial (non-passive)",   pal["G60"], "-.", 0.95),
     ]
 
     ax.axvspan(0.0, 1.02, color=pal["G95"], alpha=0.55, zorder=0)
@@ -547,10 +547,10 @@ def plot_panel_e(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.set_xticks([-0.3, 0.0, 0.25, 0.5, 0.75, 1.0])
     ax.set_yticks([1e-6, 1e-4, 1e-2, 1e0])
     ax.yaxis.set_minor_locator(mticker.NullLocator())
-    ax.set_xlabel("Normalized PML coord. ξ (0 = entrance, 1 = wall)")
-    ax.set_ylabel("Mean |H(ξ)| / |H₀|")
+    ax.set_xlabel(r"Normalized PML coordinate $\xi$ ($0 =$ entrance, $1 =$ wall)")
+    ax.set_ylabel(r"Mean $|\widetilde{\mathbf{H}}(\xi)| / |H_0|$")
     ax.grid(True, which="major")
-    ax.legend(loc="lower left", fontsize=6.0, handlelength=1.5, borderpad=0.28, labelspacing=0.20)
+    ax.legend(loc="lower left", fontsize=5.9, handlelength=1.4, borderpad=0.26, labelspacing=0.19)
     add_panel_title(ax, "e", "Interior PML Decay Near RA (F1, 785 nm)")
 
 
@@ -569,7 +569,7 @@ def plot_panel_f(ax: plt.Axes, pal: dict[str, str]) -> None:
 
     ax.axvline(3.0, color=pal["D70"], ls="--", lw=0.65, alpha=0.85, zorder=1)
     ax.axhline(0.5, color=pal["G60"], ls=":", lw=0.6, alpha=0.8, zorder=1)
-    ax.text(2.93, 115.0, "canonical\nh_sup = 3 μm", fontsize=6.0, color=pal["D50"], ha="right", va="top")
+    ax.text(2.93, 115.0, "canonical\n" + r"$h_{\mathrm{sup}} = 3\,\mu$m", fontsize=6.0, color=pal["D50"], ha="right", va="top")
     ax.text(5.38, 0.56, "0.5%", fontsize=6.0, color=pal["G50"], ha="right", va="bottom")
 
     legend_handles = []
@@ -610,8 +610,8 @@ def plot_panel_f(ax: plt.Axes, pal: dict[str, str]) -> None:
         legend_handles, leg_labels,
         loc="lower left", bbox_to_anchor=(0.015, 0.015),
         ncol=2, fontsize=6.0,
-        title="Filled: live_apml_30u  |  Open: vial_smooth_20g",
-        title_fontsize=6.0,
+        title="Filled: First-shell APML (30u)  |  Open: Smooth APML (20g)",
+        title_fontsize=5.8,
         handlelength=1.2, columnspacing=0.8, borderpad=0.22, labelspacing=0.16,
     )
 
@@ -622,10 +622,10 @@ def plot_panel_f(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.set_yticks([1e-3, 1e-2, 1e-1, 1e0, 1e1, 1e2])
     ax.set_yticklabels(["0.001", "0.01", "0.1", "1", "10", "100"])
     ax.yaxis.set_minor_locator(mticker.NullLocator())
-    ax.set_xlabel("Superstrate height h_sup (μm, ref = 8 μm)")
-    ax.set_ylabel("|ΔL_eff / L_eff| vs. 8 μm (%)")
+    ax.set_xlabel(r"Superstrate height $h_{\mathrm{sup}}$ ($\mu$m, ref. $= 8\,\mu$m)")
+    ax.set_ylabel(r"$|\Delta L_{\mathrm{eff}} / L_{\mathrm{eff}}|$ vs. $8\,\mu$m (%)")
     ax.grid(True, which="major")
-    add_panel_title(ax, "f", "Superstrate Height & L_eff Convergence")
+    add_panel_title(ax, "f", r"Superstrate Height & $L_{\mathrm{eff}}$ Convergence")
 
 
 def main() -> None:
@@ -633,13 +633,9 @@ def main() -> None:
     configure_style(pal)
 
     fig = plt.figure(figsize=(FIG_W_CM * CM_TO_IN, FIG_H_CM * CM_TO_IN), facecolor="none")
-    fig.suptitle(
-        "Full-Wave 3D FEM Verification: Solver Parity, Mesh Convergence, and APML Audits",
-        fontsize=9.0, fontweight="bold", color=pal["K"], y=0.980,
-    )
     gs = fig.add_gridspec(
         3, 2,
-        left=0.088, right=0.985, top=0.925, bottom=0.062,
+        left=0.092, right=0.985, top=0.958, bottom=0.068,
         wspace=0.275, hspace=0.455,
     )
 
