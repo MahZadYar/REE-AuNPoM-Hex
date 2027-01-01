@@ -162,6 +162,7 @@ function data = computeOptimaRankingAndRegret(options)
     overall.tieCount5Pct         = nan(nMetrics, 1);
     overall.tieExpGlobalLossPct  = nan(nMetrics, 1);
     overall.meanSpearmanRho      = nan(nMetrics, 1);
+    overall.medSpearmanP         = nan(nMetrics, 1);
     overall.analyteFoldGainMean  = nan(nMetrics, 1);
     overall.analyteFoldGainMed   = nan(nMetrics, 1);
     overall.analyteFoldGainGeo   = nan(nMetrics, 1);
@@ -181,12 +182,14 @@ function data = computeOptimaRankingAndRegret(options)
         overall.analyteFoldGainMed(m)  = median(1 ./ retVec);
         overall.analyteFoldGainGeo(m)  = 1 / (10^overall.globalMeanLogRel(m));
 
-        % Mean Spearman rank correlation across the 11 zones vs. each of the 9 analytes
-        rhos = nan(1, numel(aIdx));
+        % Mean Spearman rank correlation & median p-value across the 11 zones vs. each of the 9 analytes
+        rhos  = nan(1, numel(aIdx));
+        pvals = nan(1, numel(aIdx));
         for j = 1:numel(aIdx)
-            rhos(j) = corr(selfMat(:, m), selfMat(:, aIdx(j)), "Type", "Spearman");
+            [rhos(j), pvals(j)] = corr(selfMat(:, m), selfMat(:, aIdx(j)), "Type", "Spearman");
         end
         overall.meanSpearmanRho(m) = mean(rhos);
+        overall.medSpearmanP(m)    = median(pvals);
 
         % Tie-expected global regret: expected loss if choosing uniformly among <=5% near-optimal zones
         tiedZ = find(selfRegPct(:, m) >= -5.0);
@@ -207,7 +210,7 @@ function data = computeOptimaRankingAndRegret(options)
     overall.intraZoneGeoLossPct  = nan(nZones, nMetrics);
     for z = 1:nZones
         for m = 1:nMetrics
-            retZ = max(squeeze(intraCross(z, m, aIdx)) ./ selfMat(z, aIdx)', 1e-12);
+            retZ = min(max(squeeze(intraCross(z, m, aIdx)) ./ selfMat(z, aIdx)', 1e-12), 1.0);
             overall.intraZoneMeanLossPct(z, m) = 100 * mean(1 - retZ);
             overall.intraZoneGeoLossPct(z, m)  = 100 * (1 - 10^mean(log10(retZ)));
         end
@@ -386,6 +389,11 @@ function data = computeOptimaRankingAndRegret(options)
     end
     efSelfMax = max(efSelf);
     efSelfReg = 100 * (efSelf - efSelfMax) ./ efSelfMax;
+    efSelfRank = nan(nZones, 1);
+    [~, efOrd] = sort(efSelf, "descend");
+    for rnk = 1:nZones
+        efSelfRank(efOrd(rnk)) = rnk;
+    end
     [~, efBestZ] = max(efSelf);
 
     efCrossMat    = valsAll(efHit(efBestZ), :);
@@ -397,9 +405,10 @@ function data = computeOptimaRankingAndRegret(options)
     efLossVec = 100 * (1 - efRetVec);
     efLogVec  = efCrossLogRel(aIdx);
 
-    efRhos = nan(1, numel(aIdx));
+    efRhos  = nan(1, numel(aIdx));
+    efPvals = nan(1, numel(aIdx));
     for j = 1:numel(aIdx)
-        efRhos(j) = corr(efSelf(:), selfMat(:, aIdx(j)), "Type", "Spearman");
+        [efRhos(j), efPvals(j)] = corr(efSelf(:), selfMat(:, aIdx(j)), "Type", "Spearman");
     end
 
     efTiedZ   = find(efSelfReg >= -5.0);
@@ -413,7 +422,7 @@ function data = computeOptimaRankingAndRegret(options)
 
     efIntraZoneMean = nan(nZones, 1);
     for z = 1:nZones
-        retZ = max(efAllVals(z, aIdx)' ./ selfMat(z, aIdx)', 1e-12);
+        retZ = min(max(efAllVals(z, aIdx)' ./ selfMat(z, aIdx)', 1e-12), 1.0);
         efIntraZoneMean(z) = 100 * mean(1 - retZ);
     end
 
@@ -427,6 +436,9 @@ function data = computeOptimaRankingAndRegret(options)
     efMaxProxy.winD                  = optD_nm(efHit(efBestZ));
     efMaxProxy.selfMax               = efSelfMax;
     efMaxProxy.selfVals              = efSelf;
+    efMaxProxy.selfRank              = efSelfRank;
+    efMaxProxy.selfRegPct            = efSelfReg;
+    efMaxProxy.allVals               = efAllVals;
     efMaxProxy.crossMat              = efCrossMat;
     efMaxProxy.crossRetPct           = efCrossRetPct;
     efMaxProxy.crossRegPct           = efCrossRegPct;
@@ -441,47 +453,86 @@ function data = computeOptimaRankingAndRegret(options)
     efMaxProxy.tieCount5Pct          = numel(efTiedZ);
     efMaxProxy.tieExpGlobalLossPct   = mean(efTieLoss(:));
     efMaxProxy.meanSpearmanRho       = mean(efRhos);
+    efMaxProxy.medSpearmanP          = median(efPvals);
     efMaxProxy.analyteFoldGainMean   = mean(1 ./ efRetVec);
     efMaxProxy.analyteFoldGainMed    = median(1 ./ efRetVec);
     efMaxProxy.analyteFoldGainGeo    = 1 / (10^efMaxProxy.globalMeanLogRel);
     efMaxProxy.intraGrandMeanLossPct = mean(efIntraZoneMean);
     efMaxProxy.intraGrandMedLossPct  = median(efIntraZoneMean);
 
+    %% 6C. Fixed-Chip 4x11 Cross-Metric Proxy Regret (9-Gas Global Average per Basin)
+    nProxyRows = 4; % Abs_laser, EF_max_laser, EE_V_laser, EE_V_broad
+    proxyBasin9Gas = struct();
+    proxyBasin9Gas.proxyFields     = ["Abs_laser", "EF_max_laser", "EE_V_laser", "EE_V_broad"];
+    proxyBasin9Gas.meanRegPct      = nan(nProxyRows, nZones);
+    proxyBasin9Gas.geoRegPct       = nan(nProxyRows, nZones);
+    proxyBasin9Gas.medRegPct       = nan(nProxyRows, nZones);
+    proxyBasin9Gas.worstRegPct     = nan(nProxyRows, nZones);
+    proxyBasin9Gas.intraMeanRegPct = nan(nProxyRows, nZones);
+    proxyBasin9Gas.intraGeoRegPct  = nan(nProxyRows, nZones);
+    proxyBasin9Gas.proxySelfRank   = [selfRank(:, 1)'; efSelfRank(:)'; selfRank(:, 2)'; selfRank(:, 3)'];
+    proxyBasin9Gas.proxySelfRegPct = [selfRegPct(:, 1)'; efSelfReg(:)'; selfRegPct(:, 2)'; selfRegPct(:, 3)'];
+
+    gMax = selfMax(aIdx);
+    for p = 1:nProxyRows
+        for z = 1:nZones
+            switch p
+                case 1
+                    v9 = squeeze(intraCross(z, 1, aIdx))';
+                case 2
+                    v9 = efAllVals(z, aIdx);
+                case 3
+                    v9 = squeeze(intraCross(z, 2, aIdx))';
+                otherwise
+                    v9 = squeeze(intraCross(z, 3, aIdx))';
+            end
+            ret9 = min(max(v9 ./ gMax, 1e-12), 1.0);
+            proxyBasin9Gas.meanRegPct(p, z)  = 100 * (mean(ret9) - 1);
+            proxyBasin9Gas.geoRegPct(p, z)   = 100 * (10^mean(log10(ret9)) - 1);
+            proxyBasin9Gas.medRegPct(p, z)   = 100 * (median(ret9) - 1);
+            proxyBasin9Gas.worstRegPct(p, z) = 100 * (min(ret9) - 1);
+            retIntra9 = min(max(v9 ./ selfMat(z, aIdx), 1e-12), 1.0);
+            proxyBasin9Gas.intraMeanRegPct(p, z) = 100 * (mean(retIntra9) - 1);
+            proxyBasin9Gas.intraGeoRegPct(p, z)  = 100 * (10^mean(log10(retIntra9)) - 1);
+        end
+    end
+
     %% 7. Package output struct
     data = struct();
-    data.databaseFile = options.DatabaseFile;
-    data.timestamp    = string(datetime("now", "Format", "yyyy-MM-dd HH:mm:ss"));
-    data.zones        = zones;
-    data.metrics      = metrics;
-    data.shiftGrid_cm = rs;
-    data.stokesRange  = [min(shiftWin), max(shiftWin)];
-    data.optIdxMat    = optIdxMat;
-    data.selfP        = selfP;
-    data.selfD        = selfD;
-    data.selfPL       = selfP / 785.0;
-    data.selfPhi      = selfD ./ selfP;
-    data.selfMat      = selfMat;
-    data.selfMax      = selfMax;
-    data.selfRank     = selfRank;
-    data.selfRetPct   = selfRetPct;
-    data.selfRegPct   = selfRegPct;
-    data.selfLogRel   = selfLogRel;
-    data.globalWinZ   = globalWinZ;
-    data.globalWinIdx = globalWinIdx;
-    data.globalWinP   = globalWinP;
-    data.globalWinD   = globalWinD;
-    data.globalWinPL  = globalWinP / 785.0;
-    data.globalWinPhi = globalWinD ./ globalWinP;
-    data.crossMat     = crossMat;
-    data.crossRetPct  = crossRetPct;
-    data.crossRegPct  = crossRegPct;
-    data.crossLogRel  = crossLogRel;
-    data.intraCross   = intraCross;
-    data.intraRegPct  = intraRegPct;
-    data.overall      = overall;
-    data.basinSummary = basinSummary;
-    data.mech         = mech;
-    data.efMaxProxy   = efMaxProxy;
+    data.databaseFile   = options.DatabaseFile;
+    data.timestamp      = string(datetime("now", "Format", "yyyy-MM-dd HH:mm:ss"));
+    data.zones          = zones;
+    data.metrics        = metrics;
+    data.shiftGrid_cm   = rs;
+    data.stokesRange    = [min(shiftWin), max(shiftWin)];
+    data.optIdxMat      = optIdxMat;
+    data.selfP          = selfP;
+    data.selfD          = selfD;
+    data.selfPL         = selfP / 785.0;
+    data.selfPhi        = selfD ./ selfP;
+    data.selfMat        = selfMat;
+    data.selfMax        = selfMax;
+    data.selfRank       = selfRank;
+    data.selfRetPct     = selfRetPct;
+    data.selfRegPct     = selfRegPct;
+    data.selfLogRel     = selfLogRel;
+    data.globalWinZ     = globalWinZ;
+    data.globalWinIdx   = globalWinIdx;
+    data.globalWinP     = globalWinP;
+    data.globalWinD     = globalWinD;
+    data.globalWinPL    = globalWinP / 785.0;
+    data.globalWinPhi   = globalWinD ./ globalWinP;
+    data.crossMat       = crossMat;
+    data.crossRetPct    = crossRetPct;
+    data.crossRegPct    = crossRegPct;
+    data.crossLogRel    = crossLogRel;
+    data.intraCross     = intraCross;
+    data.intraRegPct    = intraRegPct;
+    data.overall        = overall;
+    data.basinSummary   = basinSummary;
+    data.mech           = mech;
+    data.efMaxProxy     = efMaxProxy;
+    data.proxyBasin9Gas = proxyBasin9Gas;
 end
 
 function rootDir = findRootDir(startDir)

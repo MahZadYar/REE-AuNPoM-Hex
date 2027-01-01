@@ -50,16 +50,31 @@ TBL_DIR.mkdir(parents=True, exist_ok=True)
 # OKHSL Canonical Palette (STYLE.md §1)
 A40 = "#241ec3"  # Blue
 A60 = "#5d78da"
+A70 = "#809aec"
+A80 = "#a7bbf9"
 B40 = "#5d00a6"
 B50 = "#7f00e0"  # Purple
 B60 = "#994ef3"
+B80 = "#c8aef9"
 C40 = "#005350"
 C60 = "#27928d"  # Teal
+C80 = "#6bd1cb"
 D60 = "#a77600"
 D70 = "#c9942c"  # Gold
+D90 = "#fcd99f"
 G30 = "#2e2e2e"
 G60 = "#808080"
+G90 = "#dedede"
+W = "#ffffff"
 K = "#000000"
+
+LIGHTER_FILL = {
+    A40: A80,
+    B50: B80,
+    C60: C80,
+    D70: D90,
+    G30: G90,
+}
 
 LAMBDA_L_NM = 785.0
 
@@ -79,7 +94,23 @@ GEOM_COL = {
     "F2":   B50,
     "F4":   D70,
     "F3":   G30,
-    "F11b": C40,
+    "F11b": C60,
+}
+GEOM_LS = {
+    "F1":   "-",
+    "F2b":  "-",
+    "F2":   "-",
+    "F4":   "-",
+    "F3":   "-",
+    "F11b": "--",
+}
+GEOM_MK = {
+    "F1":   "o",
+    "F2b":  "o",
+    "F2":   "o",
+    "F4":   "o",
+    "F3":   "o",
+    "F11b": "s",
 }
 GEOM_TEX = {
     "F1":   r"$\text{F1}$ ($\text{1|3}^-$)",
@@ -124,6 +155,8 @@ def configure_style() -> None:
         "mathtext.bf": "Fira Sans:bold",
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
+        "figure.facecolor": "none",
+        "axes.facecolor": (1.0, 1.0, 1.0, 0.10),
         "axes.linewidth": 0.50,
         "axes.edgecolor": K,
         "axes.labelcolor": K,
@@ -145,7 +178,10 @@ def configure_style() -> None:
         "grid.alpha": 0.10,
         "grid.color": K,
         "legend.fontsize": 6.0,
-        "legend.frameon": False,
+        "legend.frameon": True,
+        "legend.facecolor": W,
+        "legend.framealpha": 0.50,
+        "legend.edgecolor": "none",
         "figure.dpi": 300,
     })
 
@@ -234,26 +270,42 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
     ]
     xb = np.arange(len(az_keys))
     w = 0.20
+    ax.set_yscale("log")
+    y0_a = 3.0e-4
+    bar_handles = []
     for j, (fld, col, lbl) in enumerate([
-        ("Abs_pp",        A40, "Abs (pp)"),
-        ("EEV_ptp_pct",   C60, r"$\mathrm{EE}_V$ (%)"),
-        ("EES_ptp_pct",   B50, r"$\mathrm{EE}_S$ (%)"),
-        ("EFmax_ptp_pct", D70, r"$\mathrm{EF}_{\max}$ (%)"),
+        ("Abs_pp",        A40, "Abs"),
+        ("EEV_ptp_pct",   C60, r"$\mathrm{EE}_V$"),
+        ("EES_ptp_pct",   B50, r"$\mathrm{EE}_S$"),
+        ("EFmax_ptp_pct", D70, r"$\mathrm{EF}_{\max}$"),
     ]):
-        vals = [az[k][fld] for k in az_keys]
-        ax.bar(
-            xb + (j - 1.5) * w, vals, width=w * 0.92,
+        vals = np.array([az[k][fld] for k in az_keys], dtype=float)
+        bc = ax.bar(
+            xb + (j - 1.5) * w, np.maximum(vals - y0_a, 1.0e-6), bottom=y0_a, width=w,
             color=col, edgecolor="none", linewidth=0.0, alpha=1.0,
             label=lbl, zorder=3,
         )
-    ax.axhline(0.14, color=G60, ls="--", lw=0.65, label=r"Legacy 0$^\circ$/90$^\circ$ (0.14%)", zorder=2)
-    ax.set_ylim(0.0, 6.65)
-    ax.set_yticks([0, 1, 2, 3, 4, 5, 6])
+        bar_handles.append(bc)
+    ref_line = ax.axhline(0.14, color=K, ls="--", lw=0.65, label=r"0$^\circ$/90$^\circ$", zorder=2)
+    ax.set_ylim(y0_a, 10.0)
+    ax.yaxis.set_major_locator(mticker.FixedLocator([1e-3, 1e-2, 1e-1, 1.0, 10.0]))
+    ax.yaxis.set_major_formatter(mticker.FixedFormatter(["0.001", "0.01", "0.1", "1", "10"]))
+    ax.yaxis.set_minor_formatter(mticker.NullFormatter())
     ax.set_xticks(xb)
-    ax.set_xticklabels([k.replace("@", "\n") for k in az_keys], fontsize=5.55)
+    ax.set_xticklabels([k.replace("@", "\n").replace("1101.1", "1101") for k in az_keys], fontsize=6.0)
     ax.set_ylabel(r"Peak-to-Peak Ripple (pp or %)")
-    ax.set_title(r"a  Continuous $C_6$ Azimuthal Ripple (0$^\circ$–90$^\circ$)", loc="left", pad=4)
-    ax.legend(frameon=False, loc="upper left", ncol=2, fontsize=5.7, handlelength=1.25, columnspacing=0.9)
+    ax.set_title("(a)  Continuous C₆ Azimuthal Ripple (0°–90°)", loc="left", pad=4)
+    leg_bars = ax.legend(
+        handles=bar_handles, loc="upper left", bbox_to_anchor=(0.005, 1.005),
+        ncol=4, fontsize=6.0, handlelength=0.85, handletextpad=0.28,
+        columnspacing=0.52, borderpad=0.18, borderaxespad=0.22,
+    )
+    ax.add_artist(leg_bars)
+    ax.legend(
+        handles=[ref_line], loc="upper right", bbox_to_anchor=(0.995, 1.005),
+        ncol=1, fontsize=6.0, handlelength=1.1, handletextpad=0.30,
+        borderpad=0.18, borderaxespad=0.22,
+    )
 
     # ------------------------------------------------------------------
     # Panel b: Direct 2-Pol Quadratic-FEM vs. D2 C3 Cross-Pol Parity
@@ -272,17 +324,17 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
     vals_d2V  = [100.0 * d2_map[k]["cross_pol_c3"]["yx_over_yy_iso"] for _, k in d2_pairs]
     vals_dirV = [d2_dir[g]["V_yx_over_yy_pct"] for g, _ in d2_pairs]
     vals_dirS = [d2_dir[g]["S_yx_over_yy_pct"] for g, _ in d2_pairs]
-    ax.bar(xd - 0.26, vals_d2V,  width=0.25, color=A60, edgecolor="none", linewidth=0.0, alpha=1.0, label=r"D2 $C_3$ Vol.", zorder=3)
-    ax.bar(xd,        vals_dirV, width=0.25, color=A40, edgecolor="none", linewidth=0.0, alpha=1.0, label=r"Direct 2-Pol Vol.", zorder=3)
-    ax.bar(xd + 0.26, vals_dirS, width=0.25, color=C60, edgecolor="none", linewidth=0.0, alpha=1.0, label=r"Direct 2-Pol Surf.", zorder=3)
-    ax.axhline(100.0 / 3.0, color=D70, ls="--", lw=0.70, label="Uniaxial 1/3", zorder=2)
+    ax.bar(xd - 0.26, vals_d2V,  width=0.26, color=B50, edgecolor="none", linewidth=0.0, alpha=1.0, label=r"$C_3$-Rotated Vol.", zorder=3)
+    ax.bar(xd,        vals_dirV, width=0.26, color=A40, edgecolor="none", linewidth=0.0, alpha=1.0, label=r"Direct 2-Pol Vol.", zorder=3)
+    ax.bar(xd + 0.26, vals_dirS, width=0.26, color=C60, edgecolor="none", linewidth=0.0, alpha=1.0, label=r"Direct 2-Pol Surf.", zorder=3)
+    ax.axhline(100.0 / 3.0, color=K, ls="--", lw=0.70, label="Uniaxial 1/3", zorder=2)
     ax.set_ylim(20.0, 41.5)
     ax.set_yticks([20, 25, 30, 35, 40])
     ax.set_xticks(xd)
-    ax.set_xticklabels([f"{g}\n({k[1]})" for g, k in d2_pairs], fontsize=6.0)
+    ax.set_xticklabels([f"{g}\n({k[1].replace('-', '⁻').replace('+', '⁺')})" for g, k in d2_pairs], fontsize=6.0)
     ax.set_ylabel(r"Cross / Co Ratio $\mathrm{EE}_{yx}/\mathrm{EE}_{yy}$ (%)")
-    ax.set_title(r"b  Direct 2-Pol vs. D2 $C_3$ Cross-Pol Parity", loc="left", pad=4)
-    ax.legend(frameon=False, loc="upper left", ncol=2, fontsize=5.7, handlelength=1.25, columnspacing=0.9)
+    ax.set_title("(b)  Direct 2-Pol vs. C₃-Rotated Cross-Pol Parity", loc="left", pad=4)
+    ax.legend(loc="upper left", ncol=2, fontsize=6.0, handlelength=1.2, columnspacing=0.8)
 
     # ------------------------------------------------------------------
     # Panel c: Full-Spectrum Stokes Depolarization rho_SERS,V(dnu)
@@ -295,10 +347,17 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
         m = (d["nu"] >= 80.0) & (d["nu"] <= 4250.0)
         rv = d["EE_V_yx_I1"][m] / np.maximum(1e-30, d["EE_V_yy_I1"][m])
         xn, yn = makima_xy(d["nu"][m], rv, n=380)
-        ln, = ax.plot(xn, yn, color=GEOM_COL[gt], lw=1.05, label=GEOM_LBL[gt], zorder=3)
-        ax.plot(d["nu"][m], rv, color=GEOM_COL[gt], ls="none", marker="o", ms=1.7, alpha=0.9, zorder=4)
-        h_geom.append(ln)
-    ax.axhline(1.0 / 3.0, color=D70, ls="--", lw=0.70, zorder=2)
+        col = GEOM_COL[gt]
+        ls = GEOM_LS[gt]
+        mk = GEOM_MK[gt]
+        mfc = LIGHTER_FILL[col]
+        ax.plot(xn, yn, color=col, ls=ls, lw=1.05, zorder=3)
+        ax.plot(d["nu"][m], rv, color=col, ls="none", marker=mk, ms=2.3,
+                mec=col, mfc=mfc, mew=0.85, alpha=1.0, zorder=4)
+        hl, = ax.plot([], [], color=col, ls=ls, lw=1.05, marker=mk, ms=2.4,
+                      mec=col, mfc=mfc, mew=0.85, label=GEOM_LBL[gt])
+        h_geom.append(hl)
+    ax.axhline(1.0 / 3.0, color=K, ls="--", lw=0.70, zorder=2)
 
     # Dynamic F2 Fano dip annotation
     df2 = p4b_data["F2"]
@@ -312,18 +371,18 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
         f"F2 Fano dip\n({wl_dip:.0f} nm, {100*y_dip:.2f}%)",
         xy=(nu_dip, y_dip),
         xytext=(nu_dip - 1020.0, 0.222),
-        fontsize=5.6, color=B40, ha="center", va="center",
+        fontsize=6.0, color=B40, ha="center", va="center",
         arrowprops=dict(arrowstyle="->", lw=0.60, color=B40, shrinkA=1, shrinkB=2.5),
     )
 
     ax.set_xlim(100.0, 4200.0)
-    ax.set_ylim(0.20, 0.43)
+    ax.set_ylim(0.20, 0.40)
     ax.set_yticks([0.20, 0.25, 0.30, 0.35, 0.40])
     ax.set_xlabel(r"Raman Shift $\Delta\tilde{\nu}$ ($\mathrm{cm}^{-1}$)")
     ax.set_ylabel(r"Volume $\rho_{\mathrm{SERS},V}(\Delta\tilde{\nu})$")
-    ax.set_title(r"c  Full-Spectrum Stokes Depolarization ($\rho_{\mathrm{dep}}=0$)", loc="left", pad=4)
-    ax.legend(handles=h_geom, frameon=False, loc="upper center", ncol=3,
-              fontsize=5.45, handlelength=1.35, columnspacing=0.75, bbox_to_anchor=(0.50, 0.99))
+    ax.set_title("(c)  Full-Spectrum Stokes Depolarization (ρ = 0)", loc="left", pad=4)
+    ax.legend(handles=h_geom, loc="upper center", ncol=3,
+              fontsize=6.0, handlelength=1.25, columnspacing=0.65, handletextpad=0.35, bbox_to_anchor=(0.50, 0.99))
 
     # ------------------------------------------------------------------
     # Panel d: Native RHCP/LHCP Depression & 1|1 Helicity Flip
@@ -334,22 +393,22 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
     xc = np.arange(len(p4c))
     vpp = [float(r["V_pp_over_yy"]) for r in p4c]
     vpm = [float(r["V_pm_over_yy"]) for r in p4c]
-    ax.bar(xc - 0.19, vpp, width=0.36, color=A40, edgecolor="none", linewidth=0.0, alpha=1.0,
+    ax.bar(xc - 0.18, vpp, width=0.36, color=A40, edgecolor="none", linewidth=0.0, alpha=1.0,
            label=r"Co-handed $\mathrm{EE}_V^{++}/\mathrm{EE}_V^{yy}$", zorder=3)
-    ax.bar(xc + 0.19, vpm, width=0.36, color=C60, edgecolor="none", linewidth=0.0, alpha=1.0,
+    ax.bar(xc + 0.18, vpm, width=0.36, color=C60, edgecolor="none", linewidth=0.0, alpha=1.0,
            label=r"Opp.-handed $\mathrm{EE}_V^{+-}/\mathrm{EE}_V^{yy}$", zorder=3)
-    ax.axhline(2.0 / 3.0, color=D70, ls="--", lw=0.75, label=r"Uniaxial $2/3$ ($-33.3\%$)", zorder=2)
+    ax.axhline(2.0 / 3.0, color=K, ls="--", lw=0.75, label=r"Uniaxial $2/3$ ($-33.3\%$)", zorder=2)
     # Clean callout for F11 helicity flip
     i_f11 = len(p4c) - 1
     ax.text(xc[i_f11], vpm[i_f11] + 0.018, "++/+- =\n0.762", ha="center", va="bottom",
-            fontsize=5.35, color=G30)
+            fontsize=6.0, color=G30)
     ax.set_ylim(0.35, 0.90)
     ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
     ax.set_xticks(xc)
     ax.set_xticklabels(clbls, fontsize=6.0)
     ax.set_ylabel(r"Circular / Linear Co-Pol Ratio")
-    ax.set_title(r"d  Native RHCP/LHCP Depression & Helicity Flip", loc="left", pad=4)
-    ax.legend(frameon=False, loc="upper left", fontsize=5.6, handlelength=1.25)
+    ax.set_title("(d)  Native RHCP/LHCP Depression & Helicity Flip", loc="left", pad=4)
+    ax.legend(loc="upper left", fontsize=6.0, handlelength=1.25)
 
     # ------------------------------------------------------------------
     # Panel e: Curved-Surface Selection-Rule Contrast EE_S,nn / EE_S,tt
@@ -361,8 +420,13 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
         m = (d["nu"] >= 80.0) & (d["nu"] <= 4250.0)
         rnn = (d["EE_S_yy_nn"][m] + d["EE_S_yx_nn"][m]) / np.maximum(1e-30, d["EE_S_yy_tt"][m] + d["EE_S_yx_tt"][m])
         xn, yn = makima_xy(d["nu"][m], rnn, n=380, logy=True)
-        ax.plot(xn, yn, color=GEOM_COL[gt], lw=1.05, label=GEOM_LBL[gt], zorder=3)
-        ax.plot(d["nu"][m], rnn, color=GEOM_COL[gt], ls="none", marker="o", ms=1.7, alpha=0.9, zorder=4)
+        col = GEOM_COL[gt]
+        ls = GEOM_LS[gt]
+        mk = GEOM_MK[gt]
+        mfc = LIGHTER_FILL[col]
+        ax.plot(xn, yn, color=col, ls=ls, lw=1.05, zorder=3)
+        ax.plot(d["nu"][m], rnn, color=col, ls="none", marker=mk, ms=2.3,
+                mec=col, mfc=mfc, mew=0.85, alpha=1.0, zorder=4)
     ax.set_yscale("log")
     ax.set_xlim(100.0, 4200.0)
     ax.set_ylim(1.5e3, 7.8e4)
@@ -371,9 +435,9 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
     ax.yaxis.set_minor_formatter(mticker.NullFormatter())
     ax.set_xlabel(r"Raman Shift $\Delta\tilde{\nu}$ ($\mathrm{cm}^{-1}$)")
     ax.set_ylabel(r"Surface Contrast $\mathrm{EE}_{S,nn}/\mathrm{EE}_{S,tt}$")
-    ax.set_title(r"e  Curved-Surface Normal / Tangential Contrast", loc="left", pad=4)
-    ax.legend(handles=h_geom, frameon=False, loc="upper center", ncol=3,
-              fontsize=5.35, handlelength=1.25, columnspacing=0.70, bbox_to_anchor=(0.50, 0.985))
+    ax.set_title("(e)  Curved-Surface Normal / Tangential Contrast", loc="left", pad=4)
+    ax.legend(handles=h_geom, loc="upper center", ncol=3,
+              fontsize=6.0, handlelength=1.25, columnspacing=0.65, handletextpad=0.35, bbox_to_anchor=(0.50, 0.985))
 
     # ------------------------------------------------------------------
     # Panel f: Volume Orientation-Locked Tensor Archetypes (broadband)
@@ -391,7 +455,7 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
     ]):
         vals = [bm[g]["aniso_V"][ak] for g in B_GEOMS]
         all_v.extend(vals)
-        ax.bar(xg + (j - 1.5) * wt, vals, width=wt * 0.92,
+        ax.bar(xg + (j - 1.5) * wt, vals, width=wt,
                color=col, edgecolor="none", linewidth=0.0, alpha=1.0,
                label=lbl, zorder=3)
     ax.set_yscale("log")
@@ -399,14 +463,14 @@ def build_figure(summary: dict, p4b_data: dict, d2_map: dict) -> None:
     ax.yaxis.set_major_locator(mticker.LogLocator(base=10.0, numticks=5))
     ax.yaxis.set_minor_formatter(mticker.NullFormatter())
     ax.set_xticks(xg)
-    ax.set_xticklabels([GEOM_LBL[g].replace(" (", "\n(") for g in B_GEOMS], fontsize=5.75)
+    ax.set_xticklabels([GEOM_LBL[g].replace(" (", "\n(") for g in B_GEOMS], fontsize=6.0)
     ax.set_ylabel(r"Unpol. $\mathrm{EE}_V^{\mathrm{broad}}$ (Norm. to $I_{\mathrm{tot}}$)")
-    ax.set_title(r"f  Volume Orientation-Locked Tensor Archetypes", loc="left", pad=4)
-    ax.legend(frameon=False, loc="upper center", ncol=2, fontsize=5.6, handlelength=1.25, columnspacing=1.0)
+    ax.set_title("(f)  Volume Orientation-Locked Tensor Archetypes", loc="left", pad=4)
+    ax.legend(loc="upper center", ncol=2, fontsize=6.0, handlelength=1.25, columnspacing=1.0)
 
     out_pdf = OUT_DIR / "polarization-crosspol-anisotropic-audit.pdf"
     out_png = OUT_DIR / "polarization-crosspol-anisotropic-audit.png"
-    fig.savefig(out_pdf, transparent=True, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_pdf, facecolor="none", edgecolor="none", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(out_png, dpi=300, facecolor="none", edgecolor="none", bbox_inches="tight", pad_inches=0.04)
     if os.environ.get("PUB_EXPORT_DARK") == "1":
         sys.path.insert(0, str(OUT_DIR.parents[1] / "_shared"))
@@ -440,17 +504,15 @@ def write_polarization_circular_table(summary: dict) -> None:
     lines = [
         r"% Auto-generated by Deliverables/Visualizations/polarization-crosspol-anisotropic-audit/src/generate_polarization_crosspol_anisotropic_audit.py",
         r"\begingroup",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{2.9pt}",
-        r"\renewcommand{\arraystretch}{1.10}",
+        r"\setlength{\tabcolsep}{2.2pt}",
+        r"\renewcommand{\arraystretch}{1.12}",
         r"\rowcolors{2}{white}{astTableBand}",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}lccccccccc@{}}",
+        r"\begin{tabularx}{\textwidth}{lCCCCCCCCC}",
         r"\toprule",
+        r"\rowcolor{astTableSubhead}",
+        r"\multicolumn{10}{l}{\tpanel{Part A: Continuous $C_6$ Azimuthal Ripple (0\textdegree--90\textdegree, 7 Angles) and Direct 2-Pol Cross-Pol Parity}} \\",
         r"\rowcolor{astTableHead}",
-        r"\multicolumn{10}{c}{\thdr{Part A: Continuous $C_6$ Azimuthal Ripple (0\textdegree--90\textdegree, 7 Angles) and Direct 2-Pol Cross-Pol Parity (\texttt{P-4a})}} \\",
-        r"\rowcolor{astTableHead}",
-        r"\thdr{State ($\lambda$ nm)} & \thdr{Abs ptp (pp)} & \thdr{$\mathrm{EE}_V$ ptp} & \thdr{$\mathrm{EE}_S$ ptp} & \thdr{$\mathrm{EF}_{\max}$ ptp} & \thdr{Ratio$^\dagger$} & \thdr{2-Pol $\lambda_R$} & \thdr{$V$ $yx/yy$ ($S$)} & \thdr{$|C_6|$ ($V$)} & \thdr{Recip.\ ($V$)} \\",
+        r"\thdr{\tstack{State}{($\lambda$ nm)}} & \thdr{\tstack{Abs ptp}{(pp)}} & \thdr{\tstack{$\mathrm{EE}_V$}{ptp}} & \thdr{\tstack{$\mathrm{EE}_S$}{ptp}} & \thdr{\tstack{$\mathrm{EF}_{\max}$}{ptp}} & \thdr{Ratio$^\dagger$} & \thdr{\tstack{2-Pol}{$\lambda_R$}} & \thdr{\tstack{$V$ $yx/yy$}{($S$)}} & \thdr{\tstack{$|C_6|$}{($V$)}} & \thdr{\tstack{Recip.}{($V$)}} \\",
         r"\midrule",
     ]
     for gt, akey, dkey in part_a_specs:
@@ -460,23 +522,23 @@ def write_polarization_circular_table(summary: dict) -> None:
         if dkey is not None and dkey in d2_dir:
             dd = d2_dir[dkey]
             c_wl = f"${dd['wl_R']:.1f}$"
-            c_yx = f"${dd['V_yx_over_yy_pct']:.2f}$ (${dd['S_yx_over_yy_pct']:.2f}$)\\%"
+            c_yx = f"\\tstack{{${dd['V_yx_over_yy_pct']:.2f}\\%$}}{{\\astTableSub{{(${dd['S_yx_over_yy_pct']:.2f}\\%$)}}}}"
             c_c6 = f"${abs(dd['V_c6_pct']):.3f}$\\%"
             c_rc = f"${dd['V_recip_pct']:.3f}$\\%"
         else:
             c_wl, c_yx, c_c6, c_rc = "---", "---", "---", "---"
         lines.append(
-            f"{GEOM_TEX[gt]} (${wl_str}$) & ${a['Abs_pp']:.4f}$ & ${a['EEV_ptp_pct']:.4f}$\\% "
-            f"& ${a['EES_ptp_pct']:.4f}$\\% & ${a['EFmax_ptp_pct']:.3f}$\\% & ${ratio:.1f}\\times$ "
+            f"{GEOM_TEX[gt]} (${wl_str}$) & ${a['Abs_pp']:.3f}$ & ${a['EEV_ptp_pct']:.3f}$\\% "
+            f"& ${a['EES_ptp_pct']:.3f}$\\% & ${a['EFmax_ptp_pct']:.2f}$\\% & ${ratio:.1f}\\times$ "
             f"& {c_wl} & {c_yx} & {c_c6} & {c_rc} \\\\"
         )
 
     lines.extend([
         r"\midrule",
+        r"\rowcolor{astTableSubhead}",
+        r"\multicolumn{10}{l}{\tpanel{Part B: Native Circular-Polarization (\texttt{RHCP}/\texttt{LHCP}) Ablation and Sum Conservation}} \\",
         r"\rowcolor{astTableHead}",
-        r"\multicolumn{10}{c}{\thdr{Part B: Native Circular-Polarization (\texttt{RHCP}/\texttt{LHCP}) Ablation and Sum Conservation (\texttt{P-4c})}} \\",
-        r"\rowcolor{astTableHead}",
-        r"\thdr{State ($\lambda$ nm)} & \thdr{$\mathrm{Abs}$ $S_0 / R$} & \thdr{$V$ $++/yy$} & \thdr{$V$ $+-/yy$} & \thdr{$++/+- $} & \thdr{$V$ Cons.$^\ddagger$} & \thdr{$S$ $++/yy$} & \thdr{$S$ $+-/yy$} & \thdr{$S$ Cons.$^\ddagger$} & \thdr{$zz_{++}$ / $xy_{+-}$} \\",
+        r"\thdr{\tstack{State}{($\lambda$ nm)}} & \thdr{\tstack{$\mathrm{Abs}$}{$S_0$ / $R$}} & \thdr{\tstack{$V$}{$++/yy$}} & \thdr{\tstack{$V$}{$+-/yy$}} & \thdr{$++/+- $} & \thdr{\tstack{$V$}{Cons.$^\ddagger$}} & \thdr{\tstack{$S$}{$++/yy$}} & \thdr{\tstack{$S$}{$+-/yy$}} & \thdr{\tstack{$S$}{Cons.$^\ddagger$}} & \thdr{\tstack{$zz_{++}$ /}{$xy_{+-}$}} \\",
         r"\midrule",
     ])
     for r in p4c:
@@ -485,17 +547,16 @@ def write_polarization_circular_table(summary: dict) -> None:
         zz_sh = 100.0 * float(r["EE_V_pp_zz"]) / float(r["EE_V_pp"])
         xy_sh = 100.0 * float(r["EE_V_pm_xy"]) / float(r["EE_V_pm"])
         lines.append(
-            f"{GEOM_TEX[gt]} (${wl:.1f}$) & ${float(r['Abs_S0']):.2f} / {float(r['Abs_RHCP']):.2f}$\\% "
-            f"& ${float(r['V_pp_over_yy']):.4f}$ & ${float(r['V_pm_over_yy']):.4f}$ "
+            f"{GEOM_TEX[gt]} (${wl:.1f}$) & \\tstack{{${float(r['Abs_S0']):.2f}\\%$}}{{\\astTableSub{{${float(r['Abs_RHCP']):.2f}\\%$}}}} "
+            f"& ${float(r['V_pp_over_yy']):.3f}$ & ${float(r['V_pm_over_yy']):.3f}$ "
             f"& ${float(r['V_pp_over_pm']):.3f}$ & ${float(r['V_sum_cons_pct']):+.3f}$\\% "
-            f"& ${float(r['S_pp_over_yy']):.4f}$ & ${float(r['S_pm_over_yy']):.4f}$ "
+            f"& ${float(r['S_pp_over_yy']):.3f}$ & ${float(r['S_pm_over_yy']):.3f}$ "
             f"& ${float(r['S_sum_cons_pct']):+.3f}$\\% & ${zz_sh:.1f}$ / ${xy_sh:.1f}$\\% \\\\"
         )
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabularx}",
         r"\endgroup",
     ])
     out = TBL_DIR / "polarization-symmetry-and-circular-summary.tex"
@@ -508,49 +569,46 @@ def write_anisotropic_table(summary: dict) -> None:
     lines = [
         r"% Auto-generated by Deliverables/Visualizations/polarization-crosspol-anisotropic-audit/src/generate_polarization_crosspol_anisotropic_audit.py",
         r"\begingroup",
-        r"\scriptsize",
         r"\setlength{\tabcolsep}{2.8pt}",
-        r"\renewcommand{\arraystretch}{1.10}",
+        r"\renewcommand{\arraystretch}{1.12}",
         r"\rowcolors{2}{white}{astTableBand}",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}lcccccccc@{}}",
+        r"\begin{tabularx}{\textwidth}{lCCCCCCCC}",
         r"\toprule",
+        r"\rowcolor{astTableSubhead}",
+        r"\multicolumn{9}{l}{\tpanel{Part A: Volumetric Broadband Unpolarized $\mathrm{EE}_V^{\text{broad}}$ (Norm.\ to $I_{\text{tot}}$) and Depolarization Collapse}} \\",
         r"\rowcolor{astTableHead}",
-        r"\multicolumn{9}{c}{\thdr{Part A: Volumetric Broadband Unpolarized $\mathrm{EE}_V^{\text{broad}}$ (Norm.\ to $I_{\text{tot}}$) and Depolarization Collapse}} \\",
-        r"\rowcolor{astTableHead}",
-        r"\thdr{Optimum (Basin)} & \thdr{Iso.\ ($\mathbf{I}$)} & \thdr{Vert.\ ($\alpha_{zz}$)} & \thdr{Bend.\ ($\alpha_{zx}$)} & \thdr{Planar ($\alpha_{xy}$)} & \thdr{$B_{1g}$} & \thdr{$zz/xy$} & \thdr{$\rho_{\text{SERS},V}$ ($\rho=0$)} & \thdr{$\rho_{\text{SERS},V}$ ($0.75$)} \\",
+        r"\thdr{Optimum (Basin)} & \thdr{\tstack{Iso.}{($\mathbf{I}$)}} & \thdr{\tstack{Vert.}{($\alpha_{zz}$)}} & \thdr{\tstack{Bend.}{($\alpha_{zx}$)}} & \thdr{\tstack{Planar}{($\alpha_{xy}$)}} & \thdr{$B_{1g}$} & \thdr{$zz/xy$} & \thdr{\tstack{$\rho_{\text{SERS},V}$}{($\rho=0$)}} & \thdr{\tstack{$\rho_{\text{SERS},V}$}{($0.75$)}} \\",
         r"\midrule",
     ]
     for gt in B_GEOMS:
         m = bm[gt]
         av = m["aniso_V"]
         lines.append(
-            f"{GEOM_TEX[gt]} & ${av['iso']:.1f}$ & ${fmt_int_tex(av['zz'])}$ (${av['zz']/av['iso']:.2f}\\times$) "
+            f"{GEOM_TEX[gt]} & ${av['iso']:.1f}$ & \\tstack{{${fmt_int_tex(av['zz'])}$}}{{\\astTableSub{{${av['zz']/av['iso']:.2f}\\times$}}}} "
             f"& ${av['zx']:.1f}$ & ${av['xy']:.1f}$ & ${av['b1g']:.1f}$ & ${av['raw_zz_over_xy']:.1f}$ "
             f"& ${100*m['sers_rho_V']['0.00']:.2f}$\\% & ${100*m['sers_rho_V']['0.75']:.2f}$\\% \\\\"
         )
 
     lines.extend([
         r"\midrule",
+        r"\rowcolor{astTableSubhead}",
+        r"\multicolumn{9}{l}{\tpanel{Part B: Surface Broadband Unpolarized $\mathrm{EE}_S^{\text{broad}}$ (Norm.\ to $I_{\text{tot}}$) and Curved-Surface Selection Rules}} \\",
         r"\rowcolor{astTableHead}",
-        r"\multicolumn{9}{c}{\thdr{Part B: Surface Broadband Unpolarized $\mathrm{EE}_S^{\text{broad}}$ (Norm.\ to $I_{\text{tot}}$) and Curved-Surface Selection Rules}} \\",
-        r"\rowcolor{astTableHead}",
-        r"\thdr{Optimum (Basin)} & \thdr{Iso.\ ($\mathbf{I}$)} & \thdr{Normal ($\alpha_{nn}$)} & \thdr{Tilt ($\alpha_{nt}$)} & \thdr{Tang.\ ($\alpha_{tt}$)} & \thdr{Lab $\alpha_{xy}$} & \thdr{$nn/tt$} & \thdr{$\rho_{\text{SERS},S}$ ($\rho=0$)} & \thdr{$\rho_{\text{SERS},S}$ ($0.75$)} \\",
+        r"\thdr{Optimum (Basin)} & \thdr{\tstack{Iso.}{($\mathbf{I}$)}} & \thdr{\tstack{Normal}{($\alpha_{nn}$)}} & \thdr{\tstack{Tilt}{($\alpha_{nt}$)}} & \thdr{\tstack{Tang.}{($\alpha_{tt}$)}} & \thdr{\tstack{Lab}{$\alpha_{xy}$}} & \thdr{$nn/tt$} & \thdr{\tstack{$\rho_{\text{SERS},S}$}{($\rho=0$)}} & \thdr{\tstack{$\rho_{\text{SERS},S}$}{($0.75$)}} \\",
         r"\midrule",
     ])
     for gt in B_GEOMS:
         m = bm[gt]
         as_ = m["aniso_S"]
         lines.append(
-            f"{GEOM_TEX[gt]} & ${fmt_int_tex(as_['iso'])}$ & ${fmt_int_tex(as_['nn'])}$ (${as_['nn']/as_['iso']:.2f}\\times$) "
+            f"{GEOM_TEX[gt]} & ${fmt_int_tex(as_['iso'])}$ & \\tstack{{${fmt_int_tex(as_['nn'])}$}}{{\\astTableSub{{${as_['nn']/as_['iso']:.2f}\\times$}}}} "
             f"& ${fmt_int_tex(as_['nt'])}$ & ${as_['tt']:.0f}$ & ${fmt_int_tex(as_['xy'])}$ & ${fmt_int_tex(as_['raw_nn_over_tt'])}$ "
             f"& ${100*m['sers_rho_S']['0.00']:.2f}$\\% & ${100*m['sers_rho_S']['0.75']:.2f}$\\% \\\\"
         )
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabularx}",
         r"\endgroup",
     ])
     out = TBL_DIR / "anisotropic-raman-tensor-summary.tex"
@@ -559,12 +617,15 @@ def write_anisotropic_table(summary: dict) -> None:
 
 
 def main() -> None:
+    import sys
+    tables_only = "--tables-only" in sys.argv
     configure_style()
     summary = json.loads((RAW_D4 / "d4d_p4_analytics_summary.json").read_text(encoding="utf-8"))
-    p4b_data = load_p4b_data()
-    d2_raw = json.loads(D2_JSON.read_text(encoding="utf-8"))
-    d2_map = {(r["group"], r["basin"]): r for r in d2_raw["records"]}
-    build_figure(summary, p4b_data, d2_map)
+    if not tables_only:
+        p4b_data = load_p4b_data()
+        d2_raw = json.loads(D2_JSON.read_text(encoding="utf-8"))
+        d2_map = {(r["group"], r["basin"]): r for r in d2_raw["records"]}
+        build_figure(summary, p4b_data, d2_map)
     write_polarization_circular_table(summary)
     write_anisotropic_table(summary)
     print("[DONE] generate_polarization_crosspol_anisotropic_audit.py completed.")

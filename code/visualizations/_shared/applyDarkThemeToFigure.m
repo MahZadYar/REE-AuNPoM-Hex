@@ -172,7 +172,13 @@ function applyDarkThemeToFigure(fig, pal)
                     ln.MarkerEdgeColor = localRemapColor(ln.MarkerEdgeColor, cmapTable, "trace", pal);
                 end
                 if isprop(ln, "MarkerFaceColor") && isnumeric(ln.MarkerFaceColor)
-                    ln.MarkerFaceColor = localRemapColor(ln.MarkerFaceColor, cmapTable, "trace", pal);
+                    hasMec = isprop(ln, "MarkerEdgeColor") && ~localIsNoneColor(ln.MarkerEdgeColor);
+                    if hasMec
+                        mfcRole = "fill";
+                    else
+                        mfcRole = "trace";
+                    end
+                    ln.MarkerFaceColor = localRemapColor(ln.MarkerFaceColor, cmapTable, mfcRole, pal);
                 end
             end
 
@@ -209,6 +215,20 @@ function applyDarkThemeToFigure(fig, pal)
                 end
             end
 
+            stems = findall(ax, "Type", "stem");
+            for sti = 1:numel(stems)
+                st = stems(sti);
+                if isprop(st, "Color") && ~localIsNoneColor(st.Color)
+                    st.Color = localRemapColor(st.Color, cmapTable, "trace", pal);
+                end
+                if isprop(st, "MarkerEdgeColor") && isnumeric(st.MarkerEdgeColor)
+                    st.MarkerEdgeColor = localRemapColor(st.MarkerEdgeColor, cmapTable, "trace", pal);
+                end
+                if isprop(st, "MarkerFaceColor") && isnumeric(st.MarkerFaceColor)
+                    st.MarkerFaceColor = localRemapColor(st.MarkerFaceColor, cmapTable, "fill", pal);
+                end
+            end
+
             areas = findall(ax, "Type", "area");
             for ai = 1:numel(areas)
                 ar = areas(ai);
@@ -222,6 +242,10 @@ function applyDarkThemeToFigure(fig, pal)
 
             for pi = 1:numel(patches)
                 pt = patches(pi);
+                if isprop(pt, "Tag") && any(string(pt.Tag) == ["plot_interior_bg", "text_bg_patch"])
+                    pt.FaceColor = [0, 0, 0];
+                    continue;
+                end
                 if isViolinAx
                     % Keep translucent violin/oval/halo fills untouched; only lift dark box outlines
                     if isprop(pt, "EdgeColor") && isnumeric(pt.EdgeColor)
@@ -335,6 +359,13 @@ function applyDarkThemeToFigure(fig, pal)
                     end
                 end
             end
+
+            for pi = 1:numel(patches)
+                pt = patches(pi);
+                if isprop(pt, "Tag") && any(string(pt.Tag) == ["plot_interior_bg", "text_bg_patch"])
+                    pt.FaceColor = [0, 0, 0];
+                end
+            end
         end
     end
 
@@ -351,23 +382,38 @@ function applyDarkThemeToFigure(fig, pal)
         end
     end
 
-    % 4. Legends (25% transparent G10 card with G30 border)
+    % 4. Legends (50% transparent pure black if borderless, else 25% transparent G10 card with G30 border)
     legs = findall(fig, "Type", "legend");
     for k = 1:numel(legs)
         lg = legs(k);
         lg.TextColor = inkCol;
         if isprop(lg, "Box") && string(lg.Box) == "on"
-            lg.Color = pal.G.G10;
-            lg.EdgeColor = pal.G.G30;
-            try
-                drawnow;
-                bf = lg.BoxFace;
-                if ~isempty(bf)
-                    rgb255 = uint8(round(double(pal.G.G10(:)) * 255));
-                    bf.ColorType = "truecoloralpha";
-                    bf.ColorData = [rgb255; uint8(191)]; % 25% transparent G10
+            isBorderless = isprop(lg, "EdgeColor") && localIsNoneColor(lg.EdgeColor);
+            if isBorderless
+                lg.Color = pal.K;
+                lg.EdgeColor = "none";
+                try
+                    drawnow;
+                    bf = lg.BoxFace;
+                    if ~isempty(bf)
+                        bf.ColorType = "truecoloralpha";
+                        bf.ColorData = uint8([0; 0; 0; 128]); % 50% transparent pure black
+                    end
+                catch
                 end
-            catch
+            else
+                lg.Color = pal.G.G10;
+                lg.EdgeColor = pal.G.G30;
+                try
+                    drawnow;
+                    bf = lg.BoxFace;
+                    if ~isempty(bf)
+                        rgb255 = uint8(round(double(pal.G.G10(:)) * 255));
+                        bf.ColorType = "truecoloralpha";
+                        bf.ColorData = [rgb255; uint8(191)]; % 25% transparent G10
+                    end
+                catch
+                end
             end
         else
             lg.Color = "none";

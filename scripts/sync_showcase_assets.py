@@ -38,6 +38,7 @@ ACTIVE_VIS_PACKAGES = [
     "adaptive-spectral-fem-audit",
     "analytes-spectra",
     "comsol-convergence-audit",
+    "fabrication-tolerance-audit",
     "field-physics-audit",
     "gap-and-support-realism-audit",
     "ibc-film-and-au-dispersion-audit",
@@ -63,6 +64,7 @@ ACTIVE_VIS_PACKAGES = [
 ACTIVE_TABLE_PACKAGES = [
     "_shared",
     "basin-optima-summary",
+    "fabrication-tolerance-baseline",
     "gap-and-support-realism-summary",
     "ibc-film-and-au-dispersion-summary",
     "intra-basin-regret",
@@ -90,6 +92,7 @@ HIGH_RES_STEMS = {
     "metric-landscapes-combined",
     "metric-landscapes-surface",
     "nearfield-2d-4metric-comparison",
+    "fabrication-tolerance-audit",
 }
 
 # Verified sweep timing from Database/database_Vis_dualframe.h5 &
@@ -197,6 +200,7 @@ STEM_TO_PKG = {
     "surrogate-architecture": "surrogate-architecture",
     "surrogate-training-and-performance": "surrogate-training-and-performance",
     "adaptive-spectral-fem-audit": "adaptive-spectral-fem-audit",
+    "fabrication-tolerance-audit": "fabrication-tolerance-audit",
     "field-physics-audit": "field-physics-audit",
     "sim-repeatability": "sim-repeatability",
     "comsol-convergence-audit": "comsol-convergence-audit",
@@ -308,7 +312,7 @@ def pkg_for_stem(stem: str) -> str:
 def clean_latex_text(raw: str) -> str:
     """Convert a LaTeX fragment into clean, readable plain text for search/JSON."""
     txt = re.sub(r"\\label\{[^}]*\}", "", raw)
-    txt = re.sub(r"\\cite\{[^}]*\}", "", txt)
+    txt = re.sub(r"\\(?:auto)?cite\{[^}]*\}", "", txt)
     txt = re.sub(r"\\ref\{([^}]*)\}", r"\1", txt)
     txt = re.sub(r"\\ce\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}", lambda m: re.sub(r"[\^\{\}]", "", m.group(1)), txt)
     for _ in range(3):
@@ -343,7 +347,7 @@ def sanitize_math_for_katex(math_src: str) -> str:
 def latex_to_katex_html(raw: str) -> str:
     """Convert LaTeX caption/cell text into HTML preserving $...$ spans for KaTeX."""
     txt = re.sub(r"\\label\{[^}]*\}", "", raw)
-    txt = re.sub(r"\\cite\{[^}]*\}", "", txt)
+    txt = re.sub(r"\\(?:auto)?cite\{[^}]*\}", "", txt)
     txt = txt.replace("\\allowbreak", "")
     txt = re.sub(r"\\\((.+?)\\\)", r"$\1$", txt, flags=re.S)
     txt = txt.replace("``", "&ldquo;").replace("''", "&rdquo;")
@@ -974,13 +978,44 @@ def build_optima_165_table() -> dict:
     }
 
 
+def parse_labeled_table(tex_path: Path, label: str) -> list[dict]:
+    """Extract the single table/longtable environment containing \\label{label}."""
+    src = tex_path.read_text(encoding="utf-8")
+    for env in ("table", "longtable"):
+        pat = re.compile(rf"\\begin\{{{env}\*?\}}(.*?)\\end\{{{env}\*?\}}", re.S)
+        for m in pat.finditer(src):
+            if f"\\label{{{label}}}" in m.group(1):
+                tmp = tex_path.parent / f".__tmp_{label.replace(':', '_')}.tex"
+                try:
+                    tmp.write_text(m.group(0), encoding="utf-8")
+                    return parse_latex_tabular_panels(tmp)
+                finally:
+                    if tmp.exists():
+                        tmp.unlink()
+    raise RuntimeError(f"Could not find table label '{label}' in {tex_path}")
+
+
 def build_tables_json() -> dict:
     # Verify actual CSV columns for optima_165_summary.csv gracefully
+    ms_sec = WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections"
     tables = [
         {
-            "id": "manuscript-metrics-summary",
+            "id": "literature-positioning",
             "tag": "Table 1 · Main",
-            "shortTitle": "Table 1: Core Summary",
+            "category": "core",
+            "shortTitle": "Literature Comparison",
+            "title": "Positioning of Raman Enhancement Efficacy Relative to Prior SERS Frameworks",
+            "titleHtml": r"Positioning of Raman Enhancement Efficacy ($\mathrm{EE}$) Relative to Prior Computational SERS Frameworks",
+            "source": "01_intro.tex (tab:lit-comparison)",
+            "caption": "Comparison of physical model, two-frequency coupling, spatial domain & loading factor, spectral coverage, and design/regret scope across prior SERS optimization and metrology studies.",
+            "captionHtml": r"Comparison of physical model, two-frequency coupling, spatial domain &amp; loading factor, spectral coverage, and design/regret scope across prior SERS optimization and metrology studies.",
+            "panels": parse_labeled_table(ms_sec / "01_intro.tex", "tab:lit-comparison"),
+        },
+        {
+            "id": "manuscript-metrics-summary",
+            "tag": "Table 2 · Main",
+            "category": "core",
+            "shortTitle": "Core Metrics Summary",
             "title": "Quantitative Summary of Surrogate Validation, Atlas Correlations & Dual-Frame Self-Correlation",
             "titleHtml": r"Quantitative Summary of Physics-Guided Neural Surrogate Validation, Atlas Correlations &amp; Dual-Frame Self-Correlation",
             "source": "manuscript-metrics-summary.tex",
@@ -989,8 +1024,33 @@ def build_tables_json() -> dict:
             "panels": parse_latex_tabular_panels(TABLES_TEX_DIR / "manuscript-metrics-summary.tex"),
         },
         {
+            "id": "modal-basin-taxonomy",
+            "tag": "Table S · Taxonomy",
+            "category": "core",
+            "shortTitle": "11 Modal Basins Taxonomy",
+            "title": "Topological Classification & Optical Signatures of All 11 NPoM Modal Basins",
+            "titleHtml": r"Topological Classification &amp; Optical Signatures of All $11$ NPoM Modal Basins ($m|n_p^\pm$)",
+            "source": "S04.tex (tab-si-modal-taxonomy)",
+            "caption": "Mode label, dimensionless coordinates, physical dimensions, EE_V^L benchmark, and near-field/mirror-footprint signature across all 11 canonical modal catchment basins.",
+            "captionHtml": r"Mode label, dimensionless coordinates ($\tilde{P}_L^*, \phi^*$), physical dimensions ($P^*, D^*$), $\mathrm{EE}_V^L$ benchmark, and near-field/mirror-footprint signature across all $11$ canonical modal catchment basins.",
+            "panels": parse_labeled_table(ms_sec / "S04.tex", "tab-si-modal-taxonomy"),
+        },
+        {
+            "id": "gas-reference-library",
+            "tag": "Table S · 9 Gases",
+            "category": "core",
+            "shortTitle": "9-Gas Raman Library",
+            "title": "Nine-Gas Quantitative Raman Reference Cross-Section Library",
+            "titleHtml": r"Nine-Gas Quantitative Raman Reference Cross-Section Library ($\mathrm{SF_6}$ &ndash; $\mathrm{H_2O}$)",
+            "source": "S02.tex (tab-si-gas-library)",
+            "caption": "Primary cross-section sources, vibrational band positions, Stokes wavelengths at 785 nm excitation, depolarization ratios, and archived reference spectrum files for all nine benchmark gases.",
+            "captionHtml": r"Primary cross-section sources, vibrational band positions ($\Delta\widetilde{\nu}$), Stokes wavelengths ($\lambda_R$ at $785\,\mathrm{nm}$), depolarization ratios ($\rho_{\text{dep}}$), and archived reference files for all nine benchmark gases.",
+            "panels": parse_labeled_table(ms_sec / "S02.tex", "tab-si-gas-library"),
+        },
+        {
             "id": "basin-optima-summary",
             "tag": "Table S · Basins",
+            "category": "optima",
             "shortTitle": "Basin Optima & Ranks",
             "title": "Self-Optimized Modal-Basin Performance, Ranks & Inter-Basin Regret",
             "titleHtml": r"Self-Optimized Modal-Basin Performance, Inter-Basin Rank &amp; Regret Across All $11$ Basins",
@@ -1001,6 +1061,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "global-cross-metric-regret",
+            "category": "optima",
             "tag": "Table S · Regret",
             "shortTitle": "Global Proxy Regret",
             "title": "Global Cross-Metric Deployment Regret (4 General Proxies)",
@@ -1012,6 +1073,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "proxy-overall-regret",
+            "category": "optima",
             "tag": "Table S · Scorecard",
             "shortTitle": "Multi-Analyte Scorecard",
             "title": "Overall Multi-Analyte Proxy Scorecard Across 9 Volatile Gases",
@@ -1023,6 +1085,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "intra-basin-regret",
+            "category": "optima",
             "tag": "Table S · Intra-Basin",
             "shortTitle": "Intra-Basin Regret",
             "title": "Intra-Basin Cross-Metric Regret Within Each Identical Modal Basin",
@@ -1032,9 +1095,22 @@ def build_tables_json() -> dict:
             "captionHtml": r"Performance lost <em>within the same modal basin</em> when optimizing $(P, D)$ for a proxy metric instead of the target objective.",
             "panels": parse_latex_tabular_panels(TABLES_TEX_DIR / "intra-basin-regret.tex"),
         },
-        build_optima_165_table(),
+        {**build_optima_165_table(), "category": "optima"},
+        {
+            "id": "fabrication-tolerance-baseline",
+            "category": "audits",
+            "tag": "Table S20 · Tolerance",
+            "shortTitle": "Fabrication Tolerance",
+            "title": "Connected 5% Fabrication Tolerances, Bare-Au Baselines & Lithography Yield",
+            "titleHtml": r"Connected $5\%$ Fabrication Tolerances, Bare-Au Baselines &amp; Lithography Yield",
+            "source": "fabrication-tolerance-baseline.tex",
+            "caption": "Volumetric loading capacity (kappa_V), analytical bare-Au Fresnel baselines, excess enhancement length (L_eff), exact bisected 5% tolerance widths (delta P_5%, delta D_5%, w_min x w_max, ridge tilt theta), connected Area_95, and dense 2D Gaussian EBL/NIL/LIL expected retention and 95%-pass yields across all 11 broadband modal basins and 10 global #1 targets (CAPA off-center trap seating included in sigma_P).",
+            "captionHtml": r"Volumetric loading capacity ($\kappa_V$), analytical bare-Au Fresnel baselines, excess enhancement length ($L_{\text{eff}}$), exact bisected $5\%$ tolerance widths ($\delta P_{5\%}, \delta D_{5\%}, w_{\min}\times w_{\max}, \theta$), connected $\mathrm{Area}_{95}$, and dense 2D Gaussian EBL/NIL/LIL expected retention and $P_{95\%}$ pass yields across all $11$ broadband modal basins and $10$ global #1 targets ($\sigma_P$ includes CAPA off-center trap seating).",
+            "panels": parse_latex_tabular_panels(TABLES_TEX_DIR / "fabrication-tolerance-baseline.tex"),
+        },
         {
             "id": "spectral-frame-correlations",
+            "category": "core",
             "tag": "Table S · Frames",
             "shortTitle": "Dual-Frame Correlations",
             "title": "Spectrally Resolved Cross-Metric & Self-Correlations (Static F_L vs. Co-Moving F_R)",
@@ -1046,6 +1122,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "verification-audits",
+            "category": "audits",
             "tag": "Tables S · Audits",
             "shortTitle": "FEM & Non-Factorizability",
             "title": "Refined-Mesh 3D FEM Verification & Pointwise Non-Factorizability Summary",
@@ -1060,6 +1137,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "ibc-au-dispersion",
+            "category": "audits",
             "tag": "Tables S31–32 · Au",
             "shortTitle": "IBC & Au Dispersion",
             "title": "Planar Leontovich IBC Validation & Au Optical-Constant Dispersion Sensitivity",
@@ -1077,6 +1155,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "gap-support-realism",
+            "category": "audits",
             "tag": "Tables S33–34 · Supports",
             "shortTitle": "Gap, Supports & Facets",
             "title": "Gap-Height Scaling, Mechanical-Support Controls & Nanofacet Sensitivity",
@@ -1094,6 +1173,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "oblique-finite-na",
+            "category": "audits",
             "tag": "Tables S35–36 · Finite NA",
             "shortTitle": "Oblique & Finite-NA",
             "title": "Oblique-Incidence Angular Acceptance & Finite-NA Collection Summary",
@@ -1111,6 +1191,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "mirrorless-confocal",
+            "category": "audits",
             "tag": "Tables S37–38 · Mirror",
             "shortTitle": "Mirrorless & Confocal",
             "title": "Mirrorless Lattice Controls & Axial Confocal Confinement Summary",
@@ -1129,6 +1210,7 @@ def build_tables_json() -> dict:
         },
         {
             "id": "polarization-anisotropic",
+            "category": "audits",
             "tag": "Tables S39–40 · Tensors",
             "shortTitle": "C₆ Pol. & Raman Tensors",
             "title": "Continuous C₆ Polarization Stability & Anisotropic Raman Tensor Summary",
@@ -1146,6 +1228,18 @@ def build_tables_json() -> dict:
                 for p in parse_latex_tabular_panels(TABLES_TEX_DIR / "anisotropic-raman-tensor-summary.tex")
             ],
         },
+        {
+            "id": "validation-synthesis",
+            "tag": "Table S · Synthesis",
+            "category": "audits",
+            "shortTitle": "Validation Synthesis",
+            "title": "Consolidated Numerical & Physical Validation Synthesis",
+            "titleHtml": r"Consolidated Numerical &amp; Physical Validation Synthesis (Supplementary Note 5)",
+            "source": "S05.tex (tab-si-validation-synthesis)",
+            "caption": "End-to-end summary of every numerical convergence, solver parity, non-factorizability, IBC/Au dispersion, support realism, finite-NA, mirrorless/confocal, and polarization/tensor verification audit.",
+            "captionHtml": r"End-to-end summary of every numerical convergence, solver parity, non-factorizability, IBC/Au dispersion, support realism, finite-NA, mirrorless/confocal, and polarization/tensor verification audit.",
+            "panels": parse_labeled_table(ms_sec / "S05.tex", "tab-si-validation-synthesis"),
+        },
     ]
 
     # Validate zero empty panels and zero leftover raw \thdr / \tiny / \textdegree
@@ -1157,10 +1251,17 @@ def build_tables_json() -> dict:
                 raise RuntimeError(f"Table '{t['id']}' panel '{p['title']}' has 0 rows!")
             for r in p["rows"]:
                 for c in r:
-                    if r"\thdr" in c["html"] or r"\tiny" in c["html"] or r"\textdegree" in c["html"]:
+                    if r"\thdr" in c["html"] or r"\tiny" in c["html"] or r"\textdegree" in c["html"] or r"\autocite" in c["html"]:
                         raise RuntimeError(f"Leftover raw macro in table '{t['id']}': {c['html'][:80]}")
 
-    return {"tables": tables}
+    return {
+        "categories": [
+            {"id": "core", "label": "Main & Core Benchmarks"},
+            {"id": "optima", "label": "Modal Optima & Regret Matrices"},
+            {"id": "audits", "label": "Numerical & Physical Realism Audits"},
+        ],
+        "tables": tables,
+    }
 
 
 def main() -> int:
@@ -1214,9 +1315,9 @@ def main() -> int:
     all_figs.extend(parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "04_results.tex", "main", "Main Text (1–6)", 2))
     s02 = parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "S02.tex", "si", "SI Methods & Surrogate (S1–S4)", 1)
     all_figs.extend(s02)
-    s04 = parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "S04.tex", "si", "SI Modal & Metric Atlas (S5–S30)", len(s02) + 1)
+    s04 = parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "S04.tex", "si", "SI Modal & Metric Atlas (S5–S31)", len(s02) + 1)
     all_figs.extend(s04)
-    s05 = parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "S05.tex", "si", "SI Numerical & Realism Validation (S31–S38)", len(s02) + len(s04) + 1)
+    s05 = parse_figures_from_tex(WP_ROOT / "Deliverables" / "Manuscript" / "src" / "sections" / "S05.tex", "si", "SI Numerical & Realism Validation (S32–S39)", len(s02) + len(s04) + 1)
     all_figs.extend(s05)
 
     toc_entry = {
@@ -1343,7 +1444,7 @@ def main() -> int:
             "tag": f"{g['label']} · {g['shift']} cm⁻¹",
             "title": f"{g['label']} Spontaneous Raman Weighting Spectrum",
             "caption": f"Normalized spontaneous Raman differential cross-section weighting spectrum for {g['label']} (dominant band Δν̃_0 = {g['shift']} cm⁻¹): {g['note']}.",
-            "captionHtml": rf"Normalized spontaneous Raman differential cross-section weighting spectrum $w_{{\text{{spec}}}}(\Delta\widetilde{{\nu}})$ for ${g['math']}$ (dominant band $\Delta\widetilde{{\nu}}_0 = {g['shift']}\,\mathrm{{cm}}^{{-1}}$): {g['note']}.",
+            "captionHtml": rf"Normalized spontaneous Raman differential cross-section weighting spectrum $\mathcal{{W}}_{{\text{{spec}}}}(\Delta\widetilde{{\nu}})$ for ${g['math']}$ (dominant band $\Delta\widetilde{{\nu}}_0 = {g['shift']}\,\mathrm{{cm}}^{{-1}}$): {g['note']}.",
             "image": rel_img,
             **({"darkImage": rel_dark} if rel_dark else {}),
             "format": fmt,
@@ -1670,29 +1771,31 @@ def main() -> int:
              v_from_fig("surrogate-architecture", label="S3 Architecture"),
              v_from_fig("surrogate-training-and-performance", label="S4 Training & Perf."),
          ]},
-        {"id": "series-physics-audits", "group": "audits", "badge": "S29–30", "title": "Spectral & Field Physics Audits", "modes": ["static"], "comparable": False,
+        {"id": "series-physics-audits", "group": "audits", "badge": "S29–31", "title": "Tolerance & Physics Audits", "modes": ["static"], "comparable": False,
          "variations": [
-             v_from_fig("adaptive-spectral-fem-audit", label="S29 Adaptive Spectral FEM"),
-             v_from_fig("field-physics-audit", label="S30 Field Physics Audit"),
+             v_from_fig("fabrication-tolerance-audit", label="S29 Fabrication Tolerance",
+                        links=[{"label": "Fabrication Tolerance Table (S20)", "href": "tables.html#table=fabrication-tolerance-baseline"}]),
+             v_from_fig("adaptive-spectral-fem-audit", label="S30 Adaptive Spectral FEM"),
+             v_from_fig("field-physics-audit", label="S31 Field Physics Audit"),
          ]},
-        {"id": "series-numerical", "group": "audits", "badge": "S31–33", "title": "Numerical & Reciprocity Audits", "modes": ["static"], "comparable": False,
+        {"id": "series-numerical", "group": "audits", "badge": "S32–34", "title": "Numerical & Reciprocity Audits", "modes": ["static"], "comparable": False,
          "variations": [
-             v_from_fig("sim-repeatability", label="S31 Repeatability"),
-             v_from_fig("comsol-convergence-audit", label="S32 COMSOL Convergence"),
-             v_from_fig("pointwise-nonfactorizability-audit", label="S33 Non-Factorizability",
+             v_from_fig("sim-repeatability", label="S32 Repeatability"),
+             v_from_fig("comsol-convergence-audit", label="S33 COMSOL Convergence"),
+             v_from_fig("pointwise-nonfactorizability-audit", label="S34 Non-Factorizability",
                         links=[{"label": "Non-Factorizability Table", "href": "tables.html#table=verification-audits"}]),
          ]},
-        {"id": "series-realism", "group": "audits", "badge": "S34–38", "title": "Physical Realism & Optics Audits", "modes": ["static"], "comparable": False,
+        {"id": "series-realism", "group": "audits", "badge": "S35–39", "title": "Physical Realism & Optics Audits", "modes": ["static"], "comparable": False,
          "variations": [
-             v_from_fig("ibc-film-and-au-dispersion-audit", label="S34 IBC & Au Dispersion",
+             v_from_fig("ibc-film-and-au-dispersion-audit", label="S35 IBC & Au Dispersion",
                         links=[{"label": "IBC & Au Dispersion Table", "href": "tables.html#table=ibc-au-dispersion"}]),
-             v_from_fig("gap-and-support-realism-audit", label="S35 Gap, Supports & Facets",
+             v_from_fig("gap-and-support-realism-audit", label="S36 Gap, Supports & Facets",
                         links=[{"label": "Gap & Supports Table", "href": "tables.html#table=gap-support-realism"}]),
-             v_from_fig("oblique-finite-na-audit", label="S36 Oblique & Finite-NA",
+             v_from_fig("oblique-finite-na-audit", label="S37 Oblique & Finite-NA",
                         links=[{"label": "Oblique & Finite-NA Table", "href": "tables.html#table=oblique-finite-na"}]),
-             v_from_fig("mirrorless-and-axial-confocal-audit", label="S37 Mirrorless & Confocal",
+             v_from_fig("mirrorless-and-axial-confocal-audit", label="S38 Mirrorless & Confocal",
                         links=[{"label": "Mirrorless & Confocal Table", "href": "tables.html#table=mirrorless-confocal"}]),
-             v_from_fig("polarization-crosspol-anisotropic-audit", label="S38 C₆ Pol. & Anisotropic Tensors",
+             v_from_fig("polarization-crosspol-anisotropic-audit", label="S39 C₆ Pol. & Anisotropic Tensors",
                         links=[{"label": "C₆ Pol. & Tensors Table", "href": "tables.html#table=polarization-anisotropic"}]),
          ]},
     ]

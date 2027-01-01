@@ -42,7 +42,7 @@ function generate_optima_fem_verification_table()
     fprintf(fid, "\\begingroup\n");
     fprintf(fid, "\\small\n");
     fprintf(fid, "\\renewcommand{\\arraystretch}{0.92}\n");
-    fprintf(fid, "\\rowcolors{2}{white}{astTableBand}\n");
+    fprintf(fid, "\\rowcolors{2}{astTableRow}{astTableBand}\n");
     fprintf(fid, "\\begin{tabularx}{\\textwidth}{>{\\raggedright\\arraybackslash}p{2.4cm} *{7}{>{\\centering\\arraybackslash}X}}\n");
     fprintf(fid, "  \\toprule\n");
     fprintf(fid, "  \\rowcolor{astTableHead}\n");

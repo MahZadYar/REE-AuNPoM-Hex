@@ -51,16 +51,27 @@ TBL_DIR.mkdir(parents=True, exist_ok=True)
 # OKHSL Canonical Palette (STYLE.md §1)
 A40 = "#241ec3"  # Blue
 A60 = "#5d78da"
+A80 = "#a7bbf9"
 B50 = "#7f00e0"  # Purple
 B60 = "#994ef3"
+B80 = "#c8aef9"
 C40 = "#005350"
 C60 = "#27928d"  # Teal
 C80 = "#6bd1cb"
 D60 = "#a77600"
 D70 = "#c9942c"  # Gold
+D90 = "#fcd99f"
 G30 = "#2e2e2e"
 G60 = "#808080"
+W = "#ffffff"
 K = "#000000"
+
+LIGHTER_FILL = {
+    A40: A80,
+    B50: B80,
+    C60: C80,
+    D70: D90,
+}
 
 N_SUB_GLASS = 1.454
 GAS_KEYS = ["SF6", "SO2", "CO2", "C2H2", "H2S", "CH4", "C2H4", "NH3", "H2O"]
@@ -108,6 +119,8 @@ def configure_style() -> None:
         "mathtext.bf": "Fira Sans:bold",
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
+        "figure.facecolor": "none",
+        "axes.facecolor": (1.0, 1.0, 1.0, 0.10),
         "axes.linewidth": 0.50,
         "axes.edgecolor": K,
         "axes.labelcolor": K,
@@ -124,6 +137,10 @@ def configure_style() -> None:
         "xtick.direction": "in",
         "ytick.direction": "in",
         "legend.fontsize": 6.0,
+        "legend.frameon": True,
+        "legend.facecolor": W,
+        "legend.framealpha": 0.50,
+        "legend.edgecolor": "none",
         "grid.linewidth": 0.50,
         "grid.alpha": 0.10,
         "grid.color": K,
@@ -188,10 +205,11 @@ def plot_makima(
         yd = np.maximum(0.0, yd)
     ax.plot(xd, yd, color=color, ls=ls, lw=lw, label=label, zorder=zorder)
     if marker is not None:
+        resolved_mfc = LIGHTER_FILL.get(color, color) if mfc is None else mfc
         ax.plot(
             xu, yu, color=color, ls="none", marker=marker, ms=ms,
-            markerfacecolor=color if mfc is None else mfc,
-            markeredgewidth=0.55, zorder=zorder + 0.3,
+            markeredgecolor=color, markerfacecolor=resolved_mfc,
+            markeredgewidth=0.85, zorder=zorder + 0.3,
         )
 
 
@@ -217,19 +235,19 @@ def build_figure(p3a_grp: dict[str, list[tuple[float, float]]], summary: dict, p
     ]:
         pts = p3a_grp[f"p3a_F3_{vt}"]
         plot_makima(ax, [p[0] for p in pts], [p[1] for p in pts], log_y=True,
-                    color=col, ls=ls, lw=1.1, marker=mk, ms=2.1, label=lbl)
+                    color=col, ls=ls, lw=1.1, marker=mk, ms=2.5, label=lbl)
     ax.axvline(785.0, color=G60, ls=":", lw=0.6, zorder=1)
     ax.axvline(ra_a, color=C60, ls="--", lw=0.55, alpha=0.75, zorder=1)
     ax.axvline(ra_s, color=D70, ls="--", lw=0.55, alpha=0.80, zorder=1)
-    ax.text(ra_a - 5, 2.0e4, r"$\mathrm{RA}_a$", fontsize=6.2, color=C40, va="top", ha="right")
-    ax.text(ra_s - 5, 2.0e4, r"$\mathrm{RA}_s$", fontsize=6.2, color=D60, va="top", ha="right")
+    ax.text(ra_a - 5, 7.8e3, r"$\mathrm{RA}_a$", fontsize=6.2, color=C40, va="top", ha="right")
+    ax.text(ra_s - 5, 7.8e3, r"$\mathrm{RA}_s$", fontsize=6.2, color=D60, va="top", ha="right")
     ax.set_yscale("log")
-    ax.set_ylim(0.8, 3.0e4)
+    ax.set_ylim(0.8, 1.0e4)
     ax.set_xlim(675, 1175)
     ax.yaxis.set_major_locator(mticker.LogLocator(base=10.0, numticks=5))
     ax.set_xlabel(r"Wavelength $\lambda$ (nm)")
     ax.set_ylabel(r"Monochromatic $\mathrm{EE}_V$ (top 3 $\mu$m)")
-    ax.set_title(r"a  Small-Sphere $\text{F3}$ ($\text{1|0}$, $D = 204$ nm)", loc="left", pad=4)
+    ax.set_title("(a)  Small-Sphere F3 (1|0, D = 204 nm)", loc="left", pad=4)
     ax.grid(True, which="major")
     ax.set_axisbelow(True)
 
@@ -238,39 +256,39 @@ def build_figure(p3a_grp: dict[str, list[tuple[float, float]]], summary: dict, p
     ra_a = (math.sqrt(3.0) / 2.0) * GEOM_P_NM["F2b"]
     ra_s2 = N_SUB_GLASS * GEOM_P_NM["F2b"] / 2.0
     for vt, col, ls, mk, mfc, lbl in [
-        ("npom_ref",     A40, "-", "o", A40,     "Au-mirror NPoM"),
-        ("air_free",     C60, "-", "s", C60,     "Free-standing air (top)"),
-        ("glass_sub",    D70, "-", "D", D70,     r"Glass $\mathrm{SiO}_2$ ($n = 1.454$)"),
-        ("glass_seated", B50, ":", "v", "white", "Glass seated (5.2 nm)"),
+        ("npom_ref",     A40, "-", "o", None, "Au-mirror NPoM"),
+        ("air_free",     C60, "-", "s", None, "Free-standing air (top)"),
+        ("glass_sub",    D70, "-", "D", None, r"Glass $\mathrm{SiO}_2$ ($n = 1.454$)"),
+        ("glass_seated", B50, ":", "v", W,    "Glass seated (5.2 nm)"),
     ]:
         pts = p3a_grp[f"p3a_F2b_{vt}"]
         plot_makima(ax, [p[0] for p in pts], [p[1] for p in pts], log_y=True,
-                    color=col, ls=ls, lw=1.1, marker=mk, ms=2.2, mfc=mfc, label=lbl)
+                    color=col, ls=ls, lw=1.1, marker=mk, ms=2.6, mfc=mfc, label=lbl)
     ax.axvline(785.0, color=G60, ls=":", lw=0.6, zorder=1)
     ax.axvline(ra_a, color=C60, ls="--", lw=0.55, alpha=0.75, zorder=1)
     ax.axvline(ra_s2, color=D70, ls="--", lw=0.55, alpha=0.70, zorder=1)
-    ax.text(ra_s2 + 4, 2.0e4, r"$\mathrm{RA}_s^{(2)}$", fontsize=6.0, color=D60, va="top", ha="left")
-    ax.text(ra_a - 4, 2.0e4, r"$\mathrm{RA}_a$", fontsize=6.2, color=C40, va="top", ha="right")
+    ax.text(ra_s2 + 4, 2.3e3, r"$\mathrm{RA}_s^{(2)}$", fontsize=6.0, color=D60, va="top", ha="left")
+    ax.text(ra_a - 4, 2.3e3, r"$\mathrm{RA}_a$", fontsize=6.2, color=C40, va="top", ha="right")
     ax.set_yscale("log")
-    ax.set_ylim(0.8, 3.0e4)
+    ax.set_ylim(0.8, 3.0e3)
     ax.set_xlim(735, 1175)
     ax.yaxis.set_major_locator(mticker.LogLocator(base=10.0, numticks=5))
     ax.set_xlabel(r"Wavelength $\lambda$ (nm)")
     ax.set_ylabel(r"Monochromatic $\mathrm{EE}_V$ (top 3 $\mu$m)")
-    ax.set_title(r"b  Super-Rayleigh $\text{F2b}$ ($\text{2|3}$, $D = 802$ nm)", loc="left", pad=4)
+    ax.set_title("(b)  Super-Rayleigh F2b (2|3, D = 802 nm)", loc="left", pad=4)
     ax.grid(True, which="major")
     ax.set_axisbelow(True)
 
     # Shared top-row legend bar (clears all curves and Rayleigh-anomaly markers)
     row1_handles = [
-        plt.Line2D([0], [0], color=A40, ls="-", lw=1.1, marker="o", ms=2.2,
-                   markerfacecolor=A40, markeredgewidth=0.55, label="Au-mirror NPoM"),
-        plt.Line2D([0], [0], color=C60, ls="-", lw=1.1, marker="s", ms=2.2,
-                   markerfacecolor=C60, markeredgewidth=0.55, label="Free-standing air (top)"),
-        plt.Line2D([0], [0], color=D70, ls="-", lw=1.1, marker="D", ms=2.2,
-                   markerfacecolor=D70, markeredgewidth=0.55, label=r"Glass $\mathrm{SiO}_2$ ($n = 1.454$)"),
-        plt.Line2D([0], [0], color=B50, ls=":", lw=1.1, marker="v", ms=2.3,
-                   markerfacecolor="white", markeredgewidth=0.55, label="Glass seated (5.2 nm)"),
+        plt.Line2D([0], [0], color=A40, ls="-", lw=1.1, marker="o", ms=2.6,
+                   markeredgecolor=A40, markerfacecolor=A80, markeredgewidth=0.85, label="Au-mirror NPoM"),
+        plt.Line2D([0], [0], color=C60, ls="-", lw=1.1, marker="s", ms=2.6,
+                   markeredgecolor=C60, markerfacecolor=C80, markeredgewidth=0.85, label="Free-standing air (top)"),
+        plt.Line2D([0], [0], color=D70, ls="-", lw=1.1, marker="D", ms=2.6,
+                   markeredgecolor=D70, markerfacecolor=D90, markeredgewidth=0.85, label=r"Glass $\mathrm{SiO}_2$ ($n = 1.454$)"),
+        plt.Line2D([0], [0], color=B50, ls=":", lw=1.1, marker="v", ms=2.7,
+                   markeredgecolor=B50, markerfacecolor=W, markeredgewidth=0.85, label="Glass seated (5.2 nm)"),
     ]
     fig.legend(handles=row1_handles, loc="upper center", bbox_to_anchor=(0.535, 0.968),
                ncol=4, frameon=False, fontsize=6.4, handlelength=1.8, columnspacing=1.25)
@@ -284,7 +302,7 @@ def build_figure(p3a_grp: dict[str, list[tuple[float, float]]], summary: dict, p
     wc = 0.20
     for j, (vt, col, lbl) in enumerate([
         ("npom_ref",  A40, "NPoM"),
-        ("air_free",  C60, "Air (top)"),
+        ("air_free",  C80, "Air (top)"),
         ("air_both",  C40, "Air (both)"),
         ("glass_sub", D70, "Glass"),
     ]):
@@ -295,16 +313,16 @@ def build_figure(p3a_grp: dict[str, list[tuple[float, float]]], summary: dict, p
             hv = rect.get_height()
             ax.text(rect.get_x() + rect.get_width() / 2.0, hv * 1.18,
                     f"{hv:.0f}" if hv >= 20 else f"{hv:.1f}",
-                    ha="center", va="bottom", fontsize=5.5, color=G30, rotation=90)
+                    ha="center", va="bottom", fontsize=6.0, color=G30, rotation=90)
     ax.set_yscale("log")
-    ax.set_ylim(0.5, 1.5e4)
+    ax.set_ylim(0.5, 3.0e3)
     ax.set_xticks(xc)
     ax.set_xticklabels(g_lbls)
     ax.set_ylabel(r"Broadband $\mathrm{EE}_V^{\mathrm{broad}}$")
-    ax.set_title(r"c  Two-Frequency $\mathrm{EE}_V^{\mathrm{broad}}$ (100–4200 $\mathrm{cm}^{-1}$)", loc="left", pad=4)
+    ax.set_title("(c)  Two-Frequency Broadband EE (100–4200 cm⁻¹)", loc="left", pad=4)
     ax.grid(True, axis="y")
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper right", ncol=2, fontsize=5.7,
+    ax.legend(loc="upper right", ncol=2, fontsize=6.0,
               columnspacing=0.8, handlelength=1.1, handletextpad=0.35)
 
     # Panel d: Nine-gas best-of-4 volumetric mirror gain
@@ -313,7 +331,7 @@ def build_figure(p3a_grp: dict[str, list[tuple[float, float]]], summary: dict, p
     xg = np.arange(len(GAS_KEYS))
     wg = 0.25
     for j, (gk_fld, col, lbl) in enumerate([
-        ("gain_vs_air_top",  C60, "NPoM / Air (top)"),
+        ("gain_vs_air_top",  C80, "NPoM / Air (top)"),
         ("gain_vs_air_both", C40, "NPoM / Air (both)"),
         ("gain_vs_glass",    D70, "NPoM / Glass"),
     ]):
@@ -322,14 +340,14 @@ def build_figure(p3a_grp: dict[str, list[tuple[float, float]]], summary: dict, p
                edgecolor="none", linewidth=0.0, alpha=1.0, label=lbl, zorder=3)
     ax.axhline(10.0, color=G60, ls=":", lw=0.6, zorder=1)
     ax.set_yscale("log")
-    ax.set_ylim(1.0, 4.5e3)
+    ax.set_ylim(1.0, 1.0e3)
     ax.set_xticks(xg)
     ax.set_xticklabels(GAS_LABELS, fontsize=6.6)
     ax.set_ylabel(r"Best-of-4 Mirror Gain Ratio")
-    ax.set_title(r"d  Nine-Gas Mirror Gain (Best of $\text{F1, F2b, F4, F3}$)", loc="left", pad=4)
+    ax.set_title("(d)  Nine-Gas Mirror Gain (Best of F1, F2b, F4, F3)", loc="left", pad=4)
     ax.grid(True, axis="y")
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", ncol=1, fontsize=5.7,
+    ax.legend(loc="upper left", ncol=1, fontsize=6.0,
               handlelength=1.1, labelspacing=0.22)
 
     # Panel e: Zero-FEM axial density df / d(log10 z)
@@ -358,10 +376,10 @@ def build_figure(p3a_grp: dict[str, list[tuple[float, float]]], summary: dict, p
     ax.set_ylim(0.0, 2.55)
     ax.set_xlabel(r"Height above Au Mirror $z_{\mathrm{rel}}$ (nm)")
     ax.set_ylabel(r"Axial Density $\mathrm{d}f / \mathrm{d}(\log_{10} z)$")
-    ax.set_title(r"e  $\mathrm{RA}_L$ Plume vs. Broadband Confinement", loc="left", pad=4)
+    ax.set_title("(e)  RA Plume vs. Broadband Confinement", loc="left", pad=4)
     ax.grid(True, which="major")
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=5.35, handlelength=1.45, labelspacing=0.19)
+    ax.legend(loc="upper left", fontsize=6.0, handlelength=1.45, labelspacing=0.19)
 
     # Panel f: Spearman rho_S rank stability under thin-cell & confocal PSF weighting
     ax = fig.add_subplot(gs[2, 1])
@@ -387,21 +405,21 @@ def build_figure(p3a_grp: dict[str, list[tuple[float, float]]], summary: dict, p
         hv = rect.get_height()
         if hv < 0.90:
             ax.text(rect.get_x() + rect.get_width() / 2.0, hv + 0.010, f"{hv:.2f}",
-                    ha="center", va="bottom", fontsize=5.3, color=G30, rotation=90)
+                    ha="center", va="bottom", fontsize=6.0, color=G30, rotation=90)
     ax.set_xticks(xr)
     ax.set_xticklabels([c[0] for c in cats], fontsize=6.0)
     ax.set_ylim(0.15, 1.22)
     ax.set_yticks([0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_ylabel(r"Spearman $\rho_S$ vs. 3 $\mu$m Unweighted")
-    ax.set_title(r"f  Ranking Stability Under Axial Weighting $\rho(z)$", loc="left", pad=4)
+    ax.set_title("(f)  Ranking Stability Under Axial Weighting ρ(z)", loc="left", pad=4)
     ax.grid(True, axis="y")
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.50, 1.00), ncol=2,
-              fontsize=5.8, handlelength=1.2, columnspacing=1.0)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.50, 1.00), ncol=2,
+              fontsize=6.0, handlelength=1.2, columnspacing=1.0)
 
     out_pdf = OUT_DIR / "mirrorless-and-axial-confocal-audit.pdf"
     out_png = OUT_DIR / "mirrorless-and-axial-confocal-audit.png"
-    fig.savefig(out_pdf, transparent=True, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_pdf, facecolor="none", edgecolor="none", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(out_png, dpi=300, facecolor="none", edgecolor="none", bbox_inches="tight", pad_inches=0.04)
     if os.environ.get("PUB_EXPORT_DARK") == "1":
         sys.path.insert(0, str(OUT_DIR.parents[1] / "_shared"))
@@ -431,17 +449,15 @@ def write_mirrorless_table(summary: dict) -> None:
     lines = [
         r"% Auto-generated by Deliverables/Visualizations/mirrorless-and-axial-confocal-audit/src/generate_mirrorless_and_axial_confocal_audit.py",
         r"\begingroup",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{2.8pt}",
-        r"\renewcommand{\arraystretch}{1.11}",
+        r"\setlength{\tabcolsep}{2.6pt}",
+        r"\renewcommand{\arraystretch}{1.12}",
         r"\rowcolors{2}{white}{astTableBand}",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}lccccccc@{}}",
+        r"\begin{tabularx}{\textwidth}{lCCCCCCC}",
         r"\toprule",
+        r"\rowcolor{astTableSubhead}",
+        r"\multicolumn{8}{l}{\tpanel{Part A: Monochromatic Peak-Recovery Brackets (Top $3\,\mu\text{m}$ $\mathrm{EE}_V$)}} \\",
         r"\rowcolor{astTableHead}",
-        r"\multicolumn{8}{c}{\thdr{Part A: Monochromatic Peak-Recovery Brackets (\texttt{P-3a}, Top $3\,\mu\text{m}$ $\mathrm{EE}_V$)}} \\",
-        r"\rowcolor{astTableHead}",
-        r"\thdr{Optimum (Basin)} & \thdr{$P, D$ (nm)} & \thdr{NPoM ($\lambda$ nm)} & \thdr{Air ($\lambda$ nm)} & \thdr{Glass ($\lambda$ nm)} & \thdr{785 Gain (A / G)} & \thdr{Peak Gain (A / G)} & \thdr{Air / Glass} \\",
+        r"\thdr{Optimum (Basin)} & \thdr{\tstack{$P, D$}{(nm)}} & \thdr{\tstack{NPoM}{($\lambda$ nm)}} & \thdr{\tstack{Air}{($\lambda$ nm)}} & \thdr{\tstack{Glass}{($\lambda$ nm)}} & \thdr{\tstack{785 Gain}{(A / G)}} & \thdr{\tstack{Peak Gain}{(A / G)}} & \thdr{\tstack{Air /}{Glass}} \\",
         r"\midrule",
     ]
     for gt in ("F0", "F3", "F1", "F4", "F2b", "F2"):
@@ -449,19 +465,19 @@ def write_mirrorless_table(summary: dict) -> None:
         star = r"$^*$" if s["air_free"]["at_edge"] else ""
         lines.append(
             f"{g_tex[gt]} & ${GEOM_P_NM[gt]:.1f},\\,{ {'F0':386.7,'F3':203.7,'F1':749.0,'F4':779.9,'F2b':802.5,'F2':789.0}[gt]:.1f}$ "
-            f"& ${fmt_int_tex(s['npom_ref']['raw_peak_val'])}$ (${s['npom_ref']['raw_peak_wl_nm']:.1f}$) "
-            f"& ${s['air_free']['raw_peak_val']:.1f}$ (${s['air_free']['raw_peak_wl_nm']:.0f}${star}) "
-            f"& ${s['glass_sub']['raw_peak_val']:.1f}$ (${s['glass_sub']['raw_peak_wl_nm']:.0f}$) "
+            f"& \\tstack{{${fmt_int_tex(s['npom_ref']['raw_peak_val'])}$}}{{\\astTableSub{{${s['npom_ref']['raw_peak_wl_nm']:.1f}$}}}} "
+            f"& \\tstack{{${s['air_free']['raw_peak_val']:.1f}$}}{{\\astTableSub{{${s['air_free']['raw_peak_wl_nm']:.0f}${star}}}}} "
+            f"& \\tstack{{${s['glass_sub']['raw_peak_val']:.1f}$}}{{\\astTableSub{{${s['glass_sub']['raw_peak_wl_nm']:.0f}$}}}} "
             f"& ${fmt_int_tex(s['gain_785_vs_air'])}\\times$ / ${fmt_int_tex(s['gain_785_vs_glass'])}\\times$ "
             f"& ${s['gain_peak_vs_air']:.1f}\\times$ / ${fmt_int_tex(s['gain_peak_vs_glass'])}\\times$ "
             f"& ${s['air_over_glass_peak']:.1f}\\times$ \\\\"
         )
     lines.extend([
         r"\midrule",
+        r"\rowcolor{astTableSubhead}",
+        r"\multicolumn{8}{l}{\tpanel{Part B: Full $[100, 4200]\,\text{cm}^{-1}$ Two-Frequency Stokes Backscatter}} \\",
         r"\rowcolor{astTableHead}",
-        r"\multicolumn{8}{c}{\thdr{Part B: Full $[100, 4200]\,\text{cm}^{-1}$ Two-Frequency Stokes Backscatter (\texttt{P-3b})}} \\",
-        r"\rowcolor{astTableHead}",
-        r"\thdr{Optimum (Basin)} & \thdr{$\mathrm{EE}_V^{\text{broad}}$ NPoM} & \thdr{Air Top (Gain)} & \thdr{Air Both (Gain)} & \thdr{Glass (Gain)} & \thdr{$\mathrm{EE}_S^{\text{broad}}$ NPoM$^\dagger$} & \thdr{Air / Glass Sph.} & \thdr{max $T_{\text{diff}}$ (G)} \\",
+        r"\thdr{Optimum (Basin)} & \thdr{\tstack{$\mathrm{EE}_V^{\text{broad}}$}{NPoM}} & \thdr{\tstack{Air Top}{(Gain)}} & \thdr{\tstack{Air Both}{(Gain)}} & \thdr{\tstack{Glass}{(Gain)}} & \thdr{\tstack{$\mathrm{EE}_S^{\text{broad}}$}{NPoM$^\dagger$}} & \thdr{\tstack{Air / Glass}{Sph.}} & \thdr{\tstack{max $T_{\text{diff}}$}{(G)}} \\",
         r"\midrule",
     ])
     for gt in ("F1", "F2b", "F4", "F3"):
@@ -469,14 +485,13 @@ def write_mirrorless_table(summary: dict) -> None:
         v_np, v_at, v_ab, v_gs = m["npom_ref"]["EE_V_broad"], m["air_free"]["EE_V_broad"], m["air_both"]["EE_V_broad"], m["glass_sub"]["EE_V_broad"]
         s_np, s_at, s_gs = m["npom_ref"]["EE_S_broad"], m["air_free"]["EE_S_broad"], m["glass_sub"]["EE_S_broad"]
         lines.append(
-            f"{g_tex[gt]} & ${v_np:.1f}$ & ${v_at:.2f}$ (${v_np/v_at:.1f}\\times$) "
-            f"& ${v_ab:.2f}$ (${v_np/v_ab:.1f}\\times$) & ${v_gs:.2f}$ (${v_np/v_gs:.1f}\\times$) "
+            f"{g_tex[gt]} & ${v_np:.1f}$ & \\tstack{{${v_at:.2f}$}}{{\\astTableSub{{${v_np/v_at:.1f}\\times$}}}} "
+            f"& \\tstack{{${v_ab:.2f}$}}{{\\astTableSub{{${v_np/v_ab:.1f}\\times$}}}} & \\tstack{{${v_gs:.2f}$}}{{\\astTableSub{{${v_np/v_gs:.1f}\\times$}}}} "
             f"& ${fmt_int_tex(s_np)}$ & ${s_at:.1f}$ / ${s_gs:.1f}$ & ${tdiff_map[gt]}\\%$ \\\\"
         )
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabularx}",
         r"\endgroup",
     ])
     out = TBL_DIR / "mirrorless-brackets-and-stokes-summary.tex"
@@ -504,15 +519,13 @@ def write_axial_table(p3c: dict) -> None:
     lines = [
         r"% Auto-generated by Deliverables/Visualizations/mirrorless-and-axial-confocal-audit/src/generate_mirrorless_and_axial_confocal_audit.py",
         r"\begingroup",
-        r"\scriptsize",
         r"\setlength{\tabcolsep}{3.0pt}",
-        r"\renewcommand{\arraystretch}{1.10}",
+        r"\renewcommand{\arraystretch}{1.12}",
         r"\rowcolors{2}{white}{astTableBand}",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}lcccccc@{}}",
+        r"\begin{tabularx}{\textwidth}{lCCCCCC}",
         r"\toprule",
         r"\rowcolor{astTableHead}",
-        r"\thdr{Dataset (Basin)} & \thdr{$\mathrm{EE}_V$ ($3\,\mu\text{m}$)} & \thdr{$z_{50} / z_{90}$ (nm)} & \thdr{$f_{\text{cum}}$ ($0.1 / 0.5 / 1.0\,\mu\text{m}$)} & \thdr{$\langle\mathrm{EF}\rangle_{[2.5,3]\,\mu\text{m}}$} & \thdr{Dil.\ $10 / 50\,\mu\text{m}$ (\%)} & \thdr{Lor.\ Tail ($\mathrm{NA}=0.50 / 0.25$)$^\dagger$} \\",
+        r"\thdr{Dataset (Basin)} & \thdr{\tstack{$\mathrm{EE}_V$}{($3\,\mu\text{m}$)}} & \thdr{\tstack{$z_{50} / z_{90}$}{(nm)}} & \thdr{\tstack{$f_{\text{cum}}$ (\%)}{$0.1 / 0.5 / 1.0\,\mu\text{m}$}} & \thdr{$\langle\mathrm{EF}\rangle_{[2.5,3]\,\mu\text{m}}$} & \thdr{\tstack{Dil.\ (\%)}{$10 / 50\,\mu\text{m}$}} & \thdr{\tstack{Lor.\ Tail (\%)$^\dagger$}{$\mathrm{NA}=0.50 / 0.25$}} \\",
         r"\midrule",
     ]
     for gi, (lbl, r) in enumerate(row_defs):
@@ -522,17 +535,20 @@ def write_axial_table(p3c: dict) -> None:
         tc = r["thin_cell"]
         dl = r["dilution"]
         lm = r["lorentzian"]["mirror"]
+        z50_s = f"{q['z_50']:.0f}" if q['z_50'] >= 100 else f"{q['z_50']:.1f}"
+        z90_s = f"{q['z_90']:.0f}" if q['z_90'] >= 100 else f"{q['z_90']:.1f}"
+        ef_v = r['EF_outer_2500_3000_mean']
+        ef_s = f"{ef_v:.1f}" if ef_v >= 10 else f"{ef_v:.2f}"
         lines.append(
-            f"{lbl} & ${fmt_int_tex(r['EE_V_g4'])}$ & ${q['z_50']:.1f}$ / ${q['z_90']:.1f}$ "
-            f"& ${100*tc['0.1']['f_cum']:.1f}$ / ${100*tc['0.5']['f_cum']:.1f}$ / ${100*tc['1']['f_cum']:.1f}\\%$ "
-            f"& ${r['EF_outer_2500_3000_mean']:.2f}$ "
-            f"& ${100*dl['10']['retention_vs_3um_unit']:.1f}$ / ${100*dl['50']['retention_vs_3um_unit']:.1f}\\%$ "
-            f"& ${100*lm['0.50']['tail_share_inf_emp']:.2f}$ / ${100*lm['0.25']['tail_share_inf_emp']:.2f}\\%$ \\\\"
+            f"{lbl} & ${fmt_int_tex(r['EE_V_g4'])}$ & ${z50_s}$ / ${z90_s}$ "
+            f"& ${100*tc['0.1']['f_cum']:.1f}$ / ${100*tc['0.5']['f_cum']:.1f}$ / ${100*tc['1']['f_cum']:.1f}$ "
+            f"& ${ef_s}$ "
+            f"& ${100*dl['10']['retention_vs_3um_unit']:.1f}$ / ${100*dl['50']['retention_vs_3um_unit']:.1f}$ "
+            f"& ${100*lm['0.50']['tail_share_inf_emp']:.2f}$ / ${100*lm['0.25']['tail_share_inf_emp']:.2f}$ \\\\"
         )
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabularx}",
         r"\endgroup",
     ])
     out = TBL_DIR / "axial-confinement-and-confocal-summary.tex"
@@ -541,11 +557,14 @@ def write_axial_table(p3c: dict) -> None:
 
 
 def main() -> None:
+    import sys
+    tables_only = "--tables-only" in sys.argv
     configure_style()
-    p3a_grp = load_p3a_groups()
+    p3a_grp = load_p3a_groups() if not tables_only else None
     summary = json.loads((RAW_D4 / "d4c_p3_analytics_summary.json").read_text(encoding="utf-8"))
     p3c = json.loads((RAW_D4 / "p3c_axial_confocal_audit.json").read_text(encoding="utf-8"))
-    build_figure(p3a_grp, summary, p3c)
+    if not tables_only:
+        build_figure(p3a_grp, summary, p3c)
     write_mirrorless_table(summary)
     write_axial_table(p3c)
     print("[DONE] generate_mirrorless_and_axial_confocal_audit.py completed.")

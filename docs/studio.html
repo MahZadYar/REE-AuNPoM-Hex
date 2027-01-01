@@ -12,11 +12,11 @@
     gtag('config', 'G-Y62KNFPVTF');
   </script>
   <title>Visual Studio — Visual Companion: Raman Enhancement Efficacy</title>
-  <meta name="description" content="Unified interactive studio for all 70 2D vector figures, SVG schematics, dual-frame spectral movies, and 3D models in the Visual Companion for Raman Enhancement Efficacy." />
+  <meta name="description" content="Unified interactive studio for all 71 2D visuals (70 vector PDFs + SVG schematic), 4 dual-frame spectral movies, and 19 3D models in the Visual Companion for Raman Enhancement Efficacy." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Visual Studio — Visual Companion: Raman Enhancement Efficacy" />
-  <meta property="og:description" content="Explore 70 light/dark transparent vector figures, 4 dual-frame spectral movies, and 19 interactive 3D WebGL models." />
+  <meta property="og:description" content="Explore 71 light/dark transparent 2D visuals, 4 dual-frame spectral movies, and 19 interactive 3D WebGL models." />
   <meta property="og:url" content="https://mahzadyar.github.io/REE-AuNPoM-Hex/studio.html" />
   <meta property="og:image" content="https://mahzadyar.github.io/REE-AuNPoM-Hex/assets/figures/toc-graphic.webp" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -27,7 +27,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <link rel="stylesheet" href="styles/palette.css" />
-  <link rel="stylesheet" href="styles/main.css?v=13" />
+  <link rel="stylesheet" href="styles/main.css?v=14" />
   <script>try{if(localStorage.getItem("ree-theme")!=="light")document.documentElement.dataset.theme="dark";}catch(_){}</script>
   <script type="importmap">
     {
@@ -58,15 +58,30 @@
     </div>
   </header>
 
-  <main class="studio-shell">
-    <aside class="studio-sidebar" aria-label="Visualization Navigator">
-      <div class="studio-sidebar-head">
+  <main id="studio-shell" class="studio-shell is-directory">
+    <section id="studio-directory" class="studio-directory" aria-label="Visual Studio Directory">
+      <div class="hub-wrap">
+        <div class="studio-directory-head">
+          <h1>Visual Studio Directory</h1>
+          <p>Browse every figure, series, dual-frame movie, 3D model, and verification audit from the main manuscript and Supporting Information. Select any card to open the interactive stage.</p>
+        </div>
+        <div class="hub-topbar">
+          <div id="studio-dir-stats" class="hub-stats"></div>
+          <input id="studio-dir-search" class="hub-search" type="search" placeholder="Search figures, basins, gases, audits…" aria-label="Search visual studio directory" />
+        </div>
+        <div id="studio-dir-sections" class="hub-wrap"></div>
+      </div>
+    </section>
+
+    <aside id="studio-sidebar" class="studio-sidebar" aria-label="Visualization Navigator" style="display: none;">
+      <div class="studio-sidebar-head" style="display: flex; flex-direction: column; gap: 0.45rem;">
+        <button id="studio-back-btn" class="hub-back-btn" type="button" style="align-self: flex-start;">← All Visuals</button>
         <input id="studio-search" class="studio-search" type="search" placeholder="Search figures, basins, gases…" aria-label="Search visualizations" />
       </div>
       <div id="studio-nav" class="studio-nav-scroll"></div>
     </aside>
 
-    <section class="studio-stage-col" aria-label="Active Visualization Stage">
+    <section id="studio-stage-col" class="studio-stage-col" aria-label="Active Visualization Stage" style="display: none;">
       <div class="studio-stage-head">
         <div class="studio-stage-title-wrap">
           <span id="stage-entry-badge" class="badge badge-b">Loading</span>
@@ -189,6 +204,6 @@
   </footer>
 
   <script type="module" src="js/theme.js?v=3"></script>
-  <script type="module" src="js/studio.js?v=14"></script>
+  <script type="module" src="js/studio.js?v=15"></script>
 </body>
 </html>

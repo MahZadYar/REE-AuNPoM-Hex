@@ -47,15 +47,29 @@ TBL_DIR.mkdir(parents=True, exist_ok=True)
 # OKHSL Canonical Palette (STYLE.md §1)
 A40 = "#241ec3"  # Blue
 A60 = "#5d78da"
+A70 = "#809aec"
+A80 = "#a7bbf9"
 B50 = "#7f00e0"  # Purple
 B60 = "#994ef3"
+B80 = "#c8aef9"
 C60 = "#27928d"  # Teal
 C80 = "#6bd1cb"
 D70 = "#c9942c"  # Gold
 D80 = "#ebb34f"
+D90 = "#fcd99f"
 G30 = "#2e2e2e"  # Dark Gray
 G60 = "#808080"  # Mid Gray
+W = "#ffffff"
 K = "#000000"
+
+LIGHTER_FILL = {
+    A40: A80,
+    A60: A80,
+    B50: B80,
+    B60: B80,
+    C60: C80,
+    D70: D90,
+}
 
 LAMBDA_L_NM = 785.0
 MODE_KEYS = ["brk_F1_laser", "brk_F2_laser", "brk_F2_h2o", "brk_F4_laser"]
@@ -84,7 +98,7 @@ MODE_MARKERS = {
     "brk_F4_laser": "D",
 }
 MODE_LEG = {
-    "brk_F1_laser": "F1 (1|3−, 785 nm)",
+    "brk_F1_laser": "F1 (1|3⁻, 785 nm)",
     "brk_F2_laser": "F2 (2|3, 785 nm)",
     "brk_F2_h2o":   "F2 (2|3, H₂O 1101 nm)",
     "brk_F4_laser": "F4 (1|3⁺, 785 nm)",
@@ -120,6 +134,8 @@ def configure_style() -> None:
         "mathtext.bf": "Fira Sans:bold",
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
+        "figure.facecolor": "none",
+        "axes.facecolor": (1.0, 1.0, 1.0, 0.10),
         "axes.linewidth": 0.50,
         "axes.edgecolor": K,
         "axes.labelcolor": K,
@@ -136,6 +152,10 @@ def configure_style() -> None:
         "xtick.direction": "in",
         "ytick.direction": "in",
         "legend.fontsize": 6.0,
+        "legend.frameon": True,
+        "legend.facecolor": W,
+        "legend.framealpha": 0.50,
+        "legend.edgecolor": "none",
         "grid.linewidth": 0.50,
         "grid.alpha": 0.10,
         "grid.color": K,
@@ -196,11 +216,12 @@ def plot_makima(
     ls: str = "-",
     lw: float = 1.0,
     marker: str = "o",
-    ms: float = 2.2,
+    ms: float = 2.4,
     mfc: str | None = None,
-    mew: float = 0.65,
+    mew: float = 0.85,
     label: str | None = None,
     alpha: float = 1.0,
+    marker_alpha: float | None = None,
     show_markers: bool = True,
     zorder: float = 3.0,
 ) -> None:
@@ -210,12 +231,13 @@ def plot_makima(
         xu, yu = xu[pos], yu[pos]
     if xu.size == 0:
         return
+    resolved_mfc = LIGHTER_FILL.get(color, color) if mfc is None else mfc
+    m_alpha = alpha if marker_alpha is None else marker_alpha
     mk: dict = {
         "marker": marker, "markersize": ms, "linestyle": "none",
-        "color": color, "markeredgewidth": mew, "alpha": alpha, "zorder": zorder + 0.2,
+        "color": color, "markeredgecolor": color, "markerfacecolor": resolved_mfc,
+        "markeredgewidth": mew, "alpha": m_alpha, "zorder": zorder + 0.2,
     }
-    if mfc is not None:
-        mk["markerfacecolor"] = mfc
     if xu.size >= 3:
         xd = np.linspace(xu[0], xu[-1], n_dense)
         if log_y:
@@ -228,13 +250,12 @@ def plot_makima(
             ax.plot(xu, yu, **mk)
             if label is not None:
                 lk: dict = {"color": color, "ls": ls, "lw": lw, "marker": marker,
-                            "ms": ms, "mew": mew, "alpha": alpha, "label": label}
-                if mfc is not None:
-                    lk["mfc"] = mfc
+                            "ms": ms, "mew": mew, "mec": color, "mfc": resolved_mfc,
+                            "alpha": alpha, "label": label}
                 ax.plot([], [], **lk)
     else:
         ax.plot(xu, yu, color=color, ls=ls, lw=lw, alpha=alpha, marker=marker,
-                ms=ms, mew=mew, mfc=(mfc if mfc is not None else color),
+                ms=ms, mew=mew, mec=color, mfc=resolved_mfc,
                 label=label, zorder=zorder)
 
 
@@ -253,7 +274,7 @@ def build_figure(summary: dict) -> None:
 
     # ---- Panel (a): P-1a Gap-Height Scaling (2-10 nm, fixed-λ, log10-makima) ----
     ax = axes[0, 0]
-    ax.axvspan(4.5, 5.5, color=D70, alpha=0.10, zorder=0, label="±0.5 nm window")
+    ax.axvspan(4.5, 5.5, facecolor=(0.0, 0.0, 0.0, 0.10), edgecolor="none", zorder=0, label="±0.5 nm window")
     ax.axvline(5.0, color=G60, ls=":", lw=0.65, zorder=1)
     for mk in MODE_KEYS:
         d = summary["p1a_sweep"][mk]
@@ -267,12 +288,12 @@ def build_figure(summary: dict) -> None:
             ls=MODE_LS[mk],
             lw=1.05,
             marker=MODE_MARKERS[mk],
-            ms=2.4,
-            mfc=("none" if mk in ("brk_F2_laser", "brk_F4_laser") else None),
-            mew=0.70,
+            ms=2.8,
+            mfc=(W if mk in ("brk_F2_laser", "brk_F4_laser") else None),
+            mew=0.85,
             label=MODE_LEG[mk],
         )
-    ax.set_title("a  Gap-Height Scaling (Fixed λ, Open Air)", loc="left")
+    ax.set_title("(a)  Gap-Height Scaling (Fixed λ, Open Air)", loc="left")
     ax.set_xlabel(r"Gap Height $h_{\mathrm{gap}}$ (nm)")
     ax.set_ylabel(r"Monochromatic $\mathrm{EE}_V(\lambda_{\mathrm{ref}})$")
     ax.set_xlim(1.75, 10.25)
@@ -280,7 +301,7 @@ def build_figure(summary: dict) -> None:
     ax.set_yscale("log")
     ax.set_ylim(22, 2.4e4)
     ax.grid(True)
-    ax.legend(frameon=False, loc="lower center", fontsize=6.0, ncol=2, columnspacing=1.0, handletextpad=0.45)
+    ax.legend(loc="lower center", fontsize=6.0, ncol=2, columnspacing=1.0, handletextpad=0.45)
 
     # ---- Panel (b): P-1c ped30 vs. D2 Steric Mask (Grouped Bars) ----
     ax = axes[0, 1]
@@ -289,7 +310,7 @@ def build_figure(summary: dict) -> None:
     d2_vals = [summary["d2_geometric_mask"][mk]["r30_pct"] for mk in MODE_KEYS]
     pk_vals = [summary["cross_support"][mk]["ped30_sio2"]["peak_ret_pct"] for mk in MODE_KEYS]
     fx_vals = [summary["cross_support"][mk]["ped30_sio2"]["ref_ret_pct"] for mk in MODE_KEYS]
-    b1 = ax.bar(xb - wb, d2_vals, width=wb, color=A40, label="D2 steric mask (r = 30 nm)")
+    b1 = ax.bar(xb - wb, d2_vals, width=wb, color=A40, label="3D-field steric mask (r = 30 nm)")
     b2 = ax.bar(xb,      pk_vals, width=wb, color=C60, label="Full-wave ped30 (peak-rec.)")
     b3 = ax.bar(xb + wb, fx_vals, width=wb, color=D70, label="Full-wave ped30 (fixed λ)")
     ax.axhline(100.0, color=G60, ls="--", lw=0.65, zorder=0)
@@ -298,14 +319,14 @@ def build_figure(summary: dict) -> None:
             hv = bar.get_height()
             ax.text(bar.get_x() + bar.get_width() / 2.0, hv + 1.8, f"{hv:.0f}",
                     ha="center", va="bottom", fontsize=6.0, color=G30)
-    ax.set_title("b  30 nm SiO₂ Pedestal vs. Steric Mask", loc="left")
+    ax.set_title("(b)  30 nm SiO₂ Pedestal vs. Steric Mask", loc="left")
     ax.set_xticks(xb)
     ax.set_xticklabels(MODE_SHORT)
     ax.set_ylabel(r"$\mathrm{EE}_V$ Retention vs. Open Air (%)")
     ax.set_ylim(0, 152)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.grid(True, axis="y")
-    ax.legend(frameon=False, loc="upper center", fontsize=6.0, ncol=2, columnspacing=0.9, handletextpad=0.45)
+    ax.legend(loc="upper center", fontsize=6.0, ncol=2, columnspacing=0.9, handletextpad=0.45)
 
     # ---- Panel (c): P-1b Crevice vdW Regularization & 2× Mesh Parity (Bars) ----
     ax = axes[1, 0]
@@ -327,20 +348,21 @@ def build_figure(summary: dict) -> None:
         ax.text(xc[idx] - 1.5 * wc + 0.10, max(v0[idx], v05[idx]) + 320, f"{surv:.0f}%",
                 ha="center", va="bottom", fontsize=6.0, color=B50)
     ax.text(0.985, 0.72, "base vs. 2× parity:\n≤0.05% (0 nm)\n≤0.94% (0.5 nm)",
-            transform=ax.transAxes, ha="right", va="top", fontsize=6.0, color=G30)
-    ax.set_title("c  5.2 nm Spacer Crevice Exclusion & Mesh Check", loc="left")
+            transform=ax.transAxes, ha="right", va="top", fontsize=6.0, color=G30,
+            bbox=dict(boxstyle="round,pad=0.25", facecolor=(1.0, 1.0, 1.0, 0.50), edgecolor="none"))
+    ax.set_title("(c)  5.2 nm Spacer Crevice Exclusion & Mesh Check", loc="left")
     ax.set_xticks(xc)
     ax.set_xticklabels(mc_lbls)
     ax.set_ylabel(r"Peak $\mathrm{EE}_V(\lambda_{\mathrm{pk}})$")
     ax.set_ylim(0, 17800)
     ax.set_yticks([0, 3000, 6000, 9000, 12000])
     ax.grid(True, axis="y")
-    ax.legend(frameon=False, loc="upper center", fontsize=6.0, ncol=2, columnspacing=0.9, handletextpad=0.45)
+    ax.legend(loc="upper center", fontsize=6.0, ncol=2, columnspacing=0.9, handletextpad=0.45)
 
     # ---- Panel (d): Cross-Support Peak-Recovered Retention (log10 Bars) ----
     ax = axes[1, 1]
     sup_defs = [
-        ("open_3nm",   "Open 3 nm",   A60),
+        ("open_3nm",   "Open 3 nm",   A70),
         ("open_8nm",   "Open 8 nm",   G60),
         ("ped30_sio2", "ped30 SiO₂",  C60),
         ("sio2_5p2nm", "SiO₂ 5.2 nm", A40),
@@ -359,14 +381,14 @@ def build_figure(summary: dict) -> None:
             ax.text(bar0.get_x() + bar0.get_width() / 2.0, bar0.get_height() * 1.18,
                     "dip", ha="center", va="bottom", fontsize=6.0, color=A40, rotation=90)
     ax.axhline(100.0, color=G60, ls="--", lw=0.65, zorder=0)
-    ax.set_title("d  Peak-Recovered Retention vs. Open 5 nm", loc="left")
+    ax.set_title("(d)  Peak-Recovered Retention vs. Open 5 nm", loc="left")
     ax.set_xticks(xd)
     ax.set_xticklabels(MODE_SHORT)
     ax.set_ylabel(r"Peak $\mathrm{EE}_V^{\mathrm{pk}}$ / Open 5 nm (%)")
     ax.set_yscale("log")
     ax.set_ylim(1.4, 4800)
     ax.grid(True, axis="y")
-    ax.legend(frameon=False, loc="upper center", fontsize=6.0, ncol=3, columnspacing=0.75, handletextpad=0.35)
+    ax.legend(loc="upper center", fontsize=6.0, ncol=3, columnspacing=0.75, handletextpad=0.35)
 
     # ---- Panel (e): Full Stokes Spectra (log10-makima, F1 & F2b) ----
     ax = axes[2, 0]
@@ -394,8 +416,8 @@ def build_figure(summary: dict) -> None:
     ]:
         xs, ys = merged_f1(rl)
         plot_makima(ax, xs, ys, log_y=True, n_dense=500, color=col, ls=ls, lw=0.95,
-                    marker=mrk, ms=1.7, mfc=("none" if ls != "-" else None), mew=0.55,
-                    alpha=0.95, label=lbl, zorder=3)
+                    marker=mrk, ms=2.2, mfc=(W if ls != "-" else None), mew=0.85,
+                    alpha=1.0, marker_alpha=0.30, label=lbl, zorder=3)
 
     for ctag, lbl, col, ls, mrk in [
         ("spec_F2b_23_open",  "F2b open air", B50, "-",  "o"),
@@ -406,21 +428,21 @@ def build_figure(summary: dict) -> None:
         xs = wl_to_shift(np.array([fval(r, "lambda_nm") for r in sr]))
         ys = np.array([fval(r, "EE_V") for r in sr])
         plot_makima(ax, xs, ys, log_y=True, n_dense=500, color=col, ls=ls, lw=1.05,
-                    marker=mrk, ms=1.8, mfc=("none" if ls != "-" else None), mew=0.60,
-                    label=lbl, zorder=4)
+                    marker=mrk, ms=2.2, mfc=(W if ls != "-" else None), mew=0.85,
+                    alpha=1.0, marker_alpha=0.30, label=lbl, zorder=4)
 
-    ax.set_title("e  Supported Stokes Spectra (F1 vs. F2b Broad #1)", loc="left")
+    ax.set_title("(e)  Supported Stokes Spectra (F1 vs. F2b Broad #1)", loc="left")
     ax.set_xlabel("Raman Shift Δν̃ (cm⁻¹)")
     ax.set_ylabel(r"Spectral $\mathrm{EE}_V(\Delta\tilde{\nu})$")
     ax.set_xlim(0, 4200)
     ax.set_yscale("log")
     ax.set_ylim(10, 2.8e4)
     ax.grid(True)
-    ax.legend(frameon=False, loc="upper center", fontsize=6.0, ncol=3, columnspacing=0.85, handletextpad=0.4)
+    ax.legend(loc="upper center", fontsize=6.0, ncol=3, columnspacing=0.85, handletextpad=0.4)
 
     # ---- Panel (f): Apples-to-Apples EE_V^broad Across Supports (Bars) ----
     ax = axes[2, 1]
-    geoms = [("F1", "F1 (1|3−)"), ("F2b", "F2b (2|3 broad #1)"), ("F4", "F4 (1|3⁺)")]
+    geoms = [("F1", "F1 (1|3⁻)"), ("F2b", "F2b (2|3 broad #1)"), ("F4", "F4 (1|3⁺)")]
     xf = np.arange(len(geoms))
     wf = 0.25
     oa_v, pd_v, sp_v = [], [], []
@@ -440,7 +462,7 @@ def build_figure(summary: dict) -> None:
         summary["f2b_broad_integrals"]["sio2_5nm"]["EE_V_broad_vdw05"],
     ]
     ax.plot([1 - wf, 1, 1 + wf], f2b_vdw05, linestyle="none", marker="D", ms=4.2,
-            mfc=D80, mec=K, mew=0.65, zorder=5, label=r"$d_{\mathrm{vdW}} = 0.5$ nm (F2b)")
+            mfc=D90, mec=D70, mew=0.95, zorder=5, label=r"$d_{\mathrm{vdW}} = 0.5$ nm (F2b)")
     for bars in (bf1, bf2, bf3):
         for bar in bars:
             hv = bar.get_height()
@@ -450,18 +472,18 @@ def build_figure(summary: dict) -> None:
     ax.text(1 + wf, f2b_vdw05[2] - 34, f"{f2b_vdw05[2]:.0f}",
             ha="center", va="top", fontsize=6.0, color=K)
 
-    ax.set_title(r"f  Apples-to-Apples Broadband $\mathrm{EE}_V^{\mathrm{broad}}$", loc="left")
+    ax.set_title("(f)  Apples-to-Apples Broadband EE", loc="left")
     ax.set_xticks(xf)
     ax.set_xticklabels([gl for _, gl in geoms])
     ax.set_ylabel(r"Broadband $\mathrm{EE}_V^{\mathrm{broad}}$")
     ax.set_ylim(0, 960)
     ax.set_yticks([0, 200, 400, 600])
     ax.grid(True, axis="y")
-    ax.legend(frameon=False, loc="upper center", fontsize=6.0, ncol=2, columnspacing=0.9, handletextpad=0.45)
+    ax.legend(loc="upper center", fontsize=6.0, ncol=2, columnspacing=0.9, handletextpad=0.45)
 
     out_pdf = OUT_DIR / "gap-and-support-realism-audit.pdf"
     out_png = OUT_DIR / "gap-and-support-realism-audit.png"
-    fig.savefig(out_pdf, transparent=True, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_pdf, facecolor="none", edgecolor="none", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(out_png, dpi=300, facecolor="none", edgecolor="none", bbox_inches="tight", pad_inches=0.04)
     if os.environ.get("PUB_EXPORT_DARK") == "1":
         sys.path.insert(0, str(OUT_DIR.parents[1] / "_shared"))
@@ -491,15 +513,13 @@ def write_peak_summary_table(summary: dict) -> None:
     lines = [
         r"% Auto-generated by Deliverables/Visualizations/gap-and-support-realism-audit/src/generate_gap_and_support_realism_audit.py",
         r"\begingroup",
-        r"\scriptsize",
         r"\setlength{\tabcolsep}{3.0pt}",
-        r"\renewcommand{\arraystretch}{1.10}",
+        r"\renewcommand{\arraystretch}{1.12}",
         r"\rowcolors{2}{white}{astTableBand}",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}lcccc@{}}",
+        r"\begin{tabularx}{\textwidth}{lCCCC}",
         r"\toprule",
         r"\rowcolor{astTableHead}",
-        r"\thdr{Configuration ($\rho = 0$ in Solid)} & \thdr{$\text{F1}$ ($\text{1|3}^-$, $\lambda_L$)} & \thdr{$\text{F2}$ ($\text{2|3}$, $\lambda_L$)} & \thdr{$\text{F2}$ ($\text{2|3}$, $\ce{H2O}$)} & \thdr{$\text{F4}$ ($\text{1|3}^+$, $\lambda_L$)} \\",
+        r"\thdr{Configuration ($\rho = 0$ in Solid)} & \thdr{\tstack{$\text{F1}$ ($\text{1|3}^-$, $\lambda_L$)}{Peak ($\Delta\lambda$) / Ret.}} & \thdr{\tstack{$\text{F2}$ ($\text{2|3}$, $\lambda_L$)}{Peak ($\Delta\lambda$) / Ret.}} & \thdr{\tstack{$\text{F2}$ ($\text{2|3}$, $\ce{H2O}$)}{Peak ($\Delta\lambda$) / Ret.}} & \thdr{\tstack{$\text{F4}$ ($\text{1|3}^+$, $\lambda_L$)}{Peak ($\Delta\lambda$) / Ret.}} \\",
         r"\midrule",
     ]
     def fmt_int(x: float) -> str:
@@ -510,33 +530,33 @@ def write_peak_summary_table(summary: dict) -> None:
         for mk in MODE_KEYS:
             d = summary["cross_support"][mk][sk]
             if d.get("quenched_fano_dip"):
-                cells.append(r"Fano dip ($63$ at $785$; min $12.4$)$^\ddagger$")
+                cells.append(r"\tstack{Fano dip ($63$ at $785$)}{\astTableSub{min $12.4^\ddagger$}}")
             elif sk == "open_5nm":
                 pk = d["makima_peak_EE_Vm"]
                 wl = d["makima_peak_wl_nm"]
-                cells.append(f"${fmt_int(pk)}$ (${wl:.2f}\\,\\text{{nm}}$)")
+                cells.append(f"\\tstack{{${fmt_int(pk)}$}}{{\\astTableSub{{${wl:.1f}\\,\\text{{nm}}$}}}}")
             else:
                 pk = d["makima_peak_EE_Vm"]
                 dwl = d["delta_peak_wl_nm"]
+                dwl_s = f"{dwl:+.1f}" if abs(dwl) >= 1.0 else f"{dwl:+.2f}"
                 pr = d["peak_ret_pct"]
                 fr = d["ref_ret_pct"]
                 cells.append(
-                    f"${fmt_int(pk)}$ (${dwl:+.2f}\\,\\text{{nm}}$, ${pr:.1f}\\%$ / ${fr:.1f}\\%$)"
+                    f"\\tstack{{${fmt_int(pk)}$ (${dwl_s}\\,\\text{{nm}}$)}}{{\\astTableSub{{${pr:.1f}\\%$ / ${fr:.1f}\\%$}}}}"
                 )
         if sk in ("ped20_sio2", "sio2_5p2nm", "facet_0p20"):
             lines.append(r"\midrule")
         lines.append(f"{label} & " + " & ".join(cells) + r" \\")
     lines.extend([
         r"\midrule",
-        r"Post-hoc \texttt{D2} steric mask ($r_{\text{ped}} = 20 / 30\,\text{nm}$) & "
+        r"Post-hoc 3D-field steric mask ($r_{\text{ped}} = 20 / 30\,\text{nm}$) & "
         + " & ".join([
             f"${summary['d2_geometric_mask'][mk]['r20_pct']:.1f}\\%$ / ${summary['d2_geometric_mask'][mk]['r30_pct']:.1f}\\%$"
             for mk in MODE_KEYS
         ])
         + r" \\",
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabularx}",
         r"\endgroup",
     ])
     out = TBL_DIR / "gap-and-support-peak-summary.tex"
@@ -548,15 +568,13 @@ def write_stokes_broadband_table(summary: dict) -> None:
     lines = [
         r"% Auto-generated by Deliverables/Visualizations/gap-and-support-realism-audit/src/generate_gap_and_support_realism_audit.py",
         r"\begingroup",
-        r"\scriptsize",
         r"\setlength{\tabcolsep}{3.0pt}",
-        r"\renewcommand{\arraystretch}{1.10}",
+        r"\renewcommand{\arraystretch}{1.12}",
         r"\rowcolors{2}{white}{astTableBand}",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}llccccccc@{}}",
+        r"\begin{tabularx}{\textwidth}{llcCCCCCC}",
         r"\toprule",
         r"\rowcolor{astTableHead}",
-        r"\thdr{Optimum} & \thdr{Support ($d_{\text{vdW}}$)} & \thdr{$\mathrm{EE}_V^{\text{broad}}$} & \thdr{$\mathrm{EE}_S^{\text{broad}}$ ($\times 10^3$)} & \thdr{$\ce{SF6}$} & \thdr{$\ce{CO2}$} & \thdr{$\ce{H2S}$} & \thdr{$\ce{CH4}$} & \thdr{$\ce{H2O}$} \\",
+        r"\thdr{Optimum} & \thdr{Support ($d_{\text{vdW}}$)} & \thdr{$\mathrm{EE}_V^{\text{broad}}$} & \thdr{\tstack{$\mathrm{EE}_S^{\text{broad}}$}{($\times 10^3$)}} & \thdr{$\ce{SF6}$} & \thdr{$\ce{CO2}$} & \thdr{$\ce{H2S}$} & \thdr{$\ce{CH4}$} & \thdr{$\ce{H2O}$} \\",
         r"\midrule",
     ]
     row_groups = [
@@ -585,12 +603,11 @@ def write_stokes_broadband_table(summary: dict) -> None:
                 v10 = d["EE_V_broad_vdw10"]
                 r05 = v05 / src["open_air"]["EE_V_broad_vdw05"] * 100.0
                 lines.append(
-                    f" & \\quad\\textit{{vdW check}} ($0.5 / 1.0\\,\\text{{nm}}$) & ${v05:.1f}$ / ${v10:.1f}$ (${r05:.1f}\\%$)$^\\dagger$ & --- & --- & --- & --- & --- & --- \\\\"
+                    f" & \\quad\\textit{{vdW check}} ($0.5 / 1.0\\,\\text{{nm}}$) & \\tstack{{${v05:.1f}$ / ${v10:.1f}$}}{{\\astTableSub{{(${r05:.1f}\\%$)$^\\dagger$}}}} & --- & --- & --- & --- & --- & --- \\\\"
                 )
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabularx}",
         r"\endgroup",
     ])
     out = TBL_DIR / "supported-stokes-and-broadband-summary.tex"
@@ -599,9 +616,12 @@ def write_stokes_broadband_table(summary: dict) -> None:
 
 
 def main() -> None:
+    import sys
+    tables_only = "--tables-only" in sys.argv
     configure_style()
     summary = json.loads((RAW_D4 / "d4a_p1_analytics_summary.json").read_text(encoding="utf-8"))
-    build_figure(summary)
+    if not tables_only:
+        build_figure(summary)
     write_peak_summary_table(summary)
     write_stokes_broadband_table(summary)
     print("[DONE] generate_gap_and_support_realism_audit.py completed.")

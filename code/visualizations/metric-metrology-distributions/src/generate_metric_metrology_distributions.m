@@ -110,13 +110,13 @@ function outPaths = generate_metric_metrology_distributions(options)
     stEVA = getMetricStyle("EE_V_analyte");
 
     tracks = [ ...
-        struct("data", {double(pred.EF_max_laser(:))}, "spec", stE4,  "colMain", pal.C.C60, "colTxt", pal.C.C40, "xLabel", "{}EF_{max}^{\itL}",      "optMax", efMaxOpt,       "gasMax", []), ...
-        struct("data", {double(pred.EE_S_laser(:))},   "spec", stESL, "colMain", pal.A.A60, "colTxt", pal.A.A40, "xLabel", "{}EE_{\itS}^{\itL}",     "optMax", eesLaserOpt,    "gasMax", []), ...
-        struct("data", {eesBroad},                     "spec", stESB, "colMain", pal.A.A60, "colTxt", pal.A.A40, "xLabel", "{}EE_{\itS}^{broad}",    "optMax", eesBroadOpt,    "gasMax", []), ...
-        struct("data", {eesPool},                      "spec", stESA, "colMain", pal.A.A60, "colTxt", pal.A.A40, "xLabel", "{}EE_{\itS}^{analyte}",  "optMax", max(eesGasMax), "gasMax", eesGasMax), ...
-        struct("data", {double(pred.EE_V_laser(:))},   "spec", stEVL, "colMain", pal.B.B60, "colTxt", pal.B.B40, "xLabel", "{}EE_{\itV}^{\itL}",     "optMax", eevLaserOpt,    "gasMax", []), ...
-        struct("data", {eevBroad},                     "spec", stEVB, "colMain", pal.B.B60, "colTxt", pal.B.B40, "xLabel", "{}EE_{\itV}^{broad}",    "optMax", eevBroadOpt,    "gasMax", []), ...
-        struct("data", {eevPool},                      "spec", stEVA, "colMain", pal.B.B60, "colTxt", pal.B.B40, "xLabel", "{}EE_{\itV}^{analyte}",  "optMax", max(eevGasMax), "gasMax", eevGasMax) ...
+        struct("data", {double(pred.EF_max_laser(:))}, "spec", stE4,  "colMain", pal.C.C60, "colLight", pal.C.C80, "colTxt", pal.C.C40, "xLabel", "{}EF_{max}^{\itL}",      "optMax", efMaxOpt,       "gasMax", []), ...
+        struct("data", {double(pred.EE_S_laser(:))},   "spec", stESL, "colMain", pal.A.A60, "colLight", pal.A.A80, "colTxt", pal.A.A40, "xLabel", "{}EE_{\itS}^{\itL}",     "optMax", eesLaserOpt,    "gasMax", []), ...
+        struct("data", {eesBroad},                     "spec", stESB, "colMain", pal.A.A60, "colLight", pal.A.A80, "colTxt", pal.A.A40, "xLabel", "{}EE_{\itS}^{broad}",    "optMax", eesBroadOpt,    "gasMax", []), ...
+        struct("data", {eesPool},                      "spec", stESA, "colMain", pal.A.A60, "colLight", pal.A.A80, "colTxt", pal.A.A40, "xLabel", "{}EE_{\itS}^{analyte}",  "optMax", max(eesGasMax), "gasMax", eesGasMax), ...
+        struct("data", {double(pred.EE_V_laser(:))},   "spec", stEVL, "colMain", pal.B.B60, "colLight", pal.B.B80, "colTxt", pal.B.B40, "xLabel", "{}EE_{\itV}^{\itL}",     "optMax", eevLaserOpt,    "gasMax", []), ...
+        struct("data", {eevBroad},                     "spec", stEVB, "colMain", pal.B.B60, "colLight", pal.B.B80, "colTxt", pal.B.B40, "xLabel", "{}EE_{\itV}^{broad}",    "optMax", eevBroadOpt,    "gasMax", []), ...
+        struct("data", {eevPool},                      "spec", stEVA, "colMain", pal.B.B60, "colLight", pal.B.B80, "colTxt", pal.B.B40, "xLabel", "{}EE_{\itV}^{analyte}",  "optMax", max(eevGasMax), "gasMax", eevGasMax) ...
     ];
     nT   = numel(tracks);
     xPos = [4.05, 5.45, 6.45, 7.45, 8.85, 9.85, 10.85];
@@ -135,9 +135,13 @@ function outPaths = generate_metric_metrology_distributions(options)
     xlim(ax, [xMin, xMax]);
     ylim(ax, [yMin, yMax]);
 
+    % Plot interior background (90% transparent white Light / black Dark)
+    patch(ax, [xMin, xMax, xMax, xMin], [yMin, yMin, yMax, yMax], pal.W, ...
+        "FaceAlpha", 0.10, "EdgeColor", "none", "Tag", "plot_interior_bg");
+
     %% 4. Literature-reported SERS metrology ranges (leftmost column, ovals with vanishing uncertainty halos)
     % Unbound non-adsorbing gas AEF ~ 1 horizontal reference line
-    plot(ax, [xMin, xMax], [0, 0], "--", "Color", [pal.G.G40, 0.65], "LineWidth", 0.75);
+    plot(ax, [xMin, xMax], [0, 0], "--", "Color", [pal.K, 0.65], "LineWidth", 0.75);
 
     litSpecs = [ ...
         struct("xc", 0.90, "y0", 4.0, "y1", 6.0,  "col", pal.B.B60, "txtCol", pal.B.B30, "haloY", 0.35, ...
@@ -227,11 +231,11 @@ function outPaths = generate_metric_metrology_distributions(options)
         yv = [yi, fliplr(yi)];
         patch(ax, xv, yv, colMain, "FaceAlpha", 0.50, "EdgeColor", "none");
 
-        % Upright candlestick: 10-90% 1.0pt black solid whisker, opaque 25-75% IQR box, 0.5pt dashed median line across PDF width
+        % Upright candlestick: 10-90% 1.0pt black solid whisker, opaque borderless 25-75% IQR box, 0.5pt dashed median line across PDF width
         plot(ax, [xc, xc], [lq(1), lq(5)], "-", "Color", pal.K, "LineWidth", 1.0);
         patch(ax, [xc - boxHalfW, xc + boxHalfW, xc + boxHalfW, xc - boxHalfW], ...
             [lq(2), lq(2), lq(4), lq(4)], ...
-            colMain, "FaceAlpha", 1.0, "EdgeColor", pal.K, "LineWidth", 0.5);
+            colMain, "FaceAlpha", 1.0, "EdgeColor", "none");
         fMed = interp1(yi, fKde, lq(3), "linear", 0.25);
         wMed = max(boxHalfW, violinHalfW * fMed);
         plot(ax, [xc - wMed, xc + wMed], [lq(3), lq(3)], "--", "Color", pal.K, "LineWidth", 0.5);
@@ -253,7 +257,7 @@ function outPaths = generate_metric_metrology_distributions(options)
 
         % Global #1 optimum marker (^ triangle) + value + bold metric name above
         plot(ax, xc, lOpt, "^", "MarkerSize", 5.6, ...
-            "MarkerFaceColor", colMain, "MarkerEdgeColor", pal.K, "LineWidth", 0.75);
+            "MarkerFaceColor", tr.colLight, "MarkerEdgeColor", colTxt, "LineWidth", 0.85);
         text(ax, xc, lOpt + 0.22, localFormatSI(tr.optMax), ...
             "FontName", style.fontText, "FontSize", 6.8, "FontWeight", "normal", "Color", colTxt, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "bottom", "Interpreter", "tex");
@@ -265,7 +269,7 @@ function outPaths = generate_metric_metrology_distributions(options)
     %% 6. Axes styling & major decade gridlines
     yticks(ax, 0:1:10);
     yticklabels(ax, arrayfun(@(p) sprintf("10^{%d}", p), 0:1:10, "UniformOutput", false));
-    xticks(ax, xPos);
+    xticks(ax, []);
     xticklabels(ax, []);
 
     ax.YGrid = "on";
@@ -323,17 +327,17 @@ function outPaths = generate_metric_metrology_distributions(options)
         "FontSize", style.fontSize.legend, "FontWeight", "normal", "Color", pal.G.G20, ...
         "VerticalAlignment", "middle", "Interpreter", "tex");
 
-    % 2. Upright IQR Box (opaque) + 1.0pt Black Whisker + 0.5pt Dashed Median line
+    % 2. Upright IQR Box (opaque borderless) + 1.0pt Black Whisker + 0.5pt Dashed Median line
     plot(axLeg, [0.275, 0.275], [0.12, 0.88], "-", "Color", pal.K, "LineWidth", 1.0);
     patch(axLeg, [0.266, 0.284, 0.284, 0.266], [0.30, 0.30, 0.70, 0.70], pal.G.G60, ...
-        "FaceAlpha", 1.0, "EdgeColor", pal.K, "LineWidth", 0.5);
+        "FaceAlpha", 1.0, "EdgeColor", "none");
     plot(axLeg, [0.261, 0.289], [0.50, 0.50], "--", "Color", pal.K, "LineWidth", 0.5);
     text(axLeg, 0.296, 0.50, "10–90%, IQR, Median", "FontName", style.fontText, ...
         "FontSize", style.fontSize.legend, "FontWeight", "normal", "Color", pal.G.G20, ...
         "VerticalAlignment", "middle", "Interpreter", "tex");
 
     % 3. Global Max (^ triangle)
-    plot(axLeg, 0.610, 0.50, "^", "MarkerSize", 5.6, "MarkerFaceColor", pal.G.G60, "MarkerEdgeColor", pal.K, "LineWidth", 0.75);
+    plot(axLeg, 0.610, 0.50, "^", "MarkerSize", 5.6, "MarkerFaceColor", pal.G.G80, "MarkerEdgeColor", pal.G.G30, "LineWidth", 0.85);
     text(axLeg, 0.622, 0.50, "Global Max", "FontName", style.fontText, ...
         "FontSize", style.fontSize.legend, "FontWeight", "normal", "Color", pal.G.G20, ...
         "VerticalAlignment", "middle", "Interpreter", "tex");
@@ -346,6 +350,10 @@ function outPaths = generate_metric_metrology_distributions(options)
 
     %% 9. Apply style & export
     applyPubStyle(fig, style);
+    ax.TickDir = "in";
+    ax.TickLength = [0.008, 0.008];
+    axR.TickDir = "in";
+    axR.TickLength = [0.008, 0.008];
     drawnow;
 
     outPaths = exportPubFigure(fig, options.OutputDir, "metric-metrology-distributions", ...

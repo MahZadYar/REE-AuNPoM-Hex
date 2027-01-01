@@ -229,8 +229,13 @@ function applyPubStyle(fig, style, options)
                 drawnow;
                 bf = lg.BoxFace;
                 if ~isempty(bf)
+                    isBorderless = isprop(lg, "EdgeColor") && localIsNoneColor(lg.EdgeColor);
+                    alphaByte = uint8(191);
+                    if isBorderless
+                        alphaByte = uint8(128); % 50% transparent white
+                    end
                     bf.ColorType = "truecoloralpha";
-                    bf.ColorData = uint8([255; 255; 255; 191]); % 25% transparent white
+                    bf.ColorData = uint8([255; 255; 255; alphaByte]);
                 end
             catch
             end

@@ -41,12 +41,26 @@ TBL_DIR.mkdir(parents=True, exist_ok=True)
 
 # OKHSL Canonical Palette (STYLE.md §1)
 A40 = "#241ec3"  # Blue
+A80 = "#a7bbf9"
 B50 = "#7f00e0"  # Purple
+B80 = "#c8aef9"
 C60 = "#27928d"  # Teal
+C80 = "#6bd1cb"
 D70 = "#c9942c"  # Gold
+D90 = "#fcd99f"
 G30 = "#2e2e2e"  # Dark Gray (half-space reference)
 G60 = "#808080"  # Mid Gray (parity guide)
+G90 = "#dedede"
+W = "#ffffff"
 K = "#000000"
+
+LIGHTER_FILL = {
+    A40: A80,
+    B50: B80,
+    C60: C80,
+    D70: D90,
+    G30: G90,
+}
 
 LAMBDA_L_NM = 785.0
 SLAB_ORDER = ["ibc_v2", "film_100nm", "film_200nm", "film_300nm", "film_1000nm"]
@@ -65,11 +79,11 @@ SLAB_COLORS = {
     "film_1000nm": G30,
 }
 SLAB_LS = {
-    "ibc_v2": "-",
-    "film_100nm": ":",
+    "film_100nm": "-",
     "film_200nm": "--",
     "film_300nm": "-.",
-    "film_1000nm": "-",
+    "film_1000nm": ":",
+    "ibc_v2": "-",
 }
 SLAB_MARKERS = {
     "ibc_v2": "o",
@@ -147,6 +161,8 @@ def configure_style() -> None:
         "mathtext.bf": "Fira Sans:bold",
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
+        "figure.facecolor": "none",
+        "axes.facecolor": (1.0, 1.0, 1.0, 0.10),
         "axes.linewidth": 0.50,
         "axes.edgecolor": K,
         "axes.labelcolor": K,
@@ -163,6 +179,10 @@ def configure_style() -> None:
         "xtick.direction": "in",
         "ytick.direction": "in",
         "legend.fontsize": 6.2,
+        "legend.frameon": True,
+        "legend.facecolor": W,
+        "legend.framealpha": 0.50,
+        "legend.edgecolor": "none",
         "grid.linewidth": 0.50,
         "grid.alpha": 0.10,
         "grid.color": K,
@@ -221,9 +241,10 @@ def plot_makima(
     marker: str = "o",
     ms: float = 2.5,
     mfc: str | None = None,
-    mew: float = 0.7,
+    mew: float = 0.85,
     label: str | None = None,
     alpha: float = 1.0,
+    marker_alpha: float | None = None,
     show_markers: bool = True,
     zorder: float = 3.0,
 ) -> None:
@@ -233,12 +254,13 @@ def plot_makima(
         xu, yu = xu[pos], yu[pos]
     if xu.size == 0:
         return
+    resolved_mfc = LIGHTER_FILL.get(color, color) if mfc is None else mfc
+    m_alpha = alpha if marker_alpha is None else marker_alpha
     mk: dict = {
         "marker": marker, "markersize": ms, "linestyle": "none",
-        "color": color, "markeredgewidth": mew, "alpha": alpha, "zorder": zorder + 0.2,
+        "color": color, "markeredgecolor": color, "markerfacecolor": resolved_mfc,
+        "markeredgewidth": mew, "alpha": m_alpha, "zorder": zorder + 0.2,
     }
-    if mfc is not None:
-        mk["markerfacecolor"] = mfc
     if xu.size >= 3:
         xd = np.linspace(xu[0], xu[-1], n_dense)
         if log_y:
@@ -251,13 +273,12 @@ def plot_makima(
             ax.plot(xu, yu, **mk)
             if label is not None:
                 lk: dict = {"color": color, "ls": ls, "lw": lw, "marker": marker,
-                            "ms": ms, "mew": mew, "alpha": alpha, "label": label}
-                if mfc is not None:
-                    lk["mfc"] = mfc
+                            "ms": ms, "mew": mew, "mec": color, "mfc": resolved_mfc,
+                            "alpha": alpha, "label": label}
                 ax.plot([], [], **lk)
     else:
         ax.plot(xu, yu, color=color, ls=ls, lw=lw, alpha=alpha, marker=marker,
-                ms=ms, mew=mew, mfc=(mfc if mfc is not None else color),
+                ms=ms, mew=mew, mec=color, mfc=resolved_mfc,
                 label=label, zorder=zorder)
 
 
@@ -281,36 +302,39 @@ def build_figure(summary: dict) -> None:
 
     # ---- Panel (a): C-4a F1 (1|3-) Pure Au Slab Ladder Bracket (makima) ----
     ax = axes[0, 0]
-    for sk, pool in [
-        ("ibc_v2", [r for r in ibc_b if r["substage"].startswith("brk_F1_laser")]),
-        ("film_200nm", [r for r in c4a_200 if r["substage"].startswith("brk_F1_laser")]),
-        ("film_100nm", [r for r in c4a_100 if r["geomTag"] == "F1"]),
-        ("film_300nm", [r for r in c4a_300 if r["geomTag"] == "F1"]),
-        ("film_1000nm", [r for r in c4a_1000 if r["geomTag"] == "F1"]),
-    ]:
+    slab_specs_a = [
+        ("film_100nm",  3.0, [r for r in c4a_100 if r["geomTag"] == "F1"]),
+        ("film_200nm",  3.5, [r for r in c4a_200 if r["substage"].startswith("brk_F1_laser")]),
+        ("film_300nm",  4.0, [r for r in c4a_300 if r["geomTag"] == "F1"]),
+        ("film_1000nm", 4.5, [r for r in c4a_1000 if r["geomTag"] == "F1"]),
+        ("ibc_v2",      5.0, [r for r in ibc_b if r["substage"].startswith("brk_F1_laser")]),
+    ]
+    for sk, z_ord, pool in slab_specs_a:
         sr = dedup_rows_by_wl(pool)
+        ms_val = {"ibc_v2": 2.7, "film_200nm": 2.8, "film_100nm": 3.3, "film_300nm": 3.8, "film_1000nm": 3.6}[sk]
         plot_makima(
             ax,
             [fval(r, "lambda_nm") for r in sr],
             [fval(r, "EE_V") for r in sr],
             color=SLAB_COLORS[sk],
             ls=SLAB_LS[sk],
-            lw=1.05 if sk in ("ibc_v2", "film_200nm") else 0.90,
+            lw=1.15 if sk == "film_100nm" else (1.05 if sk in ("ibc_v2", "film_200nm") else 0.95),
             marker=SLAB_MARKERS[sk],
-            ms=2.4 if sk in ("ibc_v2", "film_200nm") else 3.2,
-            mfc=("none" if sk in ("film_100nm", "film_300nm") else None),
-            mew=0.75,
+            ms=ms_val,
+            mfc=(W if sk in ("film_100nm", "film_300nm") else None),
+            mew=0.90 if sk == "film_1000nm" else 0.85,
+            marker_alpha=(1.0 if sk == "ibc_v2" else 0.65),
             label=SLAB_LABELS[sk],
-            zorder=3.0 if sk == "ibc_v2" else 4.0,
+            zorder=z_ord,
         )
     ax.axvline(785.0, color=G60, ls=":", lw=0.6, zorder=1)
-    ax.set_title("a  F1 (1|3-) Pure Au Slab Ladder", loc="left")
+    ax.set_title("(a)  F1 (1|3⁻) Pure Au Slab Ladder", loc="left")
     ax.set_xlabel("Wavelength λ (nm)")
     ax.set_ylabel(r"$\mathrm{EE}_V$")
     ax.set_xlim(781.6, 792.9)
     ax.set_ylim(-120, 6250)
     ax.grid(True)
-    ax.legend(frameon=False, loc="upper right", fontsize=6.1, ncol=1)
+    ax.legend(loc="upper right", fontsize=6.1, ncol=1)
 
     # ---- Panel (b): C-4a Relative Deviation vs. 1000 nm Pure Au Limit (Bars) ----
     ax = axes[0, 1]
@@ -325,38 +349,39 @@ def build_figure(summary: dict) -> None:
         ax.bar(xb + (i - 1.5) * wb, diffs, width=wb, color=SLAB_COLORS[sk], label=SLAB_LABELS[sk])
     ax.axhline(1.0, color=G60, ls="--", lw=0.65, zorder=0)
     ax.text(len(b_keys) - 0.50, 1.25, "1%", fontsize=6.2, color=G60, ha="right", va="bottom")
-    ax.set_title("b  Deviation vs. 1000 nm Pure Au Limit", loc="left")
+    ax.set_title("(b)  Deviation vs. 1000 nm Pure Au Limit", loc="left")
     ax.set_xticks(xb)
     ax.set_xticklabels(b_lbls, rotation=22, ha="right")
     ax.set_ylabel(r"$|\Delta\mathrm{EE}_V|$ vs. 1000 nm Au (%)")
     ax.set_yscale("log")
     ax.set_ylim(8e-4, 1.2e3)
     ax.grid(True, axis="y")
-    ax.legend(frameon=False, loc="upper center", ncol=2, fontsize=6.0)
+    ax.legend(loc="upper center", ncol=2, fontsize=6.0)
 
     # ---- Panel (c): C-4a Adaptive Stokes Spectra (log10-makima) ----
     ax = axes[1, 0]
     spec_cols = {"F1": A40, "F2": B50, "F4": C60}
-    spec_lbls = {"F1": "1|3- (F1)", "F2": "2|3 (F2)", "F4": "1|3+ (F4)"}
+    spec_lbls = {"F1": "1|3⁻ (F1)", "F2": "2|3 (F2)", "F4": "1|3⁺ (F4)"}
     for gt in ["F1", "F2", "F4"]:
         si = dedup_rows_by_wl([r for r in c5c if r["auDataset"] == "McPeak2015" and r["geomTag"] == gt])
         sf = dedup_rows_by_wl([r for r in c4a_spc if r["geomTag"] == gt])
         plot_makima(ax, wl_to_shift(np.array([fval(r, "lambda_nm") for r in si])),
                     [fval(r, "EE_V") for r in si], log_y=True, n_dense=500,
-                    color=spec_cols[gt], ls="-", lw=1.0, marker="o", ms=1.9,
+                    color=spec_cols[gt], ls="-", lw=1.0, marker="o", ms=2.2,
+                    mew=0.85, alpha=1.0, marker_alpha=0.30,
                     label=f"{spec_lbls[gt]} IBC", zorder=3)
         plot_makima(ax, wl_to_shift(np.array([fval(r, "lambda_nm") for r in sf])),
                     [fval(r, "EE_V") for r in sf], log_y=True, n_dense=500,
-                    color=spec_cols[gt], ls="--", lw=0.90, marker="s", ms=1.8,
-                    mfc="none", mew=0.60, alpha=0.92,
+                    color=spec_cols[gt], ls="--", lw=0.90, marker="s", ms=2.1,
+                    mfc=W, mew=0.85, alpha=1.0, marker_alpha=0.30,
                     label=f"{spec_lbls[gt]} 200 nm", zorder=4)
-    ax.set_title("c  Adaptive Stokes Spectra (IBC vs. 200 nm Au)", loc="left")
+    ax.set_title("(c)  Adaptive Stokes Spectra (IBC vs. 200 nm Au)", loc="left")
     ax.set_xlabel("Raman Shift Δν̃ (cm⁻¹)")
     ax.set_ylabel(r"Spectral $\mathrm{EE}_V(\Delta\tilde{\nu})$")
     ax.set_xlim(0, 4200)
     ax.set_yscale("log")
     ax.grid(True)
-    ax.legend(frameon=False, ncol=2, fontsize=6.0, loc="lower left")
+    ax.legend(ncol=2, fontsize=6.0, loc="lower left")
 
     # ---- Panel (d): C-5 Au Dielectric Loss ε₂ = 2nk (makima) ----
     ax = axes[1, 1]
@@ -366,18 +391,21 @@ def build_figure(summary: dict) -> None:
         ns = np.array([fval(r, "n") for r in nk_rows])
         ks = np.array([fval(r, "k") for r in nk_rows])
         mk = (ws >= 0.72) & (ws <= 1.25)
+        is_jc = (dk == "JohnsonChristy1972")
         plot_makima(ax, ws[mk] * 1000.0, 2.0 * ns[mk] * ks[mk], n_dense=400,
                     color=AU_COLORS[dk], ls=AU_LS[dk], lw=1.10,
-                    marker=AU_MARKERS[dk], ms=2.4 if dk == "JohnsonChristy1972" else 0.0,
-                    show_markers=(dk == "JohnsonChristy1972"),
+                    marker=AU_MARKERS[dk], ms=3.2 if is_jc else 2.2,
+                    mew=0.85 if is_jc else 0.75,
+                    alpha=1.0, marker_alpha=1.0 if is_jc else 0.50,
+                    show_markers=True,
                     label=AU_LABELS[dk])
     ax.axvline(785.0, color=G60, ls=":", lw=0.6, zorder=1)
-    ax.set_title("d  Au Dielectric Loss ε₂ = 2nk", loc="left")
+    ax.set_title("(d)  Au Dielectric Loss ε₂ = 2nk", loc="left")
     ax.set_xlabel("Wavelength λ (nm)")
     ax.set_ylabel("Dielectric Loss ε₂")
     ax.set_xlim(750, 1200)
     ax.grid(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=6.1)
+    ax.legend(loc="upper left", fontsize=6.1)
 
     # ---- Panel (e): C-5 R11 Ranking at 785 nm (Bars) ----
     ax = axes[2, 0]
@@ -390,14 +418,14 @@ def build_figure(summary: dict) -> None:
         rho = summary["c5_r11_ranking"][dk]["spearman_EE_V"]
         lbl = AU_LABELS[dk] + (f" (ρ={rho:.2f})" if dk != "McPeak2015" else " [base]")
         ax.bar(xr + (i - 1.5) * wr, [sub_map[b] for b in basins], width=wr, color=AU_COLORS[dk], label=lbl)
-    ax.set_title("e  R11 at 785 nm Across Au (n, k) Datasets", loc="left")
+    ax.set_title("(e)  R11 at 785 nm Across Au (n, k) Datasets", loc="left")
     ax.set_xticks(xr)
-    ax.set_xticklabels(basins, rotation=32, ha="right")
+    ax.set_xticklabels([b.replace("-", "⁻").replace("+", "⁺") for b in basins], rotation=32, ha="right")
     ax.set_ylabel(r"Laser-Line $\mathrm{EE}_V^L$")
     ax.set_yscale("log")
     ax.set_ylim(130, 3.0e4)
     ax.grid(True, axis="y")
-    ax.legend(frameon=False, fontsize=6.0, loc="upper right", ncol=1)
+    ax.legend(fontsize=6.0, loc="upper right", ncol=1)
 
     # ---- Panel (f): C-5 Flagship Ratio 2|3 (F2) / 1|3- (F1) (Bars) ----
     ax = axes[2, 1]
@@ -418,18 +446,18 @@ def build_figure(summary: dict) -> None:
         ]
         ax.bar(xm + (i - 1.5) * wm, ratios, width=wm, color=AU_COLORS[dk], label=AU_LABELS[dk])
     ax.axhline(1.0, color=G60, ls="--", lw=0.65, zorder=0)
-    ax.set_title("f  Flagship Ratio: 2|3 (F2) / 1|3- (F1)", loc="left")
+    ax.set_title("(f)  Flagship Ratio: 2|3 (F2) / 1|3⁻ (F1)", loc="left")
     ax.set_xticks(xm)
     ax.set_xticklabels([ml for _, ml in metrics])
     ax.set_ylabel(r"$\mathrm{EE}_V$ Ratio (F2 / F1)")
     ax.set_yscale("log")
     ax.set_ylim(0.10, 150.0)
     ax.grid(True, axis="y")
-    ax.legend(frameon=False, fontsize=6.0, loc="upper right", ncol=2)
+    ax.legend(fontsize=6.0, loc="upper right", ncol=2)
 
     out_pdf = OUT_DIR / "ibc-film-and-au-dispersion-audit.pdf"
     out_png = OUT_DIR / "ibc-film-and-au-dispersion-audit.png"
-    fig.savefig(out_pdf, transparent=True, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_pdf, facecolor="none", edgecolor="none", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(out_png, dpi=300, facecolor="none", edgecolor="none", bbox_inches="tight", pad_inches=0.04)
     import os, sys
     if os.environ.get("PUB_EXPORT_DARK") == "1":
@@ -454,35 +482,41 @@ def write_slab_ladder_table(summary: dict) -> None:
     lines = [
         r"% Auto-generated by Deliverables/Visualizations/ibc-film-and-au-dispersion-audit/src/generate_ibc_film_and_au_dispersion_audit.py",
         r"\begingroup",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.4pt}",
-        r"\renewcommand{\arraystretch}{1.10}",
+        r"\setlength{\tabcolsep}{3.0pt}",
+        r"\renewcommand{\arraystretch}{1.12}",
         r"\rowcolors{2}{white}{astTableBand}",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}lccccc@{}}",
+        r"\begin{tabularx}{\textwidth}{lCCCCC}",
         r"\toprule",
         r"\rowcolor{astTableHead}",
-        r"\thdr{Benchmark} & \thdr{IBC (\texttt{imp1}, \texttt{v2.0})} & \thdr{$100\,\text{nm}$ Au} & \thdr{$200\,\text{nm}$ Au} & \thdr{$300\,\text{nm}$ Au} & \thdr{$1000\,\text{nm}$ Au (ref.)} \\",
+        r"\thdr{Benchmark} & \thdr{\tstack{Planar IBC}{(\texttt{imp1})}} & \thdr{\tstack{$100\,\text{nm}$}{Au}} & \thdr{\tstack{$200\,\text{nm}$}{Au}} & \thdr{\tstack{$300\,\text{nm}$}{Au}} & \thdr{\tstack{$1000\,\text{nm}$}{Au (ref.)}} \\",
         r"\midrule",
     ]
     for bk, label in b_map:
         vv = lt["benchmarks"][bk]["values"]
         def fmt(sk: str, is_ref: bool = False) -> str:
             val = vv[sk]["EE_V"]
+            vs = f"${val:,.0f}$".replace(",", "{,}") if val >= 1000 else f"${val:,.1f}$".replace(",", "{,}")
             if is_ref:
-                return f"${val:,.2f}$".replace(",", "{,}")
+                return vs
             pct = vv[sk]["rel_EE_V_vs_1000nm_pct"]
-            return f"${val:,.2f}$ (${pct:+.3f}\\%$)".replace(",", "{,}") if sk != "ibc_v2" else f"${val:,.2f}$ ($\\mathbf{{{pct:+.2f}\\%}}$)".replace(",", "{,}")
+            if sk == "ibc_v2":
+                return f"\\tstack{{{vs}}}{{\\astTableSub{{\\textbf{{{pct:+.1f}\\%}}}}}}"
+            return f"\\tstack{{{vs}}}{{\\astTableSub{{${pct:+.2f}\\%$}}}}"
         lines.append(f"{label} & {fmt('ibc_v2')} & {fmt('film_100nm')} & {fmt('film_200nm')} & {fmt('film_300nm')} & {fmt('film_1000nm', True)} \\\\")
     # F1 makima peak row
     fp = lt["f1_peak_makima"]
     lines.append(r"\midrule")
     def fmt_pk(sk: str, is_ref: bool = False) -> str:
         wlp, pkv, pct = fp[sk]["wl_peak_nm"], fp[sk]["EE_V_peak"], fp[sk]["rel_peak_vs_1000nm_pct"]
-        s = f"${wlp:.2f}$ / ${pkv:,.1f}$".replace(",", "{,}")
-        return s if is_ref else f"{s} (${pct:+.3f}\\%$)" if sk != "ibc_v2" else f"{s} ($\\mathbf{{{pct:+.2f}\\%}}$)"
+        ps = f"${pkv:,.0f}$".replace(",", "{,}")
+        if is_ref:
+            return f"\\tstack{{{ps}}}{{\\astTableSub{{${wlp:.2f}\\,\\text{{nm}}$}}}}"
+        if sk == "ibc_v2":
+            return f"\\tstack{{{ps}}}{{\\astTableSub{{${wlp:.2f}\\,\\text{{nm}}$, \\textbf{{{pct:+.1f}\\%}}}}}}"
+        return f"\\tstack{{{ps}}}{{\\astTableSub{{${wlp:.2f}\\,\\text{{nm}}$, ${pct:+.2f}\\%$}}}}"
     lines.append(
-        r"$\text{F1}$ \texttt{makima} peak ($\lambda_{\text{pk}}$ / $\mathrm{EE}_V^{\text{pk}}$) & "
+        r"$\text{F1}$ \texttt{makima} peak ($\mathrm{EE}_V^{\text{pk}}$)"
+        + " & "
         + " & ".join([fmt_pk("ibc_v2"), fmt_pk("film_100nm"), fmt_pk("film_200nm"), fmt_pk("film_300nm"), fmt_pk("film_1000nm", True)])
         + r" \\"
     )
@@ -505,8 +539,7 @@ def write_slab_ladder_table(summary: dict) -> None:
     )
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabularx}",
         r"\endgroup",
     ])
     out = TBL_DIR / "ibc-slab-ladder-summary.tex"
@@ -531,15 +564,13 @@ def write_au_dispersion_table(summary: dict) -> None:
     lines = [
         r"% Auto-generated by Deliverables/Visualizations/ibc-film-and-au-dispersion-audit/src/generate_ibc_film_and_au_dispersion_audit.py",
         r"\begingroup",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.1pt}",
-        r"\renewcommand{\arraystretch}{1.10}",
+        r"\setlength{\tabcolsep}{2.8pt}",
+        r"\renewcommand{\arraystretch}{1.12}",
         r"\rowcolors{2}{white}{astTableBand}",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}lcccccccc@{}}",
+        r"\begin{tabularx}{\textwidth}{lCCCCCCCC}",
         r"\toprule",
         r"\rowcolor{astTableHead}",
-        r"\thdr{Au $(n, k)$ Dataset} & \thdr{$\varepsilon_1 / \varepsilon_2$ ($Q_{\text{SPP}}$)$^\ddagger$} & \thdr{$\text{F1}$ ($\text{1|3}^-$) Peak} & \thdr{$\text{F2}$ ($\text{2|3}$) Peak} & \thdr{$\text{F2}$ $\ce{H2O}$ Peak} & \thdr{$\mathbf{R}_{11}$ $\rho_S$ ($\#1$)} & \thdr{Broad $\text{F2}/\text{F1}$} & \thdr{$\ce{SF6}$ $\text{F2}/\text{F1}$} & \thdr{$\ce{CO2}$ $\text{F2}/\text{F1}$} \\",
+        r"\thdr{Au $(n, k)$ Dataset} & \thdr{\tstack{$\varepsilon_1 / \varepsilon_2$}{($Q_{\text{SPP}}$)$^\ddagger$}} & \thdr{\tstack{$\text{F1}$ ($\text{1|3}^-$)}{Peak}} & \thdr{\tstack{$\text{F2}$ ($\text{2|3}$)}{Peak}} & \thdr{\tstack{$\text{F2}$ $\ce{H2O}$}{Peak}} & \thdr{\tstack{$\mathbf{R}_{11}$}{$\rho_S$ ($\#1$)}} & \thdr{\tstack{Broad}{$\text{F2}/\text{F1}$}} & \thdr{\tstack{$\ce{SF6}$}{$\text{F2}/\text{F1}$}} & \thdr{\tstack{$\ce{CO2}$}{$\text{F2}/\text{F1}$}} \\",
         r"\midrule",
     ]
     pk_ref = {
@@ -552,10 +583,11 @@ def write_au_dispersion_table(summary: dict) -> None:
         def pk_cell(bkey: str, rkey: str) -> str:
             b = summary["c5_brackets"][bkey][dk]
             wl, pk = b["wl_peak_EE_V_makima"], b["EE_V_peak_makima"]
+            ps = f"${pk:,.0f}$".replace(",", "{,}")
             if dk == "McPeak2015":
-                return f"${pk:,.0f}$ (${wl:.2f}$)".replace(",", "{,}")
+                return f"\\tstack{{{ps}}}{{\\astTableSub{{${wl:.1f}\\,\\text{{nm}}$}}}}"
             drop = (pk - pk_ref[rkey]) / pk_ref[rkey] * 100.0
-            return f"${pk:,.0f}$ (${drop:+.1f}\\%$)".replace(",", "{,}")
+            return f"\\tstack{{{ps}}}{{\\astTableSub{{${drop:+.1f}\\%$}}}}"
         rk = summary["c5_r11_ranking"][dk]
         rho_str = "ref." if dk == "McPeak2015" else f"${rk['spearman_EE_V']:+.2f}$"
         top_tex = r"$\text{1|3}^-$" if rk["top1_cmp"] == "1|3-" else r"$\mathbf{2|3}$"
@@ -565,14 +597,13 @@ def write_au_dispersion_table(summary: dict) -> None:
         rc = si["F2"][dk]["EE_V_CO2"] / si["F1"][dk]["EE_V_CO2"]
         rb_s = f"$\\mathbf{{{rb:.2f}\\times}}$" if rb > 1.0 else f"${rb:.2f}\\times$"
         lines.append(
-            f"{AU_TEX_LABELS[dk]} & ${e1:.2f} / {e2:.3f}$ (${q:.1f}$) & "
+            f"{AU_TEX_LABELS[dk]} & \\tstack{{${e1:.1f} / {e2:.2f}$}}{{\\astTableSub{{$Q = {q:.1f}$}}}} & "
             f"{pk_cell('brk_F1_laser','F1')} & {pk_cell('brk_F2_laser','F2')} & {pk_cell('brk_F2_h2o','H2O')} & "
-            f"{rho_str} ({top_tex}) & {rb_s} & ${rs:.1f}\\times$ & ${rc:.1f}\\times$ \\\\"
+            f"\\tstack{{{rho_str}}}{{\\astTableSub{{({top_tex})}}}} & {rb_s} & ${rs:.1f}\\times$ & ${rc:.1f}\\times$ \\\\"
         )
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabularx}",
         r"\endgroup",
     ])
     out = TBL_DIR / "au-dispersion-summary.tex"
@@ -581,9 +612,12 @@ def write_au_dispersion_table(summary: dict) -> None:
 
 
 def main() -> None:
+    import sys
+    tables_only = "--tables-only" in sys.argv
     configure_style()
     summary = json.loads((RAW_DIR / "d3b_analytics_summary.json").read_text(encoding="utf-8"))
-    build_figure(summary)
+    if not tables_only:
+        build_figure(summary)
     write_slab_ladder_table(summary)
     write_au_dispersion_table(summary)
     print("[DONE] generate_ibc_film_and_au_dispersion_audit.py completed.")

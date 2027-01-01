@@ -501,28 +501,32 @@ def render_mode_panel(
     x_trans = ax.get_xaxis_transform()
     fs_dim = 6.5 if compact else 7.0
     if compact and z_hi > 2000.0:
-        y_d, y_p = -0.030, -0.064
+        y_d_arr, y_d_txt = -0.018, -0.026
+        y_p_arr, y_p_txt = -0.062, -0.070
+    elif compact:
+        y_d_arr, y_d_txt = -0.026, -0.038
+        y_p_arr, y_p_txt = -0.105, -0.117
     else:
-        y_d = -0.052 if compact else -0.042
-        y_p = -0.105 if compact else -0.084
+        y_d_arr, y_d_txt = -0.020, -0.028
+        y_p_arr, y_p_txt = -0.080, -0.088
 
     for x_pos in (-r_np, r_np):
-        ax.plot([x_pos, x_pos], [-0.008, y_d - 0.015], transform=x_trans, color="black", lw=0.50, clip_on=False)
-    ax.annotate("", xy=(r_np, y_d), xytext=(-r_np, y_d), xycoords=x_trans, textcoords=x_trans,
+        ax.plot([x_pos, x_pos], [-0.006, y_d_arr - 0.010], transform=x_trans, color="black", lw=0.50, clip_on=False)
+    ax.annotate("", xy=(r_np, y_d_arr), xytext=(-r_np, y_d_arr), xycoords=x_trans, textcoords=x_trans,
                 arrowprops=dict(arrowstyle="<->", color="black", lw=0.50, shrinkA=0, shrinkB=0, mutation_scale=6 if compact else 7),
                 annotation_clip=False)
     d_over_p = sl["D_nm"] / sl["P_nm"]
     p_over_lam = sl["P_nm"] / lam_l
-    ax.text(0.0, y_d, f"$\\phi = {d_over_p:.2f}$", transform=x_trans, ha="center", va="center",
-            fontsize=fs_dim, fontweight="normal", color="black", bbox=dict(facecolor="white", edgecolor="none", pad=0.8 if compact else 1.2), clip_on=False)
+    ax.text(0.0, y_d_txt, f"$\\phi = {d_over_p:.2f}$", transform=x_trans, ha="center", va="top",
+            fontsize=fs_dim, fontweight="normal", color="black", clip_on=False)
 
     for x_pos in (y_min, y_max):
-        ax.plot([x_pos, x_pos], [-0.008, y_p - 0.012], transform=x_trans, color="black", lw=0.50, clip_on=False)
-    ax.annotate("", xy=(y_max, y_p), xytext=(y_min, y_p), xycoords=x_trans, textcoords=x_trans,
+        ax.plot([x_pos, x_pos], [-0.006, y_p_arr - 0.010], transform=x_trans, color="black", lw=0.50, clip_on=False)
+    ax.annotate("", xy=(y_max, y_p_arr), xytext=(y_min, y_p_arr), xycoords=x_trans, textcoords=x_trans,
                 arrowprops=dict(arrowstyle="<->", color="black", lw=0.50, shrinkA=0, shrinkB=0, mutation_scale=6 if compact else 7),
                 annotation_clip=False)
-    ax.text(0.0, y_p, f"$\\tilde{{P}}_\\mathrm{{L}} = {p_over_lam:.2f}$", transform=x_trans, ha="center", va="center",
-            fontsize=fs_dim, fontweight="normal", color="black", bbox=dict(facecolor="white", edgecolor="none", pad=1.0 if compact else 1.5), clip_on=False)
+    ax.text(0.0, y_p_txt, f"$\\tilde{{P}}_\\mathrm{{L}} = {p_over_lam:.2f}$", transform=x_trans, ha="center", va="top",
+            fontsize=fs_dim, fontweight="normal", color="black", clip_on=False)
 
     return tpc
 

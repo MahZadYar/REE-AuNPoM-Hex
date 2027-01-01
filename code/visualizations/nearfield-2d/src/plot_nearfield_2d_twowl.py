@@ -344,7 +344,7 @@ def render_mode_figure(
     spec_h_cm = 3.45
     spec_bottom_cm = 1.06 if adapt is not None else 0.72
     cbar_y_cm = spec_bottom_cm + spec_h_cm + 1.85
-    top_cm, bottom_cm = 1.10, cbar_y_cm + 1.02
+    top_cm, bottom_cm = 1.10, cbar_y_cm + 1.25
     fig_h_cm = top_cm + bottom_cm + panel_h_cm
 
     fig = plt.figure(figsize=(fig_w_cm * cm_to_in, fig_h_cm * cm_to_in), dpi=300, facecolor="none")
@@ -417,22 +417,23 @@ def render_mode_figure(
         ax.text(0.04, 0.965, stat_s, transform=ax.transAxes, ha="left", va="top", fontsize=6.4, fontweight="normal", color="white",
                 bbox=dict(boxstyle="round,pad=0.22", facecolor=(0, 0, 0, 0.58), edgecolor="none"), zorder=6)
 
-        # D/P and P/lambda callouts
+        # D/P and P/lambda callouts (arrow above, label directly below, no whiteout frame)
         x_trans = ax.get_xaxis_transform()
-        y_d, y_p = -0.024, -0.050
+        y_d_arr, y_d_txt = -0.014, -0.020
+        y_p_arr, y_p_txt = -0.048, -0.054
         for xp in (-r_nm, r_nm):
-            ax.plot([xp, xp], [-0.008, y_d - 0.014], transform=x_trans, color="black", lw=0.50, clip_on=False)
-        ax.annotate("", xy=(r_nm, y_d), xytext=(-r_nm, y_d), xycoords=x_trans, textcoords=x_trans,
+            ax.plot([xp, xp], [-0.006, y_d_arr - 0.008], transform=x_trans, color="black", lw=0.50, clip_on=False)
+        ax.annotate("", xy=(r_nm, y_d_arr), xytext=(-r_nm, y_d_arr), xycoords=x_trans, textcoords=x_trans,
                     arrowprops=dict(arrowstyle="<->", color="black", lw=0.50, shrinkA=0, shrinkB=0, mutation_scale=6.5), annotation_clip=False)
-        ax.text(0.0, y_d, f"$\\phi = {d_disp/p_disp:.2f}$", transform=x_trans, ha="center", va="center", fontsize=7.0, fontweight="normal",
-                color="black", bbox=dict(facecolor="white", edgecolor="none", pad=1.0), clip_on=False)
+        ax.text(0.0, y_d_txt, f"$\\phi = {d_disp/p_disp:.2f}$", transform=x_trans, ha="center", va="top", fontsize=7.0, fontweight="normal",
+                color="black", clip_on=False)
 
         for xp in (y_min, y_max):
-            ax.plot([xp, xp], [-0.008, y_p - 0.012], transform=x_trans, color="black", lw=0.50, clip_on=False)
-        ax.annotate("", xy=(y_max, y_p), xytext=(y_min, y_p), xycoords=x_trans, textcoords=x_trans,
+            ax.plot([xp, xp], [-0.006, y_p_arr - 0.008], transform=x_trans, color="black", lw=0.50, clip_on=False)
+        ax.annotate("", xy=(y_max, y_p_arr), xytext=(y_min, y_p_arr), xycoords=x_trans, textcoords=x_trans,
                     arrowprops=dict(arrowstyle="<->", color="black", lw=0.50, shrinkA=0, shrinkB=0, mutation_scale=6.5), annotation_clip=False)
-        ax.text(0.0, y_p, p_callout, transform=x_trans, ha="center", va="center", fontsize=7.0, fontweight="normal",
-                color="black", bbox=dict(facecolor="white", edgecolor="none", pad=1.2), clip_on=False)
+        ax.text(0.0, y_p_txt, p_callout, transform=x_trans, ha="center", va="top", fontsize=7.0, fontweight="normal",
+                color="black", clip_on=False)
 
     # Split colorbars under (a)-(b): |E|/|E0| (left) & Surface Charge sigma_s (right)
     w_ab = 2 * panel_w_cm + gap_ab_cm
@@ -471,7 +472,7 @@ def render_mode_figure(
         (fig_w_cm - left_cm - right_cm) / fig_w_cm,
         spec_h_cm / fig_h_cm,
     ])
-    ax_d.set_facecolor("none")
+    ax_d.set_facecolor((1.0, 1.0, 1.0, 0.10))
     sh_pred = spec["shifts_pred"]
     eev_pred = spec["eev_pred"]
     sh_sim = spec["shifts_sim"]
@@ -486,13 +487,13 @@ def render_mode_figure(
         # Plot ALL adaptive FEM knots as transparent hollow black circles (preserving opaque gold ^ for maxima)
         ax_d.plot(
             adapt["shift"], adapt["eev"], "o", markersize=4.0,
-            markerfacecolor="none", markeredgecolor=(0.0, 0.0, 0.0, 0.50), markeredgewidth=0.65,
+            markerfacecolor="none", markeredgecolor=(0.0, 0.0, 0.0, 0.50), markeredgewidth=0.80,
             linestyle="none", label=f"Adaptive FEM (N={len(adapt['shift'])})", zorder=4,
         )
     else:
         ax_d.plot(
             sh_sim, eev_sim, "o", markersize=4.0,
-            markerfacecolor="none", markeredgecolor=(0.0, 0.0, 0.0, 0.50), markeredgewidth=0.65,
+            markerfacecolor="none", markeredgecolor=(0.0, 0.0, 0.0, 0.50), markeredgewidth=0.80,
             linestyle="none", label="FEM Simulations", zorder=4,
         )
 
@@ -506,7 +507,7 @@ def render_mode_figure(
     ax_d.set_xlim(0.0, 4200.0)
     ax_d.set_ylim(y_lo, y_hi)
 
-    _lbl_bbox = dict(facecolor=(1.0, 1.0, 1.0, 0.80), edgecolor="none", pad=0.9)
+    _lbl_bbox = dict(boxstyle="round,pad=0.18", facecolor=(1.0, 1.0, 1.0, 0.50), edgecolor="none")
     # Keep EE_V^L clear of flat early-Stokes plateaus (e.g., 2|3, 2|4, 2|5)
     _early_mask = (sh_pred >= 40.0) & (sh_pred <= 450.0)
     _flat_early = bool(np.any(_early_mask) and (float(np.max(eev_pred[_early_mask])) > 0.65 * eev_L))
@@ -539,7 +540,7 @@ def render_mode_figure(
     ax_d.tick_params(labelsize=7.0, direction="in", length=3.0, width=0.50, colors="black", top=False, right=True)
     ax_d.legend(
         loc="upper center", bbox_to_anchor=(0.5, -0.24), frameon=True, facecolor="white",
-        edgecolor="#bebebe", framealpha=0.75, fontsize=6.8, ncol=2,
+        edgecolor="none", framealpha=0.50, fontsize=6.8, ncol=2,
         handlelength=1.4, columnspacing=1.1, handletextpad=0.45,
     )
 
@@ -621,16 +622,16 @@ def main() -> None:
                 continue
             adapt = None
             b_key = f"b_{slug}"
-            if b_key in v2_knots:
+            if slug in ADAPTIVE_SWEEP_FILES:
+                ap = adapt_dir / ADAPTIVE_SWEEP_FILES[slug]
+                if ap.exists():
+                    adapt = load_adaptive_fem_sweep(ap)
+            elif b_key in v2_knots:
                 vk = v2_knots[b_key]
                 adapt = {
                     "shift": np.asarray(vk["shiftCm1"], dtype=float),
                     "eev": np.asarray(vk["EE_V"], dtype=float),
                 }
-            elif slug in ADAPTIVE_SWEEP_FILES:
-                ap = adapt_dir / ADAPTIVE_SWEEP_FILES[slug]
-                if ap.exists():
-                    adapt = load_adaptive_fem_sweep(ap)
             z_hi = r_max * float(sl["P_nm"])
             render_mode_figure(slug, mode_lbl, sl, spec, bands, cmap, out_dir, z_hi=z_hi, adapt=adapt)
 

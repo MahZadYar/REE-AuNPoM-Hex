@@ -18,6 +18,7 @@ from typing import Any
 import matplotlib.colors as mcolors
 from matplotlib.collections import PathCollection, PolyCollection, QuadMesh
 from matplotlib.image import AxesImage
+from matplotlib.legend import Legend
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 import matplotlib.pyplot as plt
@@ -183,6 +184,16 @@ def _is_field_or_heatmap_axes(ax: plt.Axes) -> bool:
     return False
 
 
+def _is_chromatic(color: Any) -> bool:
+    if _is_none(color):
+        return False
+    try:
+        rgba = mcolors.to_rgba(color)
+        return rgba[3] > 0.05 and (max(rgba[:3]) - min(rgba[:3])) >= 0.08
+    except Exception:
+        return False
+
+
 def apply_dark_theme_to_figure(fig: plt.Figure) -> plt.Figure:
     """Transform a styled Matplotlib figure in-place to the neutral OKHSL dark theme."""
     ink = _HEXES["G95"]
@@ -203,16 +214,22 @@ def apply_dark_theme_to_figure(fig: plt.Figure) -> plt.Figure:
         is_field = _is_field_or_heatmap_axes(ax)
         is_cbar = ax.get_label() == "<colorbar>"
 
-        if not is_field and not is_cbar:
-            ax.set_facecolor("none")
+        if not is_field and not is_cbar and not _is_none(ax.get_facecolor()):
+            ax.set_facecolor((0.0, 0.0, 0.0, 0.10))
 
-        # Spines & ticks
+        # Spines & ticks (preserve chromatic secondary axes such as teal twiny/twinx)
+        xl_orig = ax.xaxis.label.get_color()
+        yl_orig = ax.yaxis.label.get_color()
+        x_tick_col = _remap_rgba(xl_orig, "trace") if _is_chromatic(xl_orig) else ink
+        y_tick_col = _remap_rgba(yl_orig, "trace") if _is_chromatic(yl_orig) else ink
         for sp in ax.spines.values():
             if sp.get_visible():
-                sp.set_edgecolor(_remap_rgba(sp.get_edgecolor(), "ink"))
-        ax.tick_params(axis="both", which="both", colors=ink, labelcolor=ink)
-        ax.xaxis.label.set_color(_remap_rgba(ax.xaxis.label.get_color(), "ink"))
-        ax.yaxis.label.set_color(_remap_rgba(ax.yaxis.label.get_color(), "ink"))
+                sp_ec = sp.get_edgecolor()
+                sp.set_edgecolor(_remap_rgba(sp_ec, "trace" if _is_chromatic(sp_ec) else "ink"))
+        ax.tick_params(axis="x", which="both", colors=x_tick_col, labelcolor=x_tick_col)
+        ax.tick_params(axis="y", which="both", colors=y_tick_col, labelcolor=y_tick_col)
+        ax.xaxis.label.set_color(_remap_rgba(xl_orig, "trace" if _is_chromatic(xl_orig) else "ink"))
+        ax.yaxis.label.set_color(_remap_rgba(yl_orig, "trace" if _is_chromatic(yl_orig) else "ink"))
         ax.title.set_color(_remap_rgba(ax.title.get_color(), "title"))
         for attr in ("_left_title", "_right_title"):
             tobj = getattr(ax, attr, None)
@@ -279,28 +296,42 @@ def apply_dark_theme_to_figure(fig: plt.Figure) -> plt.Figure:
                             pass
             continue
 
-        # Standard line/scatter/audit axes: remap grid, lines, scatter, patches, texts, legends
+        # Standard line/scatter/audit axes: remap grid (preserve chromatic grids), lines, scatter, patches, texts, legends
         for gl in ax.get_xgridlines() + ax.get_ygridlines():
-            gl.set_color((1.0, 1.0, 1.0, 0.15))
+            gl_col = gl.get_color()
+            if _is_chromatic(gl_col):
+                gl_alpha = gl.get_alpha()
+                gl.set_color(_remap_rgba(gl_col, "trace"))
+                if gl_alpha is not None:
+                    gl.set_alpha(max(float(gl_alpha), 0.22))
+            else:
+                gl.set_color((1.0, 1.0, 1.0, 0.15))
 
         for ln in ax.lines:
             ln.set_color(_remap_rgba(ln.get_color(), "trace"))
-            ln.set_markeredgecolor(_remap_rgba(ln.get_markeredgecolor(), "trace"))
-            ln.set_markerfacecolor(_remap_rgba(ln.get_markerfacecolor(), "trace"))
+            mec = ln.get_markeredgecolor()
+            has_mec = not _is_none(mec)
+            ln.set_markeredgecolor(_remap_rgba(mec, "trace"))
+            ln.set_markerfacecolor(_remap_rgba(ln.get_markerfacecolor(), "fill" if has_mec else "trace"))
 
         for coll in ax.collections:
             if isinstance(coll, PathCollection):
                 fc = coll.get_facecolors()
                 ec = coll.get_edgecolors()
+                has_visible_edge = (len(ec) == 1 and ec[0][3] > 0.05)
                 if len(fc) == 1:
-                    coll.set_facecolors([_remap_rgba(fc[0], "trace")])
+                    coll.set_facecolors([_remap_rgba(fc[0], "fill" if has_visible_edge else "trace")])
                 if len(ec) == 1:
                     coll.set_edgecolors([_remap_rgba(ec[0], "trace")])
             elif isinstance(coll, PolyCollection) and coll.get_array() is None:
                 fc = coll.get_facecolors()
                 ec = coll.get_edgecolors()
                 if len(fc) == 1:
-                    coll.set_facecolors([_remap_rgba(fc[0], "fill")])
+                    frgba = mcolors.to_rgba(fc[0])
+                    if max(frgba[:3]) < 0.08 and 0.02 < frgba[3] <= 0.25:
+                        coll.set_facecolors([(1.0, 1.0, 1.0, frgba[3])])
+                    else:
+                        coll.set_facecolors([_remap_rgba(fc[0], "fill")])
                 if len(ec) == 1:
                     coll.set_edgecolors([_remap_rgba(ec[0], "trace")])
 
@@ -308,15 +339,22 @@ def apply_dark_theme_to_figure(fig: plt.Figure) -> plt.Figure:
             if isinstance(pt, Patch):
                 fc_orig = pt.get_facecolor()
                 fc_role = "fill"
+                handled_partial = False
                 if not _is_none(fc_orig):
                     try:
                         frgba = mcolors.to_rgba(fc_orig)
                         frgb = np.array(frgba[:3], dtype=float)
-                        if frgba[3] > 0.05 and not (frgb.mean() > 0.82 or frgb.min() > 0.72):
+                        # Partial plot background fills (e.g., axvspan/axhspan):
+                        # 90% transparent black in light theme -> 90% transparent white in dark theme
+                        if frgb.max() < 0.08 and 0.02 < frgba[3] <= 0.25:
+                            pt.set_facecolor((1.0, 1.0, 1.0, frgba[3]))
+                            handled_partial = True
+                        elif frgba[3] > 0.05 and not (frgb.mean() > 0.82 or frgb.min() > 0.72):
                             fc_role = "trace"
                     except Exception:
                         pass
-                pt.set_facecolor(_remap_rgba(fc_orig, fc_role))
+                if not handled_partial:
+                    pt.set_facecolor(_remap_rgba(fc_orig, fc_role))
                 pt.set_edgecolor(_remap_rgba(pt.get_edgecolor(), "edge"))
 
         for tx in ax.texts:
@@ -327,11 +365,16 @@ def apply_dark_theme_to_figure(fig: plt.Figure) -> plt.Figure:
                 be = bbox.get_edgecolor()
                 try:
                     brgba = mcolors.to_rgba(bf)
-                    if brgba[3] > 0.1 and min(brgba[:3]) > 0.85:
-                        bbox.set_facecolor((*mcolors.to_rgb(g10), min(brgba[3], 0.75)))
+                    if brgba[3] > 0.05 and min(brgba[:3]) > 0.85:
+                        if _is_none(be) or bbox.get_linewidth() == 0:
+                            bbox.set_facecolor((0.0, 0.0, 0.0, brgba[3] if brgba[3] <= 0.75 else 0.50))
+                            bbox.set_edgecolor("none")
+                        else:
+                            bbox.set_facecolor((*mcolors.to_rgb(g10), min(brgba[3], 0.75)))
+                            bbox.set_edgecolor(_remap_rgba(be, "edge"))
                     else:
                         bbox.set_facecolor(_remap_rgba(bf, "fill"))
-                    bbox.set_edgecolor(_remap_rgba(be, "edge"))
+                        bbox.set_edgecolor(_remap_rgba(be, "edge"))
                 except Exception:
                     pass
             ap = getattr(tx, "arrow_patch", None)
@@ -339,9 +382,15 @@ def apply_dark_theme_to_figure(fig: plt.Figure) -> plt.Figure:
                 ap.set_edgecolor(_remap_rgba(ap.get_edgecolor(), "trace"))
                 ap.set_facecolor(_remap_rgba(ap.get_facecolor(), "trace"))
 
+        seen_legs: set[int] = set()
         leg = ax.get_legend()
         if leg is not None:
+            seen_legs.add(id(leg))
             _style_legend_dark(leg, ink, title_col, g10, g30)
+        for art in ax.artists:
+            if isinstance(art, Legend) and id(art) not in seen_legs:
+                seen_legs.add(id(art))
+                _style_legend_dark(art, ink, title_col, g10, g30)
 
     for leg in fig.legends:
         _style_legend_dark(leg, ink, title_col, g10, g30)
@@ -352,16 +401,23 @@ def apply_dark_theme_to_figure(fig: plt.Figure) -> plt.Figure:
 def _style_legend_dark(leg: Any, ink: str, title_col: str, g10: str, g30: str) -> None:
     frame = leg.get_frame()
     orig_fc = frame.get_facecolor()
+    orig_ec = frame.get_edgecolor()
     try:
         rgba = mcolors.to_rgba(orig_fc)
         rgb = np.array(rgba[:3], dtype=float)
         is_light_card = (rgba[3] > 0.05) and (min(rgb) > 0.82)
+        orig_alpha = float(rgba[3])
     except Exception:
         is_light_card = True
+        orig_alpha = 0.50
 
     if is_light_card:
-        frame.set_facecolor((*mcolors.to_rgb(g10), 0.75))
-        frame.set_edgecolor(g30)
+        if _is_none(orig_ec) or frame.get_linewidth() == 0:
+            frame.set_facecolor((0.0, 0.0, 0.0, orig_alpha if orig_alpha <= 0.75 else 0.50))
+            frame.set_edgecolor("none")
+        else:
+            frame.set_facecolor((*mcolors.to_rgb(g10), min(orig_alpha, 0.75)))
+            frame.set_edgecolor(g30)
         for ltxt in leg.get_texts():
             ltxt.set_color(ink)
         if leg.get_title() is not None:
@@ -378,21 +434,37 @@ def _style_legend_dark(leg: Any, ink: str, title_col: str, g10: str, g30: str) -
         if isinstance(h, Line2D):
             if is_light_card:
                 h.set_color(_remap_rgba(h.get_color(), "trace"))
-                h.set_markeredgecolor(_remap_rgba(h.get_markeredgecolor(), "trace"))
-                h.set_markerfacecolor(_remap_rgba(h.get_markerfacecolor(), "trace"))
+                mec = h.get_markeredgecolor()
+                has_mec = not _is_none(mec)
+                h.set_markeredgecolor(_remap_rgba(mec, "trace"))
+                h.set_markerfacecolor(_remap_rgba(h.get_markerfacecolor(), "fill" if has_mec else "trace"))
+        elif isinstance(h, PathCollection):
+            if is_light_card:
+                fc = h.get_facecolors()
+                ec = h.get_edgecolors()
+                has_visible_edge = (len(ec) == 1 and ec[0][3] > 0.05)
+                if len(fc) == 1:
+                    h.set_facecolors([_remap_rgba(fc[0], "fill" if has_visible_edge else "trace")])
+                if len(ec) == 1:
+                    h.set_edgecolors([_remap_rgba(ec[0], "trace")])
         elif isinstance(h, Patch):
             if is_light_card:
                 fc_orig = h.get_facecolor()
                 fc_role = "fill"
+                handled_partial = False
                 if not _is_none(fc_orig):
                     try:
                         frgba = mcolors.to_rgba(fc_orig)
                         frgb = np.array(frgba[:3], dtype=float)
-                        if frgba[3] > 0.05 and not (frgb.mean() > 0.82 or frgb.min() > 0.72):
+                        if frgb.max() < 0.08 and 0.02 < frgba[3] <= 0.25:
+                            h.set_facecolor((1.0, 1.0, 1.0, frgba[3]))
+                            handled_partial = True
+                        elif frgba[3] > 0.05 and not (frgb.mean() > 0.82 or frgb.min() > 0.72):
                             fc_role = "trace"
                     except Exception:
                         pass
-                h.set_facecolor(_remap_rgba(fc_orig, fc_role))
+                if not handled_partial:
+                    h.set_facecolor(_remap_rgba(fc_orig, fc_role))
                 h.set_edgecolor(_remap_rgba(h.get_edgecolor(), "edge"))
 
 

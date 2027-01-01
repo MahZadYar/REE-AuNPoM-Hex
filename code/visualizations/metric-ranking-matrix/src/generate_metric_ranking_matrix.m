@@ -1,14 +1,18 @@
 function out = generate_metric_ranking_matrix(options)
-%generate_metric_ranking_matrix Generate Blueprint A 11x12 + 12x12 ranking & cross-metric regret figure.
+%generate_metric_ranking_matrix Transposed 13x11 self-optima & 4x11 fixed-chip 9-gas regret figure.
 %   out = generate_metric_ranking_matrix() loads Database/database.mat via the shared
 %   computeOptimaRankingAndRegret() engine and generates:
 %     1. Deliverables/Visualizations/metric-ranking-matrix/out/metric-ranking-matrix.{pdf,png}
-%          - Panel (a): 11 Modal Zones (0|1 .. 2|5) x 12 Design Metrics self-optimized
-%            ranking (#1..#11), inter-zone percentage regret, and physical metric values.
-%          - Panel (b): 12 Global #1 Winning Designs (m) x 12 Evaluated Metrics (k)
-%            cross-metric optimization regret when fabricating proxy m's global winner.
-%          - Both matrices share exact column alignment across the 12 objectives and a
-%            unified log-scale global regret colormap log10(V / V_max) in [-2, 0].
+%          - Panel (a): 13 Objectives (Abs^L, EF_max^L, EE_V^L, EE_V^broad, SF6..H2O)
+%            x 11 Modal Basins (0|1 .. 2|5) self-optimized ranking (#1..#11), percentage
+%            regret, physical values, and spectral tuning badges, paired with 2 aligned
+%            Target Summary columns (Row Avg. | #1 Geom.).
+%          - Panel (b): 4 General Proxies (Abs^L, EF_max^L, EE_V^L, EE_V^broad) x 11 Modal
+%            Basins fixed-chip cross-metric regret (9-gas global mean & geometric-mean loss),
+%            solid/dotted borders marking each proxy's #1 and <=5% tied basins, paired with
+%            2 aligned Proxy Scorecard columns (Ties / rho_S | Gain).
+%          - Both matrices share exact alignment across all 13 columns (11 + 2) and a
+%            unified linear Global Regret colormap [-100%, 0%].
 %     2. Twin Markdown (.md) and LaTeX (.tex) tables via generate_optima_tables()
 %        when options.ExportTables is true (default).
 
@@ -38,7 +42,7 @@ function out = generate_metric_ranking_matrix(options)
         mkdir(options.OutputDir);
     end
 
-    fprintf("[metric-ranking-matrix] Computing 11x12 and 12x12 ranking & regret matrices...\n");
+    fprintf("[metric-ranking-matrix] Computing 13x11 self-optima & 4x11 fixed-chip 9-gas regret...\n");
     data = computeOptimaRankingAndRegret(DatabaseFile=options.DatabaseFile);
 
     if options.ExportTables
@@ -53,74 +57,98 @@ function out = generate_metric_ranking_matrix(options)
 
     zones    = data.zones;
     metrics  = data.metrics;
-    nZones   = numel(zones);
-    nMetrics = numel(metrics);
-    cLimReg  = [-100.0, 0.0]; % Linear regret (% loss from global best: -100% to 0%)
+    ep       = data.efMaxProxy;
+    ov       = data.overall;
+    pb       = data.proxyBasin9Gas;
+    nZones   = numel(zones);   % 11
+    nRowsA   = 13;             % Abs^L, EF_max^L, EE_V^L, EE_V^broad, 9 gases
+    nProxy   = 4;              % Abs^L, EF_max^L, EE_V^L, EE_V^broad
+    cLimReg      = [-100.0, 0.0];  % Linear regret (% loss from reference: -100% to 0%)
+    tieThreshPct = 10.0;           % Qualitative near-tie threshold (<=10%)
 
-    %% 2. Build Figure (16.2 cm ACS 2-column width x 16.95 cm tall)
+    % Proper superscripted basin labels (Unicode minus/plus in Fira Sans)
+    zoneLbls = arrayfun(@(z) "{}" + strrep(strrep(char(z), "-", char(8315)), "+", char(8314)), zones);
+
+    %% 2. Assemble Panel (a) 13x11 Matrices (row 1 = Abs^L, row 2 = EF_max^L, row 3..13 = EE_V^L .. H2O)
+    selfValA    = [data.selfMat(:, 1)';     ep.selfVals(:)';     data.selfMat(:, 2:12)'];
+    selfRankA   = [data.selfRank(:, 1)';    ep.selfRank(:)';     data.selfRank(:, 2:12)'];
+    selfRegA    = [data.selfRegPct(:, 1)';  ep.selfRegPct(:)';   data.selfRegPct(:, 2:12)'];
+    fieldA      = [metrics(1).field,        "EF_max_laser",      metrics(2:12).field];
+    rowLblA     = ["{\bfAbs}_{}^{\bf\itL}", "{\bfEF}_{\bfmax}^{\bf\itL}", metrics(2:12).texBold];
+
+    isLaserA = false(nRowsA, nZones);
+    isRamanA = false(nRowsA, nZones);
+    if isfield(data, "mech")
+        isLaserA(1, :)    = true;
+        isLaserA(2, :)    = true;
+        isLaserA(3:13, :) = data.mech.isLaserLocked(:, 2:12)';
+        isRamanA(3:13, :) = data.mech.isRamanLocked(:, 2:12)';
+    end
+
+    %% 3. Build Figure (16.2 cm ACS 2-column width x 17.8 cm tall)
     figW = style.widthsCm.double; % 16.2 cm
-    figH = 16.95;
+    figH = 17.80;
     fig = figure("Visible", "off", "Theme", "light", "Color", pal.W, ...
         "Units", "centimeters", "Position", [1.5, 0.8, figW, figH]);
 
-    % Shared horizontal matrix geometry (12 aligned objective columns + 3 aligned synthesis columns)
-    xMain = 0.114;
-    wMain = 0.674;
-    xSum  = 0.800;
-    wSum  = 0.188;
+    % Shared horizontal matrix geometry (11 aligned basin columns + 2 aligned summary columns = 13 total)
+    xMain = 0.106;
+    wMain = 0.716;
+    xSum  = 0.834;
+    wSum  = 0.158;
 
-    % Vertical geometry (matched 0.0430 normalized row height = 0.729 cm across both panels)
-    nProxy = 4; % Abs_laser, EF_max_laser, EE_V_laser, EE_V_broad
-    yBotB = 0.136;
-    hB    = 0.172; % 4 rows -> 0.0430 / row
-    yBotA = 0.402;
-    hA    = 0.473; % 11 rows -> 0.0430 / row
+    % Vertical geometry (uniform 0.0385 normalized row height = 0.685 cm / row across both panels)
+    rowH  = 0.0385;
+    hB    = nProxy * rowH; % 0.1540
+    yBotB = 0.132;
+    hA    = nRowsA * rowH; % 0.5005
+    yBotA = 0.386;
 
-    % Panel (a) Tag & Title (8 pt bold)
-    annotation(fig, "textbox", [0.012, 0.954, 0.035, 0.034], ...
-        "String", "a", "EdgeColor", "none", "HorizontalAlignment", "left", "VerticalAlignment", "middle", ...
+    % Panel (a) Tag & Title (8 pt bold, parenthesized)
+    annotation(fig, "textbox", [0.012, 0.955, 0.048, 0.032], ...
+        "String", "(a)", "EdgeColor", "none", "HorizontalAlignment", "left", "VerticalAlignment", "middle", ...
         "FontName", style.fontText, "FontSize", style.fontSize.subplotTitle, ...
         "FontWeight", "bold", "Color", pal.K, "Interpreter", "tex");
-    annotation(fig, "textbox", [xMain, 0.954, wMain + wSum + 0.01, 0.034], ...
-        "String", "Self-Optimized Modal Basin Ranking & 9-Gas Basin Synthesis", ...
+    annotation(fig, "textbox", [xMain, 0.955, wMain + wSum + 0.01, 0.032], ...
+        "String", "Self-Optimized Modal Basin Ranking Across All 13 Objectives", ...
         "EdgeColor", "none", "HorizontalAlignment", "left", "VerticalAlignment", "middle", ...
         "FontName", style.fontText, "FontSize", style.fontSize.subplotTitle, ...
         "FontWeight", "bold", "Color", pal.K, "Interpreter", "tex");
 
-    %% 3. Panel (a): 11 Modal Zones x 12 Design Metrics
+    %% 4. Panel (a): 13 Objectives x 11 Modal Basins
     axA = axes(fig, "Position", [xMain, yBotA, wMain, hA]);
     hold(axA, "on");
     set(axA, "YDir", "reverse");
-    xlim(axA, [0.5, nMetrics + 0.5]);
-    ylim(axA, [0.5, nZones + 0.5]);
+    xlim(axA, [0.5, nZones + 0.5]);
+    ylim(axA, [0.5, nRowsA + 0.5]);
 
-    zRegA = min(max(data.selfRegPct, cLimReg(1)), cLimReg(2));
-    imagesc(axA, 1:nMetrics, 1:nZones, zRegA);
+    zRegA = min(max(selfRegA, cLimReg(1)), cLimReg(2));
+    imagesc(axA, 1:nZones, 1:nRowsA, zRegA);
     colormap(axA, cmap);
     clim(axA, cLimReg);
 
-    localDrawMatrixGrid(axA, nMetrics, nZones, pal);
+    localDrawMatrixGrid(axA, nZones, nRowsA, [1.5, 7.5], [3.5, 4.5], pal);
 
-    for z = 1:nZones
-        for m = 1:nMetrics
-            val    = data.selfMat(z, m);
-            rnk    = data.selfRank(z, m);
-            reg    = data.selfRegPct(z, m);
-            cVal   = zRegA(z, m);
+    for r = 1:nRowsA
+        for z = 1:nZones
+            val  = selfValA(r, z);
+            rnk  = selfRankA(r, z);
+            reg  = selfRegA(r, z);
+            cVal = zRegA(r, z);
 
             [txtColor, subColor] = localCellInk(cVal, cLimReg, cmap, pal);
 
             if rnk == 1
-                rectangle(axA, "Position", [m - 0.46, z - 0.45, 0.92, 0.90], ...
-                    "EdgeColor", pal.K, "LineWidth", 1.35);
-            elseif abs(reg) <= 5.0
-                rectangle(axA, "Position", [m - 0.46, z - 0.45, 0.92, 0.90], ...
-                    "EdgeColor", pal.K, "LineStyle", ":", "LineWidth", 1.10);
+                rectangle(axA, "Position", [z - 0.46, r - 0.45, 0.92, 0.90], ...
+                    "EdgeColor", txtColor, "LineWidth", 1.35);
+            elseif reg >= -tieThreshPct
+                rectangle(axA, "Position", [z - 0.46, r - 0.45, 0.92, 0.90], ...
+                    "EdgeColor", txtColor, "LineStyle", ":", "LineWidth", 1.10);
             end
 
             rnkStr = sprintf("#%d", rnk);
             regStr = localFmtRegShort(reg);
-            valStr = localFmtCellVal(val, metrics(m).field);
+            valStr = localFmtCellVal(val, fieldA(r));
 
             if rnk <= 3
                 rnkWt = "bold";
@@ -128,44 +156,59 @@ function out = generate_metric_ranking_matrix(options)
                 rnkWt = "normal";
             end
 
-            % Top line inside cell: #Rank (left) and Regret% (right)
-            text(axA, m - 0.05, z - 0.17, "{}" + rnkStr, "FontName", style.fontText, ...
+            % Top line: #Rank (left) and Regret% (right)
+            text(axA, z - 0.05, r - 0.17, "{}" + rnkStr, "FontName", style.fontText, ...
                 "FontSize", style.fontSize.min, "FontWeight", rnkWt, "Color", txtColor, ...
                 "HorizontalAlignment", "right", "VerticalAlignment", "middle", "Interpreter", "tex");
-            text(axA, m + 0.03, z - 0.17, "{}" + regStr, "FontName", style.fontText, ...
+            text(axA, z + 0.03, r - 0.17, "{}" + regStr, "FontName", style.fontText, ...
                 "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", txtColor, ...
                 "HorizontalAlignment", "left", "VerticalAlignment", "middle", "Interpreter", "tex");
-            % Bottom line inside cell: physical metric value
-            text(axA, m, z + 0.21, "{}" + valStr, "FontName", style.fontText, ...
+            % Bottom line: physical metric value (left-aligned to leave south-east room for < >)
+            text(axA, z - 0.42, r + 0.21, "{}" + valStr, "FontName", style.fontText, ...
                 "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", subColor, ...
-                "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
+                "HorizontalAlignment", "left", "VerticalAlignment", "middle", "Interpreter", "tex");
 
-            % Spectral resonance corner markers across all 12 columns:
-            %   Bottom-left  "<" = Laser-tuned (785 nm)
-            %   Bottom-right ">" = Raman-tuned (Stokes peak)
-            if isfield(data, "mech")
-                starEdge = localStarEdgeColor(cVal, cLimReg, cmap, pal);
-                starLW   = 0.72;
-                if data.mech.isLaserLocked(z, m)
-                    plot(axA, m - 0.365, z + 0.23, "<", ...
-                        "MarkerSize", 3.8, "MarkerFaceColor", "none", ...
-                        "MarkerEdgeColor", starEdge, "LineWidth", starLW);
-                end
-                if data.mech.isRamanLocked(z, m)
-                    plot(axA, m + 0.365, z + 0.23, ">", ...
-                        "MarkerSize", 3.8, "MarkerFaceColor", "none", ...
-                        "MarkerEdgeColor", starEdge, "LineWidth", starLW);
-                end
+            % Spectral resonance south-east markers (side-by-side): "<" Laser-tuned, ">" Raman-tuned
+            starEdge = localStarEdgeColor(cVal, cLimReg, cmap, pal);
+            starLW   = 0.72;
+            if isLaserA(r, z)
+                plot(axA, z + 0.245, r + 0.225, "<", ...
+                    "MarkerSize", 3.4, "MarkerFaceColor", "none", ...
+                    "MarkerEdgeColor", starEdge, "LineWidth", starLW);
+            end
+            if isRamanA(r, z)
+                plot(axA, z + 0.375, r + 0.225, ">", ...
+                    "MarkerSize", 3.4, "MarkerFaceColor", "none", ...
+                    "MarkerEdgeColor", starEdge, "LineWidth", starLW);
             end
         end
     end
 
-    % Panel (a) Y-axis labels (zones 0|1..2|5)
-    axA.YTick = 1:nZones;
-    axA.YTickLabel = arrayfun(@(s) "{}" + s, zones);
-    axA.YAxis.FontName = style.fontText;
-    axA.YAxis.FontSize = style.fontSize.tick;
-    axA.YAxis.FontWeight = "normal";
+    % Panel (a) left row labels (left-aligned in gutter; compensate MATLAB 0.8x sub+super TeX scaling)
+    xLblA = 0.5 + (0.032 - xMain) / wMain * nZones;
+    for r = 1:nRowsA
+        lblFs = 7.5;
+        if r == 1
+            lblFs = 6.0;
+        end
+        text(axA, xLblA, r, rowLblA(r), "FontName", style.fontText, ...
+            "FontSize", lblFs, "FontWeight", "bold", "Color", pal.K, ...
+            "HorizontalAlignment", "left", "VerticalAlignment", "middle", ...
+            "Interpreter", "tex", "Clipping", "off");
+    end
+
+    % Panel (a) top column headers (11 modal basins) + lattice-order brackets
+    for z = 1:nZones
+        text(axA, z, 0.34, zoneLbls(z), "FontName", style.fontText, ...
+            "FontSize", 7.0, "FontWeight", "bold", "Color", pal.K, ...
+            "HorizontalAlignment", "center", "VerticalAlignment", "bottom", ...
+            "Interpreter", "tex", "Clipping", "off");
+    end
+    localDrawGroupBracket(axA, 0.62, 1.38, -0.46, "{\it m}=0", style, pal);
+    localDrawGroupBracket(axA, 1.62, 7.38, -0.46, "{\it m}=1 (Near-Rayleigh)", style, pal);
+    localDrawGroupBracket(axA, 7.62, 11.38, -0.46, "{\it m}=2 (Super-Rayleigh)", style, pal);
+
+    axA.YTick = [];
     axA.XTick = [];
     axA.XColor = pal.K;
     axA.YColor = pal.K;
@@ -173,120 +216,82 @@ function out = generate_metric_ranking_matrix(options)
     axA.LineWidth = style.axisLineWidth;
     axA.Clipping = "off";
 
-    % Panel (a) column headers + regime group brackets
-    for m = 1:nMetrics
-        text(axA, m, 0.36, metrics(m).texBold, "FontName", style.fontText, ...
-            "FontSize", 6.8, "FontWeight", "bold", "Color", pal.K, ...
-            "HorizontalAlignment", "center", "VerticalAlignment", "bottom", ...
-            "Interpreter", "tex", "Clipping", "off");
-    end
-    lamUni = string(char(955)); % λ
-    arrUni = string(char(8594)); % →
-    localDrawGroupBracket(axA, 0.62, 2.38, -0.45, "Single-" + lamUni + "_{\itL}", style, pal);
-    localDrawGroupBracket(axA, 2.62, 3.38, -0.45, "Broadband", style, pal);
-    localDrawGroupBracket(axA, 3.62, 12.38, -0.45, ...
-        "Analyte-Weighted EE_{\itV}^{analyte} (774 " + arrUni + " 3657 cm^{-1})", ...
-        style, pal);
-
-    % Unified far-left vertical axis title aligned cleanly with Panel (b)
     axA_lbl = axes(fig, "Position", [0.002, yBotA, 0.022, hA], "Visible", "off");
-    text(axA_lbl, 0.5, 0.5, "{Modal Basin}", "Rotation", 90, "FontName", style.fontText, ...
+    text(axA_lbl, 0.5, 0.5, "{Objective}", "Rotation", 90, "FontName", style.fontText, ...
         "FontSize", style.fontSize.axisLabel, "FontWeight", "normal", "Color", pal.K, ...
         "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
 
-    %% 3B. Panel (a) Right 3-Column Synthesis Block: Avg Loss | Wins / Top-3 | Drift (nm)
-    bs = data.basinSummary;
+    %% 4B. Panel (a) Right 2-Column Aligned Summary: Row Avg. | #1 Geom.
     axA_sum = axes(fig, "Position", [xSum, yBotA, wSum, hA]);
     hold(axA_sum, "on");
     set(axA_sum, "YDir", "reverse");
-    xlim(axA_sum, [0.5, 3.5]);
-    ylim(axA_sum, [0.5, nZones + 0.5]);
+    xlim(axA_sum, [0.5, 2.5]);
+    ylim(axA_sum, [0.5, nRowsA + 0.5]);
 
     nCmap = size(cmap, 1);
     cardNeutral = pal.G.G95;
-    cardWinTeal = 0.86 * pal.W + 0.14 * pal.C.C70;
+    winP_A = [data.globalWinP(1); ep.winP; data.globalWinP(2:12)];
+    winD_A = [data.globalWinD(1); ep.winD; data.globalWinD(2:12)];
 
-    for z = 1:nZones
-        % Col 1 (x = 1): Avg Loss (heatmap colored identically to main matrix)
-        cValLoss = min(max(bs.meanRegPct(z), cLimReg(1)), cLimReg(2));
-        tCol     = (cValLoss - cLimReg(1)) / diff(cLimReg);
-        rgbCol   = cmap(max(1, min(nCmap, round(1 + tCol * (nCmap - 1)))), :);
-        patch(axA_sum, [0.5, 1.5, 1.5, 0.5], [z - 0.5, z - 0.5, z + 0.5, z + 0.5], rgbCol, "EdgeColor", "none");
-        [txtColor, subColor] = localCellInk(cValLoss, cLimReg, cmap, pal);
-        if abs(bs.meanRegPct(z)) < 10
-            mStr = sprintf("%.1f%%", bs.meanRegPct(z));
-        else
-            mStr = sprintf("%.0f%%", bs.meanRegPct(z));
-        end
-        gStr = sprintf("G:%.0f%%", bs.geoRegPct(z));
-        text(axA_sum, 1, z - 0.17, "{}" + mStr, "FontName", style.fontText, ...
+    for r = 1:nRowsA
+        regRow = selfRegA(r, :);
+        meanR  = mean(regRow);
+        medR   = median(regRow);
+        pNm    = winP_A(r);
+        dNm    = winD_A(r);
+        uL     = pNm / 785.0;
+        phiL   = dNm / pNm;
+
+        % Col 1 (x = 1): Row Avg. (linear-heatmap colored by 11-basin mean inter-basin regret; median on line 2)
+        cValS = min(max(meanR, cLimReg(1)), cLimReg(2));
+        tCol  = (cValS - cLimReg(1)) / diff(cLimReg);
+        rgbS  = cmap(max(1, min(nCmap, round(1 + tCol * (nCmap - 1)))), :);
+        patch(axA_sum, [0.5, 1.5, 1.5, 0.5], [r - 0.5, r - 0.5, r + 0.5, r + 0.5], rgbS, "EdgeColor", "none");
+        [txtColor, subColor] = localCellInk(cValS, cLimReg, cmap, pal);
+        text(axA_sum, 1, r - 0.17, "{}" + sprintf("%.0f%%", meanR), "FontName", style.fontText, ...
             "FontSize", style.fontSize.min, "FontWeight", "bold", "Color", txtColor, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-        text(axA_sum, 1, z + 0.21, "{}" + gStr, "FontName", style.fontText, ...
+        text(axA_sum, 1, r + 0.21, "{}" + sprintf("med %.0f%%", medR), "FontName", style.fontText, ...
             "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", subColor, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
 
-        % Col 2 (x = 2): Wins / Top-3 (neutral card with soft teal highlight on winning basins)
-        if bs.winCount(z) > 0
-            cBg2 = cardWinTeal;
-            wt2Top = "bold";
-            clr2Top = pal.K;
-        else
-            cBg2 = cardNeutral;
-            wt2Top = "normal";
-            clr2Top = pal.G.G40;
-        end
-        if bs.top3Count(z) >= 3
-            wt2Bot = "bold";
-            clr2Bot = pal.G.G20;
-        else
-            wt2Bot = "normal";
-            clr2Bot = pal.G.G40;
-        end
-        patch(axA_sum, [1.5, 2.5, 2.5, 1.5], [z - 0.5, z - 0.5, z + 0.5, z + 0.5], cBg2, "EdgeColor", "none");
-        text(axA_sum, 2, z - 0.17, sprintf("{}#1: %d/9", bs.winCount(z)), "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", wt2Top, "Color", clr2Top, ...
+        % Col 2 (x = 2): #1 Geom. (neutral card: (P~_L, phi) above physical (P, D) in nm)
+        patch(axA_sum, [1.5, 2.5, 2.5, 1.5], [r - 0.5, r - 0.5, r + 0.5, r + 0.5], cardNeutral, "EdgeColor", "none");
+        text(axA_sum, 2, r - 0.17, "{}" + sprintf("(%.2f, %.2f)", uL, phiL), "FontName", style.fontText, ...
+            "FontSize", style.fontSize.min, "FontWeight", "bold", "Color", pal.K, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-        text(axA_sum, 2, z + 0.21, sprintf("{}Top3: %d/9", bs.top3Count(z)), "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", wt2Bot, "Color", clr2Bot, ...
-            "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-
-        % Col 3 (x = 3): Drift (nm) (neutral card highlighting geometrically pinned < 5 nm hubs)
-        patch(axA_sum, [2.5, 3.5, 3.5, 2.5], [z - 0.5, z - 0.5, z + 0.5, z + 0.5], cardNeutral, "EdgeColor", "none");
-        if bs.meanRadialDriftNm(z) < 5.0
-            wt3 = "bold";
-        else
-            wt3 = "normal";
-        end
-        if bs.maxSpanNm(z) < 10.0
-            spanStr = sprintf("max %.1f", bs.maxSpanNm(z));
-        else
-            spanStr = sprintf("max %.0f", bs.maxSpanNm(z));
-        end
-        text(axA_sum, 3, z - 0.17, sprintf("{}%.1f", bs.meanRadialDriftNm(z)), "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", wt3, "Color", pal.K, ...
-            "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-        text(axA_sum, 3, z + 0.21, "{}" + spanStr, "FontName", style.fontText, ...
+        text(axA_sum, 2, r + 0.21, "{}" + sprintf("(%.0f, %.0f)", pNm, dNm), "FontName", style.fontText, ...
             "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.G.G30, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
     end
 
-    % Crisp grid dividers (white on heatmap Col 1, neutral gray between cards, black separating heatmap & cards)
-    for y = 0.5:1:(nZones + 0.5)
-        plot(axA_sum, [0.5, 1.5], [y, y], "-", "Color", pal.W, "LineWidth", 0.65);
-        plot(axA_sum, [1.5, 3.5], [y, y], "-", "Color", pal.G.G80, "LineWidth", 0.55);
+    for y = 0.5:1:(nRowsA + 0.5)
+        lwH = 0.55;
+        cH2 = pal.G.G80;
+        if abs(y - 3.5) < 1e-6 || abs(y - 4.5) < 1e-6
+            lwH = 1.9;
+            cH2 = pal.W;
+        end
+        plot(axA_sum, [0.5, 1.5], [y, y], "-", "Color", pal.W, "LineWidth", lwH);
+        plot(axA_sum, [1.5, 2.5], [y, y], "-", "Color", cH2, "LineWidth", lwH);
     end
-    plot(axA_sum, [2.5, 2.5], [0.5, nZones + 0.5], "-", "Color", pal.G.G80, "LineWidth", 0.55);
-    plot(axA_sum, [1.5, 1.5], [0.5, nZones + 0.5], "-", "Color", pal.K, "LineWidth", 1.20);
+    plot(axA_sum, [1.5, 1.5], [0.5, nRowsA + 0.5], "-", "Color", pal.K, "LineWidth", 1.20);
 
-    sumHdrA = ["Avg Loss", "#1 / Top3", "Drift (nm)"];
-    for c = 1:3
-        text(axA_sum, c, 0.36, "{}" + sumHdrA(c), "FontName", style.fontText, ...
+    sumHdrA = ["Row Avg.", "#1 Geom."];
+    for c = 1:2
+        text(axA_sum, c, 0.34, "{}" + sumHdrA(c), "FontName", style.fontText, ...
             "FontSize", 6.2, "FontWeight", "bold", "Color", pal.K, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "bottom", ...
             "Interpreter", "tex", "Clipping", "off");
     end
-    localDrawGroupBracket(axA_sum, 0.58, 3.42, -0.45, "9-Gas Basin Synthesis", style, pal);
+    localDrawGroupBracket(axA_sum, 0.58, 2.42, -0.46, "Summary", style, pal);
+    phiUni   = string(char(966));
+    tildeUni = string(char(771));
+    text(axA_sum, 2.5, nRowsA + 0.68, ...
+        "{#1 Geom.: }(P" + tildeUni + "_{\itL}, " + phiUni + "{) above }({\itP}, {\itD}){ in nm}", ...
+        "FontName", style.fontText, "FontSize", 6.5, "FontWeight", "normal", ...
+        "Color", pal.G.G30, "HorizontalAlignment", "right", "VerticalAlignment", "top", ...
+        "Interpreter", "tex", "Clipping", "off");
     axA_sum.YTick = [];
     axA_sum.XTick = [];
     axA_sum.XColor = pal.K;
@@ -295,97 +300,98 @@ function out = generate_metric_ranking_matrix(options)
     axA_sum.LineWidth = style.axisLineWidth;
     axA_sum.Clipping = "off";
 
-    %% 4. Panel (b) Header & Column Alignment Labels (in clean gap between a & b)
-    annotation(fig, "textbox", [0.012, 0.348, 0.035, 0.030], ...
-        "String", "b", "EdgeColor", "none", "HorizontalAlignment", "left", "VerticalAlignment", "middle", ...
+    %% 5. Panel (b) Tag & Title
+    annotation(fig, "textbox", [0.012, 0.336, 0.048, 0.030], ...
+        "String", "(b)", "EdgeColor", "none", "HorizontalAlignment", "left", "VerticalAlignment", "middle", ...
         "FontName", style.fontText, "FontSize", style.fontSize.subplotTitle, ...
         "FontWeight", "bold", "Color", pal.K, "Interpreter", "tex");
-    annotation(fig, "textbox", [xMain, 0.348, wMain + wSum + 0.01, 0.030], ...
-        "String", "Global Cross-Metric Proxy Regret & Multi-Analyte Proxy Scorecard", ...
+    annotation(fig, "textbox", [xMain, 0.336, wMain + wSum + 0.01, 0.030], ...
+        "String", "Fixed-Chip Cross-Metric Proxy Regret (9-Gas Intra-Basin & Global)", ...
         "EdgeColor", "none", "HorizontalAlignment", "left", "VerticalAlignment", "middle", ...
         "FontName", style.fontText, "FontSize", style.fontSize.subplotTitle, ...
         "FontWeight", "bold", "Color", pal.K, "Interpreter", "tex");
 
-    %% 5. Panel (b): 4 General Proxy Designs (Abs_L, EF_max_L, EE_V_L, EE_V_broad) x 12 Evaluated Metrics (k)
+    %% 6. Panel (b): 4 Proxy Rows x 11 Modal Basins (Fixed-Chip 9-Gas Global Average)
     axB = axes(fig, "Position", [xMain, yBotB, wMain, hB]);
     hold(axB, "on");
     set(axB, "YDir", "reverse");
-    xlim(axB, [0.5, nMetrics + 0.5]);
+    xlim(axB, [0.5, nZones + 0.5]);
     ylim(axB, [0.5, nProxy + 0.5]);
 
-    ep = data.efMaxProxy;
-    ov = data.overall;
-    crossValB = [data.crossMat(1, :); ep.crossMat; data.crossMat(2, :); data.crossMat(3, :)];
-    crossRegB = [data.crossRegPct(1, :); ep.crossRegPct; data.crossRegPct(2, :); data.crossRegPct(3, :)];
     proxyLblB = [ ...
-        metrics(1).tex + " [" + char(data.globalWinZ(1)) + "]"; ...
-        ep.tex + " [" + char(ep.winBasin) + "]"; ...
-        metrics(2).tex + " [" + char(data.globalWinZ(2)) + "]"; ...
-        metrics(3).tex + " [" + char(data.globalWinZ(3)) + "]" ...
+        "{\bfAbs}_{}^{\bf\itL}"; ...
+        "{\bfEF}_{\bfmax}^{\bf\itL}"; ...
+        metrics(2).texBold; ...
+        metrics(3).texBold ...
     ];
-    selfMatchColB = [1, 0, 2, 3];
-    scMeanLoss  = [ov.globalMeanLossPct(1); ep.globalMeanLossPct; ov.globalMeanLossPct(2); ov.globalMeanLossPct(3)];
-    scMedLoss   = [ov.globalMedLossPct(1); ep.globalMedLossPct; ov.globalMedLossPct(2); ov.globalMedLossPct(3)];
-    scTieCnt    = [ov.tieCount5Pct(1); ep.tieCount5Pct; ov.tieCount5Pct(2); ov.tieCount5Pct(3)];
-    scTieExp    = [ov.tieExpGlobalLossPct(1); ep.tieExpGlobalLossPct; ov.tieExpGlobalLossPct(2); ov.tieExpGlobalLossPct(3)];
     scMeanRho   = [ov.meanSpearmanRho(1); ep.meanSpearmanRho; ov.meanSpearmanRho(2); ov.meanSpearmanRho(3)];
-    scGeoGain   = [ov.analyteFoldGainGeo(1); ep.analyteFoldGainGeo; ov.analyteFoldGainGeo(2); ov.analyteFoldGainGeo(3)];
-    scArithGain = [ov.analyteFoldGainMean(1); ep.analyteFoldGainMean; ov.analyteFoldGainMean(2); ov.analyteFoldGainMean(3)];
+    scMedP      = [ov.medSpearmanP(1);    ep.medSpearmanP;    ov.medSpearmanP(2);    ov.medSpearmanP(3)];
 
-    zRegB = min(max(crossRegB, cLimReg(1)), cLimReg(2));
-    imagesc(axB, 1:nMetrics, 1:nProxy, zRegB);
+    zRegB = min(max(pb.intraMeanRegPct, cLimReg(1)), cLimReg(2));
+    imagesc(axB, 1:nZones, 1:nProxy, zRegB);
     colormap(axB, cmap);
     clim(axB, cLimReg);
 
-    localDrawMatrixGrid(axB, nMetrics, nProxy, pal);
+    localDrawMatrixGrid(axB, nZones, nProxy, [1.5, 7.5], [], pal);
 
-    for m = 1:nProxy
-        for k = 1:nMetrics
-            val    = crossValB(m, k);
-            reg    = crossRegB(m, k);
-            cVal   = zRegB(m, k);
+    for p = 1:nProxy
+        for z = 1:nZones
+            meanReg  = pb.meanRegPct(p, z);
+            intraReg = pb.intraMeanRegPct(p, z);
+            if abs(intraReg) < 10
+                topStr = sprintf("%.1f%%", intraReg);
+            else
+                topStr = sprintf("%.0f%%", intraReg);
+            end
+            globStr  = sprintf("G:%.0f%%", meanReg);
+            pRnk     = pb.proxySelfRank(p, z);
+            pSelfR  = pb.proxySelfRegPct(p, z);
+            cVal    = zRegB(p, z);
 
             [txtColor, subColor] = localCellInk(cVal, cLimReg, cmap, pal);
 
-            isSelf = (selfMatchColB(m) == k);
-            if isSelf
-                rectangle(axB, "Position", [k - 0.46, m - 0.45, 0.92, 0.90], ...
-                    "EdgeColor", pal.K, "LineWidth", 1.35);
-            elseif abs(reg) <= 5.0
-                rectangle(axB, "Position", [k - 0.46, m - 0.45, 0.92, 0.90], ...
-                    "EdgeColor", pal.K, "LineStyle", ":", "LineWidth", 1.10);
+            isSelfWin = (pRnk == 1);
+            isSelfTie = (~isSelfWin) && (pSelfR >= -tieThreshPct);
+            if isSelfWin
+                rectangle(axB, "Position", [z - 0.44, p - 0.43, 0.88, 0.86], ...
+                    "EdgeColor", txtColor, "LineWidth", 1.35);
+            elseif isSelfTie
+                rectangle(axB, "Position", [z - 0.44, p - 0.43, 0.88, 0.86], ...
+                    "EdgeColor", txtColor, "LineStyle", ":", "LineWidth", 1.15);
             end
 
-            regStr = localFmtRegShort(reg);
-            valStr = localFmtCellVal(val, metrics(k).field);
-
-            if isSelf || abs(reg) <= 5.0
-                regWt = "bold";
+            if isSelfWin || isSelfTie || intraReg >= -10.0
+                topWt = "bold";
             else
-                regWt = "normal";
+                topWt = "normal";
             end
 
-            text(axB, k, m - 0.17, "{}" + regStr, "FontName", style.fontText, ...
-                "FontSize", style.fontSize.min, "FontWeight", regWt, "Color", txtColor, ...
+            text(axB, z, p - 0.17, "{}" + topStr, "FontName", style.fontText, ...
+                "FontSize", style.fontSize.min, "FontWeight", topWt, "Color", txtColor, ...
                 "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-            text(axB, k, m + 0.21, "{}" + valStr, "FontName", style.fontText, ...
+            text(axB, z, p + 0.21, "{}" + globStr, "FontName", style.fontText, ...
                 "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", subColor, ...
                 "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
         end
     end
 
-    % Panel (b) custom left row labels: Proxy m [Winning Basin]
-    for m = 1:nProxy
-        text(axB, 0.42, m, proxyLblB(m), "FontName", style.fontText, ...
-            "FontSize", 6.5, "FontWeight", "normal", "Color", pal.K, ...
-            "HorizontalAlignment", "right", "VerticalAlignment", "middle", ...
+    % Panel (b) left row labels (left-aligned in gutter; compensate MATLAB 0.8x sub+super TeX scaling)
+    xLblB = 0.5 + (0.032 - xMain) / wMain * nZones;
+    for p = 1:nProxy
+        lblFs = 7.5;
+        if p == 1
+            lblFs = 6.0;
+        end
+        text(axB, xLblB, p, proxyLblB(p), "FontName", style.fontText, ...
+            "FontSize", lblFs, "FontWeight", "bold", "Color", pal.K, ...
+            "HorizontalAlignment", "left", "VerticalAlignment", "middle", ...
             "Interpreter", "tex", "Clipping", "off");
     end
 
-    % Panel (b) repeated compact column headers cleanly aligned directly above Panel (b)
-    for k = 1:nMetrics
-        text(axB, k, 0.36, metrics(k).texBold, "FontName", style.fontText, ...
-            "FontSize", 6.5, "FontWeight", "bold", "Color", pal.K, ...
+    % Panel (b) repeated compact basin headers aligned cleanly with Panel (a)
+    for z = 1:nZones
+        text(axB, z, 0.34, zoneLbls(z), "FontName", style.fontText, ...
+            "FontSize", 6.8, "FontWeight", "bold", "Color", pal.K, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "bottom", ...
             "Interpreter", "tex", "Clipping", "off");
     end
@@ -403,71 +409,64 @@ function out = generate_metric_ranking_matrix(options)
         "FontSize", style.fontSize.axisLabel, "FontWeight", "normal", "Color", pal.K, ...
         "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
 
-    %% 5B. Aligned 3-Column Proxy Scorecard on Panel (b): #1 Loss | Ties / rho_S | Target Gain
+    %% 6B. Panel (b) Right 2-Column Aligned Proxy Summary: Row Avg. | Rank rho_S
     axB_sum = axes(fig, "Position", [xSum, yBotB, wSum, hB]);
     hold(axB_sum, "on");
     set(axB_sum, "YDir", "reverse");
-    xlim(axB_sum, [0.5, 3.5]);
+    xlim(axB_sum, [0.5, 2.5]);
     ylim(axB_sum, [0.5, nProxy + 0.5]);
 
-    cardGainBlue = 0.88 * pal.W + 0.12 * pal.A.A80;
+    rhoUni = string(char(961)); % ρ
 
-    for m = 1:nProxy
-        % Col 1 (x = 1): #1 Global Mean (Median) Loss across 9 analytes (heatmap colored)
-        cValB = min(max(-scMeanLoss(m), cLimReg(1)), cLimReg(2));
+    for p = 1:nProxy
+        % Col 1 (x = 1): Row Avg. (linear-heatmap colored by intra-basin regret; global mean on line 2)
+        rowIntraAvg = mean(pb.intraMeanRegPct(p, :));
+        rowGlobAvg  = mean(pb.meanRegPct(p, :));
+        cValB = min(max(rowIntraAvg, cLimReg(1)), cLimReg(2));
         tColB = (cValB - cLimReg(1)) / diff(cLimReg);
         rgbB  = cmap(max(1, min(nCmap, round(1 + tColB * (nCmap - 1)))), :);
-        patch(axB_sum, [0.5, 1.5, 1.5, 0.5], [m - 0.5, m - 0.5, m + 0.5, m + 0.5], rgbB, "EdgeColor", "none");
-        [txtColor, subColor] = localCellInk(cValB, cLimReg, cmap, pal);
-        mLossStr   = sprintf("-%.1f%%", scMeanLoss(m));
-        medLossStr = sprintf("Med -%.0f%%", scMedLoss(m));
-        text(axB_sum, 1, m - 0.17, "{}" + mLossStr, "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", "bold", "Color", txtColor, ...
+        patch(axB_sum, [0.5, 1.5, 1.5, 0.5], [p - 0.5, p - 0.5, p + 0.5, p + 0.5], rgbB, "EdgeColor", "none");
+        [txtColorB, subColorB] = localCellInk(cValB, cLimReg, cmap, pal);
+        text(axB_sum, 1, p - 0.17, "{}" + sprintf("%.0f%%", rowIntraAvg), "FontName", style.fontText, ...
+            "FontSize", style.fontSize.min, "FontWeight", "bold", "Color", txtColorB, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-        text(axB_sum, 1, m + 0.21, "{}" + medLossStr, "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", subColor, ...
+        text(axB_sum, 1, p + 0.21, "{}" + sprintf("G:%.0f%%", rowGlobAvg), "FontName", style.fontText, ...
+            "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", subColorB, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
 
-        % Col 2 (x = 2): Ties (<=5%) & Tie-Expected Loss / Mean Spearman rho_S
-        patch(axB_sum, [1.5, 2.5, 2.5, 1.5], [m - 0.5, m - 0.5, m + 0.5, m + 0.5], cardNeutral, "EdgeColor", "none");
-        tieStr = sprintf("%d (-%.0f%%)", scTieCnt(m), scTieExp(m));
-        rhoUni = string(char(961)); % ρ
-        rhoStr = rhoUni + "_{\itS}" + sprintf(" = %.2f", scMeanRho(m));
-        if scMeanRho(m) >= 0.5
+        % Col 2 (x = 2): Neutral card — Mean Spearman rho_S / Median permutation p-value
+        patch(axB_sum, [1.5, 2.5, 2.5, 1.5], [p - 0.5, p - 0.5, p + 0.5, p + 0.5], cardNeutral, "EdgeColor", "none");
+        pv = scMedP(p);
+        isSig = (pv < 0.05);
+        if pv < 0.01
+            pStr = sprintf("%.3f", pv);
+        else
+            pStr = sprintf("%.2f", pv);
+        end
+        if isSig
             wtRho = "bold";
+            clrP  = pal.K;
         else
             wtRho = "normal";
+            clrP  = pal.G.G30;
         end
-        text(axB_sum, 2, m - 0.17, "{}" + tieStr, "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", "bold", "Color", pal.K, ...
+        text(axB_sum, 2, p - 0.17, "{}" + sprintf("%.2f", scMeanRho(p)), "FontName", style.fontText, ...
+            "FontSize", style.fontSize.min, "FontWeight", wtRho, "Color", pal.K, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-        text(axB_sum, 2, m + 0.21, "{}" + rhoStr, "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", wtRho, "Color", pal.G.G20, ...
-            "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-
-        % Col 3 (x = 3): Target-Specific EE_V^analyte Fold Gain (Geo-Mean / Arithmetic Mean)
-        patch(axB_sum, [2.5, 3.5, 3.5, 2.5], [m - 0.5, m - 0.5, m + 0.5, m + 0.5], cardGainBlue, "EdgeColor", "none");
-        gGainStr = sprintf("%.2f%s", scGeoGain(m), char(215));
-        aGainStr = sprintf("avg %.2f%s", scArithGain(m), char(215));
-        text(axB_sum, 3, m - 0.17, "{}" + gGainStr, "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", "bold", "Color", pal.A.A40, ...
-            "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
-        text(axB_sum, 3, m + 0.21, "{}" + aGainStr, "FontName", style.fontText, ...
-            "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.G.G20, ...
+        text(axB_sum, 2, p + 0.21, "{}{\itp} = " + pStr, "FontName", style.fontText, ...
+            "FontSize", style.fontSize.min, "FontWeight", wtRho, "Color", clrP, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "middle", "Interpreter", "tex");
     end
 
     for y = 0.5:1:(nProxy + 0.5)
-        plot(axB_sum, [0.5, 1.5], [y, y], "-", "Color", pal.W, "LineWidth", 0.65);
-        plot(axB_sum, [1.5, 3.5], [y, y], "-", "Color", pal.G.G80, "LineWidth", 0.55);
+        plot(axB_sum, [0.5, 1.5], [y, y], "-", "Color", pal.W, "LineWidth", 0.55);
+        plot(axB_sum, [1.5, 2.5], [y, y], "-", "Color", pal.G.G80, "LineWidth", 0.55);
     end
-    plot(axB_sum, [2.5, 2.5], [0.5, nProxy + 0.5], "-", "Color", pal.G.G80, "LineWidth", 0.55);
     plot(axB_sum, [1.5, 1.5], [0.5, nProxy + 0.5], "-", "Color", pal.K, "LineWidth", 1.20);
 
-    rhoUni = string(char(961)); % ρ
-    sumHdrB = ["#1 Loss", "Ties / {\bf" + rhoUni + "}_{\bf\itS}", "Gain"];
-    for c = 1:3
-        text(axB_sum, c, 0.36, "{}" + sumHdrB(c), "FontName", style.fontText, ...
+    sumHdrB = ["Row Avg.", "Rank {\bf" + rhoUni + "}_{\bf\itS}"];
+    for c = 1:2
+        text(axB_sum, c, 0.34, "{}" + sumHdrB(c), "FontName", style.fontText, ...
             "FontSize", 6.2, "FontWeight", "bold", "Color", pal.K, ...
             "HorizontalAlignment", "center", "VerticalAlignment", "bottom", ...
             "Interpreter", "tex", "Clipping", "off");
@@ -480,65 +479,65 @@ function out = generate_metric_ranking_matrix(options)
     axB_sum.LineWidth = style.axisLineWidth;
     axB_sum.Clipping = "off";
 
-    %% 6. Bottom Cell Keys (Left) & Shared Linear Regret Colorbar (Right)
+    %% 7. Bottom Cell Keys (Left) & Shared Linear Regret Colorbar (Right)
     legY = 0.010;
-    legH = 0.105;
-    axLeg = axes(fig, "Position", [0.010, legY, 0.485, legH], "Visible", "off");
+    legH = 0.104;
+    axLeg = axes(fig, "Position", [0.010, legY, 0.490, legH], "Visible", "off");
     hold(axLeg, "on");
-    xlim(axLeg, [0, 10.9]);
+    xlim(axLeg, [0, 11.0]);
     ylim(axLeg, [0, 2.4]);
 
     text(axLeg, 0.0, 1.20, "Cell Keys:", "FontName", style.fontText, ...
         "FontSize", style.fontSize.annot, "FontWeight", "bold", "Color", pal.K, ...
         "HorizontalAlignment", "left", "VerticalAlignment", "middle", "Interpreter", "tex");
 
-    % Key A (Panel a cell anatomy + bottom-corner C/B mechanism stars)
-    rectangle(axLeg, "Position", [1.72, 0.45, 2.25, 1.50], ...
+    % Key A (Panel a cell anatomy + south-east tuning triangles side-by-side)
+    rectangle(axLeg, "Position", [1.68, 0.45, 2.25, 1.50], ...
         "FaceColor", cmap(end-3, :), "EdgeColor", pal.K, "LineWidth", 1.35);
-    text(axLeg, 2.78, 1.50, "#Rank", "FontName", style.fontText, ...
+    text(axLeg, 2.74, 1.50, "#Rank", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "bold", "Color", pal.K, ...
         "HorizontalAlignment", "right", "VerticalAlignment", "middle");
-    text(axLeg, 2.86, 1.50, "{}(Loss%)", "FontName", style.fontText, ...
+    text(axLeg, 2.82, 1.50, "{}(Reg.%)", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.K, ...
         "HorizontalAlignment", "left", "VerticalAlignment", "middle");
-    text(axLeg, 2.845, 0.86, "{}Value (a)", "FontName", style.fontText, ...
+    text(axLeg, 1.83, 0.86, "{}Value (a)", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.G.G20, ...
-        "HorizontalAlignment", "center", "VerticalAlignment", "middle");
-    plot(axLeg, 1.98, 0.82, "<", "MarkerSize", 4.1, ...
+        "HorizontalAlignment", "left", "VerticalAlignment", "middle");
+    plot(axLeg, 3.38, 0.86, "<", "MarkerSize", 3.9, ...
         "MarkerFaceColor", "none", "MarkerEdgeColor", pal.K, "LineWidth", 0.75);
-    plot(axLeg, 3.71, 0.82, ">", "MarkerSize", 4.1, ...
+    plot(axLeg, 3.70, 0.86, ">", "MarkerSize", 3.9, ...
         "MarkerFaceColor", "none", "MarkerEdgeColor", pal.K, "LineWidth", 0.75);
 
-    % Key B (Panel b cell anatomy)
-    rectangle(axLeg, "Position", [4.16, 0.45, 2.15, 1.50], ...
+    % Key B (Panel b cell anatomy: Mean% + G:Geo% (b))
+    rectangle(axLeg, "Position", [4.12, 0.45, 2.25, 1.50], ...
         "FaceColor", cmap(round(0.68 * size(cmap, 1)), :), "EdgeColor", pal.K, "LineStyle", ":", "LineWidth", 1.10);
-    text(axLeg, 5.235, 1.50, "Cross-Loss%", "FontName", style.fontText, ...
+    text(axLeg, 5.245, 1.50, "Intra%", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "bold", "Color", pal.K, ...
         "HorizontalAlignment", "center", "VerticalAlignment", "middle");
-    text(axLeg, 5.235, 0.86, "{}Value (b)", "FontName", style.fontText, ...
+    text(axLeg, 5.245, 0.86, "{}G:Global% (b)", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.G.G20, ...
         "HorizontalAlignment", "center", "VerticalAlignment", "middle");
 
     % Box & tuning marker legend stack (4 compact lines)
-    text(axLeg, 6.54, 1.96, "{}Solid box: #1 / m=k", "FontName", style.fontText, ...
+    text(axLeg, 6.58, 1.96, "{}Solid: #1 (proxy pick in b)", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.G.G20, ...
         "HorizontalAlignment", "left", "VerticalAlignment", "middle");
-    text(axLeg, 6.54, 1.46, "{}Dotted box: " + char(8804) + "5% tie", "FontName", style.fontText, ...
+    text(axLeg, 6.58, 1.46, "{}Dotted: " + char(8804) + "10% tie (proxy in b)", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.G.G20, ...
         "HorizontalAlignment", "left", "VerticalAlignment", "middle");
-    plot(axLeg, 6.70, 0.94, "<", "MarkerSize", 4.5, ...
+    plot(axLeg, 6.74, 0.94, "<", "MarkerSize", 4.5, ...
         "MarkerFaceColor", "none", "MarkerEdgeColor", pal.K, "LineWidth", 0.80);
-    text(axLeg, 6.96, 0.94, "{}Laser-tuned (785 nm)", "FontName", style.fontText, ...
+    text(axLeg, 7.00, 0.94, "{}Laser-tuned (785 nm)", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.G.G20, ...
         "HorizontalAlignment", "left", "VerticalAlignment", "middle", "Interpreter", "tex");
-    plot(axLeg, 6.70, 0.44, ">", "MarkerSize", 4.5, ...
+    plot(axLeg, 6.74, 0.44, ">", "MarkerSize", 4.5, ...
         "MarkerFaceColor", "none", "MarkerEdgeColor", pal.K, "LineWidth", 0.80);
-    text(axLeg, 6.96, 0.44, "{}Raman-tuned", "FontName", style.fontText, ...
+    text(axLeg, 7.00, 0.44, "{}Raman-tuned", "FontName", style.fontText, ...
         "FontSize", style.fontSize.min, "FontWeight", "normal", "Color", pal.G.G20, ...
         "HorizontalAlignment", "left", "VerticalAlignment", "middle");
 
     % Unified horizontal linear regret colorbar on right
-    cbarPos = [0.515, legY + 0.038, 0.458, 0.024];
+    cbarPos = [0.520, legY + 0.038, 0.456, 0.024];
     axCb = axes(fig, "Position", cbarPos, "Tag", "colorbar_axes");
     hold(axCb, "on");
     xRamp = linspace(cLimReg(1), cLimReg(2), size(cmap, 1));
@@ -564,17 +563,17 @@ function out = generate_metric_ranking_matrix(options)
     axCb.FontWeight = "normal";
     rectangle(axCb, "Position", [cLimReg(1), 0, diff(cLimReg), 1], ...
         "EdgeColor", pal.K, "LineWidth", style.axisLineWidth);
-    title(axCb, "{Global Regret (% Loss from Global Best)}", ...
+    title(axCb, "{Optimization Regret (%, Linear Scale: Inter-Basin in (a), Intra-Basin in (b))}", ...
         "FontName", style.fontText, "FontSize", style.fontSize.cbarLabel, "FontWeight", "normal", "Color", pal.K, "Interpreter", "tex");
 
-    %% 7. Enforce global publication style & restore crisp grid-only matrix ticks
+    %% 8. Enforce global publication style & restore crisp grid-only matrix ticks
     applyPubStyle(fig, style);
     axA.TickLength = [0, 0];
     axA_sum.TickLength = [0, 0];
     axB.TickLength = [0, 0];
     axB_sum.TickLength = [0, 0];
 
-    %% 8. Export PDF + 300 DPI PNG (+ optional .fig)
+    %% 9. Export PDF + 300 DPI PNG (+ optional .fig)
     figPath = "";
     if options.SaveFig
         figPath = fullfile(scriptDir, "metric-ranking-matrix.fig");
@@ -588,16 +587,20 @@ function out = generate_metric_ranking_matrix(options)
 end
 
 %% ========================================================================
-function localDrawMatrixGrid(ax, nCols, nRows, pal)
+function localDrawMatrixGrid(ax, nCols, nRows, vDivs, hDivs, pal)
     for x = 0.5:1:(nCols + 0.5)
         lw = 0.65;
-        if abs(x - 2.5) < 1e-6 || abs(x - 3.5) < 1e-6
-            lw = 1.9; % Regime dividers: Single-lambda | Broadband | Analyte
+        if ~isempty(vDivs) && any(abs(x - vDivs) < 1e-6)
+            lw = 1.9;
         end
         plot(ax, [x, x], [0.5, nRows + 0.5], "-", "Color", pal.W, "LineWidth", lw);
     end
     for y = 0.5:1:(nRows + 0.5)
-        plot(ax, [0.5, nCols + 0.5], [y, y], "-", "Color", pal.W, "LineWidth", 0.65);
+        lw = 0.65;
+        if ~isempty(hDivs) && any(abs(y - hDivs) < 1e-6)
+            lw = 1.9;
+        end
+        plot(ax, [0.5, nCols + 0.5], [y, y], "-", "Color", pal.W, "LineWidth", lw);
     end
 end
 
@@ -640,6 +643,18 @@ end
 function s = localFmtCellVal(val, fieldName)
     if fieldName == "Abs_laser"
         s = sprintf("%.1f%%", val);
+    elseif fieldName == "EF_max_laser"
+        if val >= 1e8
+            s = sprintf("%.0fM", val / 1e6);
+        elseif val >= 1e7
+            s = sprintf("%.1fM", val / 1e6);
+        elseif val >= 1e6
+            s = sprintf("%.2fM", val / 1e6);
+        elseif val >= 1e5
+            s = sprintf("%.0fK", val / 1e3);
+        else
+            s = sprintf("%.1fK", val / 1e3);
+        end
     elseif val >= 100
         s = sprintf("%.0f", val);
     else

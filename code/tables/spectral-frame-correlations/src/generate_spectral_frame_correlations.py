@@ -343,7 +343,7 @@ def main() -> None:
         r"\scriptsize",
         r"\setlength{\tabcolsep}{3.8pt}",
         r"\renewcommand{\arraystretch}{1.08}",
-        r"\rowcolors{3}{white}{astTableBand}",
+        r"\rowcolors{3}{astTableRow}{astTableBand}",
         r"\begin{tabularx}{\textwidth}{l X ccc ccc}",
         r"  \toprule",
         r"  \rowcolor{astTableHead}",
@@ -352,7 +352,7 @@ def main() -> None:
         r"  & & \thdr{$r$} & \thdr{$r_{\log}$} & \thdr{$\rho_S$} & \thdr{$r$} & \thdr{$r_{\log}$} & \thdr{$\rho_S$} \\",
         r"  \midrule",
         r"  \rowcolor{astTableSubhead}",
-        r"  \multicolumn{8}{l}{\bfseries\sffamily Panel A: Cross-Metric Spectral Correlations at Matched $(\tilde{P}_{L,R}, \phi, \lambda_R)$ (Pooled 3D Volume, 43 Slices)} \\",
+        r"  \multicolumn{8}{l}{\tpanel{Panel A: Cross-Metric Spectral Correlations at Matched $(\tilde{P}_{L,R}, \phi, \lambda_R)$ (Pooled 3D Volume, 43 Slices)}} \\",
     ]
 
     for row in panel_a:
@@ -370,7 +370,7 @@ def main() -> None:
     tex_lines += [
         r"  \midrule",
         r"  \rowcolor{astTableSubhead}",
-        r"  \multicolumn{8}{l}{\bfseries\sffamily Panel B: Spectral Self-Correlation vs.\ Laser Line $\lambda_L$ (Mean Across $\Delta\widetilde{\nu} = 100\text{--}4200\,\text{cm}^{-1}$)} \\",
+        r"  \multicolumn{8}{l}{\tpanel{Panel B: Spectral Self-Correlation vs.\ Laser Line $\lambda_L$ (Mean Across $\Delta\widetilde{\nu} = 100\text{--}4200\,\text{cm}^{-1}$)}} \\",
     ]
     for m in METRICS:
         l_lin, l_log, l_rho = self_L_full[m]["vs0_mean"]
@@ -385,7 +385,7 @@ def main() -> None:
     tex_lines += [
         r"  \midrule",
         r"  \rowcolor{astTableSubhead}",
-        r"  \multicolumn{8}{l}{\bfseries\sffamily Panel C: Overall Spectral Self-Correlation (Mean Across All $\binom{43}{2} = 903$ Wavelength Pairs $(\lambda_i, \lambda_j)$)} \\",
+        r"  \multicolumn{8}{l}{\tpanel{Panel C: Overall Spectral Self-Correlation (Mean Across All $\binom{43}{2} = 903$ Wavelength Pairs $(\lambda_i, \lambda_j)$)}} \\",
     ]
     for m in METRICS:
         l_lin, l_log, l_rho = self_L_full[m]["ap_mean"]
@@ -400,7 +400,7 @@ def main() -> None:
     tex_lines += [
         r"  \midrule",
         r"  \rowcolor{astTableSubhead}",
-        rf"  \multicolumn{{8}}{{l}}{{\bfseries\sffamily Panel D: Matched-Domain Sensitivity Control (Common Overlap $\tilde{{P}} = {u_ov_min:.3f}\text{{--}}{u_ov_max:.3f}$, All-Pairs Mean \& $R^2_{{\text{{inv}}}}$)}} \\",
+        rf"  \multicolumn{{8}}{{l}}{{\tpanel{{Panel D: Matched-Domain Sensitivity Control (Common Overlap $\tilde{{P}} = {u_ov_min:.3f}\text{{--}}{u_ov_max:.3f}$, All-Pairs Mean \& $R^2_{{\text{{inv}}}}$)}}}} \\",
     ]
     for m in METRICS:
         l_lin, l_log, l_rho = self_CL[m]["ap_mean"]

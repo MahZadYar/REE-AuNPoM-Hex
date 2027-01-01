@@ -283,14 +283,14 @@ def draw_streamlines(
 
 def add_dim_arrows(ax: plt.Axes, y_min: float, y_max: float, r_np: float, d_nm: int, p_nm: int) -> None:
     x_trans = ax.get_xaxis_transform()
-    y_d = -0.045
-    y_p = -0.095
+    y_d_arr, y_d_txt = -0.022, -0.032
+    y_p_arr, y_p_txt = -0.095, -0.105
     for x_pos in (-r_np, r_np):
-        ax.plot([x_pos, x_pos], [-0.008, y_d - 0.014], transform=x_trans, color="black", lw=0.50, clip_on=False)
+        ax.plot([x_pos, x_pos], [-0.006, y_d_arr - 0.010], transform=x_trans, color="black", lw=0.50, clip_on=False)
     ax.annotate(
         "",
-        xy=(r_np, y_d),
-        xytext=(-r_np, y_d),
+        xy=(r_np, y_d_arr),
+        xytext=(-r_np, y_d_arr),
         xycoords=x_trans,
         textcoords=x_trans,
         arrowprops=dict(arrowstyle="<->", color="black", lw=0.50, shrinkA=0, shrinkB=0, mutation_scale=6.5),
@@ -298,24 +298,23 @@ def add_dim_arrows(ax: plt.Axes, y_min: float, y_max: float, r_np: float, d_nm: 
     )
     ax.text(
         0.0,
-        y_d,
+        y_d_txt,
         f"D = {d_nm} nm",
         transform=x_trans,
         ha="center",
-        va="center",
+        va="top",
         fontsize=7.0,
         fontweight="normal",
         color="black",
-        bbox=dict(facecolor="white", edgecolor="none", pad=1.0),
         clip_on=False,
     )
 
     for x_pos in (y_min, y_max):
-        ax.plot([x_pos, x_pos], [-0.008, y_p - 0.012], transform=x_trans, color="black", lw=0.50, clip_on=False)
+        ax.plot([x_pos, x_pos], [-0.006, y_p_arr - 0.010], transform=x_trans, color="black", lw=0.50, clip_on=False)
     ax.annotate(
         "",
-        xy=(y_max, y_p),
-        xytext=(y_min, y_p),
+        xy=(y_max, y_p_arr),
+        xytext=(y_min, y_p_arr),
         xycoords=x_trans,
         textcoords=x_trans,
         arrowprops=dict(arrowstyle="<->", color="black", lw=0.50, shrinkA=0, shrinkB=0, mutation_scale=6.5),
@@ -323,15 +322,14 @@ def add_dim_arrows(ax: plt.Axes, y_min: float, y_max: float, r_np: float, d_nm: 
     )
     ax.text(
         0.0,
-        y_p,
+        y_p_txt,
         f"P = {p_nm} nm",
         transform=x_trans,
         ha="center",
-        va="center",
+        va="top",
         fontsize=7.0,
         fontweight="normal",
         color="black",
-        bbox=dict(facecolor="white", edgecolor="none", pad=1.2),
         clip_on=False,
     )
 

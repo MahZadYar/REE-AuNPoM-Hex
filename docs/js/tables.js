@@ -11,14 +11,22 @@
  */
 
 const state = {
+  categories: [],
   tables: [],
-  activeTableId: "manuscript-metrics-summary",
+  viewMode: "directory",
+  activeTableId: null,
+  dirSearch: "",
   search: "",
   basinFilter: "All",
   metricFilter: "All",
   sortState: {}, // key: `${tableId}:${panelIdx}` -> { col: number, dir: 1 | -1 }
 };
 
+const dirEl = document.getElementById("table-directory");
+const dirStats = document.getElementById("table-dir-stats");
+const dirSearch = document.getElementById("table-dir-search");
+const dirSections = document.getElementById("table-dir-sections");
+const detailView = document.getElementById("table-detail-view");
 const selectorBar = document.getElementById("table-selector-bar");
 const stage = document.getElementById("table-stage");
 
@@ -50,22 +58,129 @@ function getActiveTable() {
   return state.tables.find((t) => t.id === state.activeTableId) || state.tables[0];
 }
 
+const CAT_ACCENT = {
+  core: "accent-a",
+  optima: "accent-c",
+  audits: "accent-d",
+};
+
+const CAT_BADGE = {
+  core: "badge-a",
+  optima: "badge-c",
+  audits: "badge-d",
+};
+
+function showTableDirectory({ updateUrl = true } = {}) {
+  state.viewMode = "directory";
+  state.activeTableId = null;
+  dirEl.style.display = "flex";
+  detailView.style.display = "none";
+  if (updateUrl && window.location.hash) {
+    window.history.replaceState({}, "", window.location.pathname + window.location.search);
+  }
+  renderTableDirectory();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function openTable(tableId) {
+  state.viewMode = "detail";
+  state.activeTableId = tableId;
+  state.search = "";
+  state.basinFilter = "All";
+  state.metricFilter = "All";
+  dirEl.style.display = "none";
+  detailView.style.display = "flex";
+  window.history.replaceState({}, "", `#table=${tableId}`);
+  renderSelectorBar();
+  renderTableStage();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function renderTableDirectory() {
+  const totalRows = state.tables.reduce((s, t) => s + t.panels.reduce((ps, p) => ps + p.rows.length, 0), 0);
+  dirStats.innerHTML = `
+    <span class="badge badge-a">${state.tables.length} curated tables</span>
+    <span class="badge badge-b">${totalRows} rows indexed</span>
+    <span class="badge badge-c">Main + SI</span>
+  `;
+
+  dirSections.innerHTML = "";
+  const q = state.dirSearch.trim().toLowerCase();
+  const cats = state.categories.length
+    ? state.categories
+    : [{ id: "all", label: "Canonical Tables" }];
+  let shownAny = false;
+
+  for (const cat of cats) {
+    const list = state.tables.filter((t) => {
+      if (cat.id !== "all" && (t.category || "core") !== cat.id) return false;
+      if (!q) return true;
+      return `${t.tag} ${t.shortTitle} ${t.title} ${t.caption}`.toLowerCase().includes(q);
+    });
+    if (!list.length) continue;
+    shownAny = true;
+
+    const sec = document.createElement("div");
+    sec.className = "hub-section";
+    sec.innerHTML = `
+      <div class="hub-section-head">
+        <h2>${cat.label}</h2>
+        <span class="hub-section-count">${list.length} table${list.length === 1 ? "" : "s"}</span>
+      </div>
+    `;
+    const grid = document.createElement("div");
+    grid.className = "hub-grid";
+
+    for (const t of list) {
+      const nRows = t.panels.reduce((ps, p) => ps + p.rows.length, 0);
+      const nPanels = t.panels.length;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `hub-card ${CAT_ACCENT[cat.id] || "accent-a"}`;
+      card.innerHTML = `
+        <div class="hub-card-top">
+          <span class="badge ${CAT_BADGE[cat.id] || "badge-a"}">${t.tag}</span>
+          <span class="hub-section-count">Open →</span>
+        </div>
+        <h3 class="hub-card-title">${t.shortTitle}</h3>
+        <p class="hub-card-desc">${t.caption}</p>
+        <div class="hub-card-chips">
+          <span class="hub-chip">${nPanels} panel${nPanels === 1 ? "" : "s"}</span>
+          <span class="hub-chip">${nRows} row${nRows === 1 ? "" : "s"}</span>
+          ${t.filters ? `<span class="hub-chip">Basin &amp; Metric Filter</span>` : `<span class="hub-chip">Sortable &amp; Searchable</span>`}
+        </div>
+      `;
+      card.addEventListener("click", () => openTable(t.id));
+      grid.appendChild(card);
+    }
+
+    sec.appendChild(grid);
+    dirSections.appendChild(sec);
+  }
+
+  if (!shownAny) {
+    const empty = document.createElement("div");
+    empty.className = "hub-empty";
+    empty.textContent = `No tables match "${state.dirSearch}".`;
+    dirSections.appendChild(empty);
+  }
+}
+
 function renderSelectorBar() {
   selectorBar.innerHTML = "";
+  const backBtn = document.createElement("button");
+  backBtn.type = "button";
+  backBtn.className = "hub-back-btn";
+  backBtn.textContent = "← All Tables";
+  backBtn.addEventListener("click", () => showTableDirectory({ updateUrl: true }));
+  selectorBar.appendChild(backBtn);
+
   for (const t of state.tables) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `pill${t.id === state.activeTableId ? " active" : ""}`;
     btn.textContent = t.shortTitle;
-    btn.addEventListener("click", () => {
-      state.activeTableId = t.id;
-      state.search = "";
-      state.basinFilter = "All";
-      state.metricFilter = "All";
-      window.history.replaceState({}, "", `#table=${t.id}`);
-      renderSelectorBar();
-      renderTableStage();
-    });
+    btn.addEventListener("click", () => openTable(t.id));
     selectorBar.appendChild(btn);
   }
 }
@@ -301,16 +416,37 @@ function renderPanelsOnly(table, panelsWrap) {
 async function init() {
   const resp = await fetch("data/tables.json");
   const data = await resp.json();
+  state.categories = data.categories || [];
   state.tables = data.tables || [];
+
+  dirSearch?.addEventListener("input", () => {
+    state.dirSearch = dirSearch.value;
+    renderTableDirectory();
+  });
+
+  document.querySelectorAll('.nav-links a[href="tables.html"]').forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (window.location.pathname.endsWith("tables.html")) {
+        e.preventDefault();
+        showTableDirectory({ updateUrl: true });
+      }
+    });
+  });
+
+  window.addEventListener("hashchange", () => {
+    const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const qt = h.get("table");
+    if (qt && state.tables.some((t) => t.id === qt)) openTable(qt);
+    else showTableDirectory({ updateUrl: false });
+  });
 
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const qTbl = hash.get("table");
   if (qTbl && state.tables.some((t) => t.id === qTbl)) {
-    state.activeTableId = qTbl;
+    openTable(qTbl);
+  } else {
+    showTableDirectory({ updateUrl: false });
   }
-
-  renderSelectorBar();
-  renderTableStage();
 }
 
 init().catch((err) => {

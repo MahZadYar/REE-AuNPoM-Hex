@@ -20,10 +20,10 @@
 \AtBeginDocument{\let\mathbf\symbfup}
 \usepackage{tcolorbox}
 \tcbset{on line, boxsep=0pt, left=1.8pt, right=1.8pt, top=1.0pt, bottom=1.0pt, boxrule=0.45pt, arc=1.5pt}
-\newcommand{\mBox}[1]{\tcbox[colback=white, colframe=asGray!60]{#1}}
-\newcommand{\mBoxBlue}[1]{\tcbox[colback=white, colframe=asGray!60, coltext=asBlue]{#1}}
-\newcommand{\mBoxPurple}[1]{\tcbox[colback=white, colframe=asGray!60, coltext=asPurpleDark]{#1}}
-\newcommand{\mBoxTeal}[1]{\tcbox[colback=white, colframe=asGray!60, coltext=asTealDark]{#1}}
+\newcommand{\mBox}[1]{\tcbox[colback=asPillBg, colframe=asGray!60, coltext=asGrayDark]{#1}}
+\newcommand{\mBoxBlue}[1]{\tcbox[colback=asPillBg, colframe=asGray!60, coltext=asBlue]{#1}}
+\newcommand{\mBoxPurple}[1]{\tcbox[colback=asPillBg, colframe=asGray!60, coltext=asPurpleDark]{#1}}
+\newcommand{\mBoxTeal}[1]{\tcbox[colback=asPillBg, colframe=asGray!60, coltext=asTealDark]{#1}}
 
 
 \begin{document}%
@@ -90,10 +90,10 @@
   % - wireDisp: Dispersion Vector d in R^32 (Series B Purple)
   % - wireGate: Scalar Shift Gate tanh(s) (Series C Teal, solid)
   % ------------------------------------------------------------------------
-  wire/.style={->, line width=0.95pt, draw=black},
-  wirePump/.style={->, line width=0.95pt, draw=asBlue},
-  wireDisp/.style={->, line width=0.95pt, draw=asPurple},
-  wireGate/.style={->, line width=0.95pt, draw=asTeal},
+  wire/.style={->, line width=0.95pt, draw=asWire, >={Triangle[length=5.2pt, width=4.4pt, fill=asWire]}},
+  wirePump/.style={->, line width=0.95pt, draw=asBlue, >={Triangle[length=5.2pt, width=4.4pt, fill=asBlue]}},
+  wireDisp/.style={->, line width=0.95pt, draw=asPurple, >={Triangle[length=5.2pt, width=4.4pt, fill=asPurple]}},
+  wireGate/.style={->, line width=0.95pt, draw=asTeal, >={Triangle[length=5.2pt, width=4.4pt, fill=asTeal]}},
   stageHeader/.style={
     font=\fontsize{9.6}{11.4}\selectfont, text=asGrayDark, align=center
   },
@@ -105,30 +105,61 @@
 % ------------------------------------------------------------------------
 % Precise OKHSL Color Definitions (palette.json)
 % ------------------------------------------------------------------------
-\definecolor{asGray}{HTML}{484848}       % G40
-\definecolor{asGrayTint}{HTML}{F8F8F8}   % G98
-\definecolor{asGrayDark}{HTML}{0B0B0B}   % G15
+\ifdefined\DARKMODE
+  \definecolor{asWire}{HTML}{EEEEEE}       % G95
+  \definecolor{asGray}{HTML}{9E9E9E}       % G70
+  \definecolor{asGrayTint}{HTML}{161616}   % G20
+  \definecolor{asGrayDark}{HTML}{EEEEEE}   % G95
 
-\definecolor{asPurple}{HTML}{7F00E0}     % B50 Anchor
-\definecolor{asPurpleTint}{HTML}{F1EBFF} % B95
-\definecolor{asPurpleDark}{HTML}{1F003E} % B20
+  \definecolor{asPurple}{HTML}{AD87ED}     % B70
+  \definecolor{asPurpleTint}{HTML}{1F003E} % B20
+  \definecolor{asPurpleDark}{HTML}{F1EBFF} % B95
 
-\definecolor{asBlue}{HTML}{241EC3}       % A40 Anchor
-\definecolor{asBlueTint}{HTML}{D1DDFF}   % A90
-\definecolor{asBlueDark}{HTML}{080050}   % A20
+  \definecolor{asBlue}{HTML}{809AEC}       % A70
+  \definecolor{asBlueTint}{HTML}{080050}   % A20
+  \definecolor{asBlueDark}{HTML}{D1DDFF}   % A90
 
-\definecolor{asGold}{HTML}{C9942C}       % D70 Anchor
-\definecolor{asGoldTint}{HTML}{FFF8EB}   % D98
-\definecolor{asGoldDark}{HTML}{5F4100}   % D40
+  \definecolor{asGold}{HTML}{C9942C}       % D70
+  \definecolor{asGoldTint}{HTML}{201300}   % D20
+  \definecolor{asGoldDark}{HTML}{FFECCD}   % D95
 
-\definecolor{asTeal}{HTML}{27928D}       % C60 Anchor
-\definecolor{asTealTint}{HTML}{E4FFFC}   % C98
-\definecolor{asTealDark}{HTML}{005350}   % C40 (Ops/Utility text & labels)
+  \definecolor{asTeal}{HTML}{48B2AC}       % C70
+  \definecolor{asTealTint}{HTML}{001B1A}   % C20
+  \definecolor{asTealDark}{HTML}{C2FCF7}   % C95
 
-\definecolor{grpBgInput}{HTML}{FFFFFF}    % W
-\definecolor{grpBorderInput}{HTML}{BEBEBE} % G80
-\definecolor{grpBgBlock}{HTML}{FFFFFF}    % W
-\definecolor{grpBorderBlock}{HTML}{BEBEBE} % G80
+  \definecolor{grpBgInput}{HTML}{000000}    % K (10% fill in dark mode)
+  \definecolor{grpBorderInput}{HTML}{2E2E2E} % G30
+  \definecolor{grpBgBlock}{HTML}{000000}    % K (10% fill in dark mode)
+  \definecolor{grpBorderBlock}{HTML}{2E2E2E} % G30
+  \definecolor{asPillBg}{HTML}{0B0B0B}      % G15
+\else
+  \definecolor{asWire}{HTML}{000000}       % K
+  \definecolor{asGray}{HTML}{484848}       % G40
+  \definecolor{asGrayTint}{HTML}{F8F8F8}   % G98
+  \definecolor{asGrayDark}{HTML}{0B0B0B}   % G15
+
+  \definecolor{asPurple}{HTML}{7F00E0}     % B50 Anchor
+  \definecolor{asPurpleTint}{HTML}{F1EBFF} % B95
+  \definecolor{asPurpleDark}{HTML}{1F003E} % B20
+
+  \definecolor{asBlue}{HTML}{241EC3}       % A40 Anchor
+  \definecolor{asBlueTint}{HTML}{D1DDFF}   % A90
+  \definecolor{asBlueDark}{HTML}{080050}   % A20
+
+  \definecolor{asGold}{HTML}{C9942C}       % D70 Anchor
+  \definecolor{asGoldTint}{HTML}{FFF8EB}   % D98
+  \definecolor{asGoldDark}{HTML}{5F4100}   % D40
+
+  \definecolor{asTeal}{HTML}{27928D}       % C60 Anchor
+  \definecolor{asTealTint}{HTML}{E4FFFC}   % C98
+  \definecolor{asTealDark}{HTML}{005350}   % C40 (Ops/Utility text & labels)
+
+  \definecolor{grpBgInput}{HTML}{FFFFFF}    % W
+  \definecolor{grpBorderInput}{HTML}{BEBEBE} % G80
+  \definecolor{grpBgBlock}{HTML}{FFFFFF}    % W
+  \definecolor{grpBorderBlock}{HTML}{BEBEBE} % G80
+  \definecolor{asPillBg}{HTML}{FFFFFF}      % W
+\fi
 
 % Crisp two-line label macro: layer name bold, [###] regular, code name 6.0 pt regular
 \newcommand{\ly}[2]{#1\\[-0.4pt]\fontsize{6.0}{6.8}\selectfont\texttt{#2}}
@@ -170,12 +201,13 @@
   \fontsize{8.0}{9.6}\selectfont
   \renewcommand{\arraystretch}{1.20}
   \newcommand{\fidx}[1]{{\fontsize{6.4}{7.2}\selectfont\textcolor{asGray}{#1:}\,}}
-  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l l l @{}}
+  \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}lll@{}}
     \textcolor{asBlue}{Static Laser ($\lambda_L$)} & Scattering ($\lambda_R$) & \textcolor{asPurpleDark}{Dispersion} \\
     \mBoxBlue{\fidx{1}$\ln(P/\lambda_L)$} & \mBox{\fidx{4}$\ln(P/\lambda_R)$} & \mBoxPurple{\fidx{7}$\varepsilon_1 = n^2{-}k^2$} \\
     \mBoxBlue{\fidx{2}$\ln(r/\lambda_L)$} & \mBox{\fidx{5}$\ln(r/\lambda_R)$} & \mBoxPurple{\fidx{8}$\varepsilon_2 = 2nk$} \\
     \mBox{\fidx{3}$\ln(1{-}2r/P)$} & \mBoxTeal{\fidx{6}$s = \ln(\lambda_R/\lambda_L)$} & \mBoxPurple{\fidx{9}$\ln(h_{\text{gap}}/r)$}
-  \end{tabular*}
+  \end{tabular}
 };
 
 % Exact 1-unit (0.20 cm) clearance below n_in (south at -8.60) before Block 1 closes (-8.80)
@@ -324,7 +356,7 @@
 \node[opLabel, below left=0pt and 0pt of bi_add] {\texttt{b\{k\}\_int\_add}};
 
 \draw[subCard] (15.20, -2.00) rectangle (17.60, -6.40);
-\node[anchor=center, font=\fontsize{6.8}{8.0}\selectfont, text=asGray, fill=white, inner sep=1.2pt]
+\node[anchor=center, font=\fontsize{6.8}{8.0}\selectfont, text=asGray, fill=grpBgBlock, inner sep=1.2pt]
   at (16.40, -2.00) {$\times 2$ Blocks ($k{=}1,2$)};
 
 \draw[wire, rounded corners=2pt] (int_act0.east) -- (15.00, -5.70) -- (15.00, -2.50) -- (bi_fc1.west);
@@ -340,7 +372,7 @@
 % ========================================================================
 \draw[wirePump, rounded corners=2pt] (ray_pack.east) -- (6.60, -16.35) -- (6.60, -1.70) -- (at_fc1.west);
 \begin{pgfonlayer}{fg}
-  \node[font=\fontsize{6.2}{7.2}\selectfont, text=asBlue, fill=white, inner sep=1.2pt, rounded corners=1.2pt]
+  \node[font=\fontsize{6.2}{7.2}\selectfont, text=asBlue, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1.2pt]
     at (5.00, -16.35) {\texttt{CBT} (Ch.--Batch--Time, $3{\times}2$)};
 \end{pgfonlayer}
 
@@ -432,7 +464,7 @@
 \node[opCircle, Teal]       (cb_gate) at (16.40, -13.00) {$\odot$};
 \node[opLabel, below right=0pt and -2.5pt of cb_gate, inner sep=0.5pt] {\texttt{h\{3,4\}\_ov\_gate}};
 \node[opCircle, Teal]       (cb_add)  at (15.10, -13.00) {$+$};
-\node[opLabel, above right=0pt and 0pt of cb_add] {\texttt{h\{3,4\}\_out}};
+\node[opLabel, above left=0pt and 0pt of cb_add] {\texttt{h\{3,4\}\_out}};
 
 \draw[wire] (cb_ofc1) -- (cb_oln1);
 \draw[wire] (cb_oln1) -- (cb_oact);
@@ -466,7 +498,7 @@
   -- (6.80, -9.00) -- (ca_dcat.west);
 
 \begin{pgfonlayer}{fg}
-  \node[font=\fontsize{6.0}{6.8}\selectfont, text=asPurpleDark, fill=white, inner sep=1.0pt, rounded corners=1.0pt]
+  \node[font=\fontsize{6.0}{6.8}\selectfont, text=asPurpleDark, fill=grpBgBlock, inner sep=1.0pt, rounded corners=1.0pt]
     at (5.84, -15.55) {$\mathbf{d}\in\mathbb{R}^{32}$};
 \end{pgfonlayer}
 
@@ -481,7 +513,7 @@
 % h_int (wire, Default Black) from Stage 4 bi_add (X=16.40) -> straight down to cb_ofc1 (X=16.40)
 \draw[wire] (bi_add.south) -- (cb_ofc1.north);
 \begin{pgfonlayer}{fg}
-  \node[font=\fontsize{7.0}{8.2}\selectfont, text=asGrayDark, fill=white, inner sep=1.4pt, rounded corners=1.5pt]
+  \node[font=\fontsize{7.0}{8.2}\selectfont, text=asGrayDark, fill=grpBgBlock, inner sep=1.4pt, rounded corners=1.5pt]
     at (16.40, -6.60) {\textbf{Overlap} $\mathbf{h}_{\text{int}} \in \mathbb{R}^{256}$};
 \end{pgfonlayer}
 
@@ -492,7 +524,7 @@
   -- (18.00, -7.60) -- (18.00, -13.00) -- (cb_gate.east);
 
 \begin{pgfonlayer}{fg}
-  \node[font=\fontsize{6.2}{7.2}\selectfont, text=asTealDark, fill=white, inner sep=1.2pt, rounded corners=1.2pt]
+  \node[font=\fontsize{6.2}{7.2}\selectfont, text=asTealDark, fill=grpBgBlock, inner sep=1.2pt, rounded corners=1.2pt]
     at (5.60, -9.95) {Shift Gate};
 \end{pgfonlayer}
 
@@ -574,31 +606,31 @@
 % ========================================================================
 \begin{scope}[on background layer]
   % Stage 1 Card (expanded 4u down to -8.80)
-  \filldraw[fill=grpBgInput, draw=grpBorderInput, line width=0.7pt, rounded corners=4pt]
+  \filldraw[fill=grpBgInput, fill opacity=0.10, draw=grpBorderInput, draw opacity=1.0, line width=0.7pt, rounded corners=4pt]
     (0.20, -0.80) rectangle (6.40, -8.80);
 
   % Stage 2 Card (2 units below Block 1: starts at Y=-9.20, closes at Y=-16.80)
-  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+  \filldraw[fill=grpBgBlock, fill opacity=0.10, draw=grpBorderBlock, draw opacity=1.0, line width=0.7pt, rounded corners=4pt]
     (0.20, -9.20) rectangle (6.40, -16.80);
 
   % Stage 3 Card
-  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+  \filldraw[fill=grpBgBlock, fill opacity=0.10, draw=grpBorderBlock, draw opacity=1.0, line width=0.7pt, rounded corners=4pt]
     (6.80, -0.80) rectangle (11.80, -6.80);
 
   % Stage 4 Card
-  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+  \filldraw[fill=grpBgBlock, fill opacity=0.10, draw=grpBorderBlock, draw opacity=1.0, line width=0.7pt, rounded corners=4pt]
     (12.60, -0.80) rectangle (17.80, -6.80);
 
   % Stage 5 Card (2u up -> south at -16.00; 1u gap above Stage 6 [-16.20])
-  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+  \filldraw[fill=grpBgBlock, fill opacity=0.10, draw=grpBorderBlock, draw opacity=1.0, line width=0.7pt, rounded corners=4pt]
     (7.20, -7.80) rectangle (17.80, -16.00);
 
   % Stage 6 Card (starts at -16.20, shares bottom -21.60 with Legend)
-  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+  \filldraw[fill=grpBgBlock, fill opacity=0.10, draw=grpBorderBlock, draw opacity=1.0, line width=0.7pt, rounded corners=4pt]
     (7.20, -16.20) rectangle (17.80, -21.60);
 
   % Architecture Legend Card (expanded 3u right -> [0.20, 7.00], shares bottom Y=-21.60 with Stage 6!)
-  \filldraw[fill=grpBgBlock, draw=grpBorderBlock, line width=0.7pt, rounded corners=4pt]
+  \filldraw[fill=grpBgBlock, fill opacity=0.10, draw=grpBorderBlock, draw opacity=1.0, line width=0.7pt, rounded corners=4pt]
     (0.20, -17.00) rectangle (7.00, -21.60);
 \end{scope}
 

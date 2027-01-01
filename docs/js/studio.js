@@ -34,9 +34,11 @@ const LANDSCAPE_METRICS = [
 const state = {
   catalog: null,
   repoBase: "https://github.com/MahZadYar/REE-AuNPoM-Hex",
+  viewMode: "directory",
   activeEntryId: "fig-3",
   activeVarId: null,
   searchQuery: "",
+  dirSearchQuery: "",
   collapsedGroups: new Set(),
 
   // 2D Pan/Zoom
@@ -84,6 +86,15 @@ const state = {
 };
 
 // DOM references
+const studioShell = document.getElementById("studio-shell");
+const studioDir = document.getElementById("studio-directory");
+const studioDirStats = document.getElementById("studio-dir-stats");
+const studioDirSearch = document.getElementById("studio-dir-search");
+const studioDirSections = document.getElementById("studio-dir-sections");
+const studioSidebar = document.getElementById("studio-sidebar");
+const studioStageCol = document.getElementById("studio-stage-col");
+const studioBackBtn = document.getElementById("studio-back-btn");
+
 const navHost = document.getElementById("studio-nav");
 const searchInput = document.getElementById("studio-search");
 const entryBadge = document.getElementById("stage-entry-badge");
@@ -263,11 +274,133 @@ function renderNav() {
 }
 
 // =============================================================================
-// Selection & Variation Rendering
+// Selection, Directory Landing View & Variation Rendering
 // =============================================================================
+const GROUP_ACCENT = {
+  main: "accent-a",
+  series: "accent-b",
+  interactive3d: "accent-c",
+  audits: "accent-d",
+};
+
+const GROUP_BADGE = {
+  main: "badge-a",
+  series: "badge-b",
+  interactive3d: "badge-c",
+  audits: "badge-d",
+};
+
+function showDirectory({ updateUrl = true } = {}) {
+  state.viewMode = "directory";
+  videoEl.pause();
+  stopThreeLoop();
+  studioShell.classList.add("is-directory");
+  studioDir.style.display = "block";
+  studioSidebar.style.display = "none";
+  studioStageCol.style.display = "none";
+  if (updateUrl && window.location.hash) {
+    window.history.replaceState({}, "", window.location.pathname + window.location.search);
+  }
+  renderDirectory();
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function showStage() {
+  state.viewMode = "stage";
+  studioShell.classList.remove("is-directory");
+  studioDir.style.display = "none";
+  studioSidebar.style.display = "flex";
+  studioStageCol.style.display = "flex";
+}
+
+function renderDirectory() {
+  if (!state.catalog) return;
+  const totalEntries = state.catalog.studio.length;
+  const totalVars = state.catalog.studio.reduce((s, e) => s + e.variations.length, 0);
+  const nMovies = state.catalog.movies?.length || 0;
+  const nModels = (state.catalog.models?.nearfield?.length || 0) + (state.catalog.models?.landscapes?.length || 0);
+  studioDirStats.innerHTML = `
+    <span class="badge badge-a">${totalEntries} entries</span>
+    <span class="badge badge-b">${totalVars} items</span>
+    <span class="badge badge-c">${nModels} 3D GLB · ${nMovies} MP4</span>
+  `;
+
+  studioDirSections.innerHTML = "";
+  const q = state.dirSearchQuery.trim().toLowerCase();
+  let shownAny = false;
+
+  for (const grp of state.catalog.studioGroups) {
+    const entries = state.catalog.studio.filter((e) => {
+      if (e.group !== grp.id) return false;
+      if (!q) return true;
+      const hay = [
+        e.title,
+        e.badge,
+        grp.label,
+        ...e.variations.map((v) => `${v.label} ${v.title} ${v.caption || ""}`),
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+    if (!entries.length) continue;
+    shownAny = true;
+
+    const sec = document.createElement("div");
+    sec.className = "hub-section";
+    sec.innerHTML = `
+      <div class="hub-section-head">
+        <h2>${grp.label}</h2>
+        <span class="hub-section-count">${entries.length} entr${entries.length === 1 ? "y" : "ies"}</span>
+      </div>
+    `;
+    const grid = document.createElement("div");
+    grid.className = "hub-grid";
+
+    for (const e of entries) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `hub-card ${GROUP_ACCENT[grp.id] || "accent-a"}`;
+      const firstCap = (e.variations[0]?.caption || "").replace(/\s+/g, " ").trim();
+      const shortDesc = firstCap.length > 155 ? firstCap.slice(0, 152).trim() + "…" : firstCap;
+      const types = new Set(e.variations.map((v) => v.mediaType));
+      const chips = [];
+      if (e.variations.length > 1) chips.push(`${e.variations.length} items`);
+      if (types.has("image")) chips.push("Vector PDF/SVG");
+      if (types.has("glb-nearfield") || types.has("glb-landscape")) chips.push("Interactive 3D");
+      if (types.has("video")) chips.push("Full-HD MP4");
+      if (e.comparable) chips.push("Compare A|B");
+      if (e.variations.length > 1 && e.variations.length <= 4) {
+        chips.splice(0, 1, ...e.variations.map((v) => v.label));
+      }
+
+      card.innerHTML = `
+        <div class="hub-card-top">
+          <span class="badge ${GROUP_BADGE[grp.id] || "badge-a"}">${e.badge}</span>
+          <span class="hub-section-count">${e.variations.length > 1 ? "Open series →" : "Open →"}</span>
+        </div>
+        <h3 class="hub-card-title">${e.title}</h3>
+        <p class="hub-card-desc">${shortDesc}</p>
+        <div class="hub-card-chips">${chips.slice(0, 5).map((c) => `<span class="hub-chip">${c}</span>`).join("")}</div>
+      `;
+      card.addEventListener("click", () => selectEntry(e.id));
+      grid.appendChild(card);
+    }
+
+    sec.appendChild(grid);
+    studioDirSections.appendChild(sec);
+  }
+
+  if (!shownAny) {
+    const empty = document.createElement("div");
+    empty.className = "hub-empty";
+    empty.textContent = `No visualizations match "${state.dirSearchQuery}".`;
+    studioDirSections.appendChild(empty);
+  }
+}
+
 function selectEntry(entryId, varId = null, shiftSeek = null) {
   const entry = getEntry(entryId);
   if (!entry) return;
+  showStage();
   const changedEntry = entry.id !== state.activeEntryId;
   state.activeEntryId = entry.id;
   if (changedEntry) {
@@ -1503,6 +1636,7 @@ function toggleFullscreen() {
 }
 
 window.addEventListener("keydown", (e) => {
+  if (state.viewMode !== "stage") return;
   const tag = document.activeElement?.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
 
@@ -1548,10 +1682,30 @@ searchInput.addEventListener("input", () => {
   renderNav();
 });
 
+studioDirSearch?.addEventListener("input", () => {
+  state.dirSearchQuery = studioDirSearch.value;
+  renderDirectory();
+});
+
+studioBackBtn?.addEventListener("click", () => {
+  showDirectory({ updateUrl: true });
+});
+
+document.querySelectorAll('.nav-links a[href="studio.html"]').forEach((a) => {
+  a.addEventListener("click", (e) => {
+    if (window.location.pathname.endsWith("studio.html")) {
+      e.preventDefault();
+      showDirectory({ updateUrl: true });
+    }
+  });
+});
+
 window.addEventListener("hashchange", () => {
   const h = parseHash();
   if (h.entry) {
     selectEntry(h.entry, h.varId, h.shift);
+  } else {
+    showDirectory({ updateUrl: false });
   }
 });
 
@@ -1566,22 +1720,25 @@ async function init() {
   }
 
   const h = parseHash();
-  const initialEntry = (h.entry && state.catalog.studio.find((e) => e.id === h.entry))
-    ? h.entry
-    : "fig-3";
-  const entryObj = getEntry(initialEntry);
-  const initialVar = (h.varId && entryObj.variations.find((v) => v.id === h.varId))
-    ? h.varId
-    : entryObj.variations[0].id;
-
-  state.activeEntryId = initialEntry;
-  state.activeVarId = initialVar;
-  state.pendingShiftSeek = h.shift;
-
-  renderNav();
-  renderActiveStage({ preserveCamera: false });
+  const hasEntryHash = Boolean(h.entry && state.catalog.studio.find((e) => e.id === h.entry));
+  if (hasEntryHash) {
+    const entryObj = getEntry(h.entry);
+    const initialVar = (h.varId && entryObj.variations.find((v) => v.id === h.varId))
+      ? h.varId
+      : entryObj.variations[0].id;
+    state.activeEntryId = h.entry;
+    state.activeVarId = initialVar;
+    state.pendingShiftSeek = h.shift;
+    showStage();
+    renderNav();
+    renderActiveStage({ preserveCamera: false });
+  } else {
+    renderNav();
+    showDirectory({ updateUrl: false });
+  }
 
   window.addEventListener("ree-theme-change", () => {
+    if (state.viewMode !== "stage") return;
     const entry = getEntry();
     const activeVar = getVar(entry);
     if (entry && activeVar && activeVar.mediaType === "image") {

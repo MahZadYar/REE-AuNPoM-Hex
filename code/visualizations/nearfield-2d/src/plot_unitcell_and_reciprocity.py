@@ -25,7 +25,7 @@ import matplotlib.tri as mtri
 from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
 from matplotlib.lines import Line2D
-from matplotlib.patches import Circle, Rectangle
+from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 import numpy as np
 import pymupdf
 
@@ -113,19 +113,24 @@ html, body {{ margin: 0; padding: 0; width: 70mm; height: 100mm; overflow: hidde
 svg {{ width: 70mm; height: 100mm; display: block; }}
 </style></head><body>{svg_text}</body></html>"""
 
+    import shutil
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tf:
         tf.write(html)
         html_path = Path(tf.name)
+    user_data_dir = Path(tempfile.mkdtemp(prefix="edge_svg2pdf_"))
 
     try:
-        subprocess.run([
+        res = subprocess.run([
             str(edge), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+            f"--user-data-dir={user_data_dir}",
             f"--print-to-pdf={pdf_path.resolve()}", html_path.as_uri(),
-        ], check=False)
+        ], check=False, capture_output=True, text=True)
     finally:
         html_path.unlink(missing_ok=True)
+        shutil.rmtree(user_data_dir, ignore_errors=True)
 
     if not pdf_path.is_file():
+        print(f"[nearfield-2d] WARNING: Edge headless failed to generate {pdf_path.name} (rc={res.returncode}): {res.stderr.strip()[:300]}")
         # Clean pure-vector transparent fallback via PyMuPDF
         doc_svg = pymupdf.open(str(svg_path))
         pdf_path.write_bytes(doc_svg.convert_to_pdf())
@@ -161,12 +166,15 @@ svg {{ width: 70mm; height: 100mm; display: block; }}
 
 
 def get_tight_pdf_clip(pdf_doc: pymupdf.Document, pad_pt: float = 1.0) -> pymupdf.Rect:
-    """Detect tight non-white artwork bounding box on page 0 so scaling ignores empty margins."""
+    """Detect tight artwork bounding box on page 0 (alpha-aware so white dark-theme text is preserved)."""
     page = pdf_doc[0]
-    pix = page.get_pixmap(dpi=150, alpha=False)
-    arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3)
-    nonwhite = np.any(arr < 252, axis=2)
-    ys, xs = np.where(nonwhite)
+    pix = page.get_pixmap(dpi=150, alpha=True)
+    arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 4)
+    if arr[:, :, 3].min() <= 250:
+        ink = arr[:, :, 3] > 3
+    else:
+        ink = np.any(arr[:, :, :3] < 252, axis=2)
+    ys, xs = np.where(ink)
     if len(xs) == 0:
         return page.rect
     sx = page.rect.width / pix.width
@@ -328,6 +336,16 @@ def main() -> None:
     ax_b.axhline(0.0, color="black", linewidth=0.65, zorder=5)
     ax_b.add_patch(Circle((0.0, z_center), r_np, fill=False, edgecolor="black", linewidth=0.75, zorder=5))
     ax_b.set_title("(b) Near-Field Amplitude", loc="center", fontsize=8.0, fontweight="bold", pad=5.0)
+    for bx0 in (0.055, 0.565):
+        ax_b.add_patch(FancyBboxPatch(
+            (bx0, 0.822), 0.380, 0.156,
+            boxstyle="round,pad=0.012,rounding_size=0.022",
+            transform=ax_b.transAxes,
+            facecolor=(0.0, 0.0, 0.0, 0.50),
+            edgecolor="none",
+            linewidth=0.0,
+            zorder=6.5,
+        ))
     ax_b.text(0.245, 0.968, "Excitation\nField ($\\widetilde{\\mathbf{E}}_\\mathrm{L}$)", transform=ax_b.transAxes, ha="center", va="top", fontsize=6.4, fontweight="bold", color="white", zorder=7)
     ax_b.text(0.245, 0.870, f"λ$_\\mathrm{{L}}$ = {wl_l_nm} nm", transform=ax_b.transAxes, ha="center", va="top", fontsize=6.4, fontweight="normal", color="white", zorder=7)
     ax_b.text(0.755, 0.968, "Reciprocal\nField ($\\widetilde{\\mathbf{E}}_\\mathrm{R}^{\\mathrm{rec}}$)", transform=ax_b.transAxes, ha="center", va="top", fontsize=6.4, fontweight="bold", color="white", zorder=7)
@@ -364,7 +382,7 @@ def main() -> None:
         fontsize=6.5,
         fontweight="normal",
         color="white",
-        bbox=dict(boxstyle="round,pad=0.20", facecolor=(0.0, 0.0, 0.0, 0.45), edgecolor="none"),
+        bbox=dict(boxstyle="round,pad=0.20", facecolor=(0.0, 0.0, 0.0, 0.50), edgecolor="none"),
         zorder=7,
     )
 
@@ -433,15 +451,15 @@ def main() -> None:
         loc="lower right",
         bbox_to_anchor=(0.358, 0.028),
         frameon=True,
-        facecolor="#636363",
-        framealpha=0.75,
-        edgecolor="black",
+        facecolor="black",
+        framealpha=0.50,
+        edgecolor="none",
         fontsize=6.4,
         handlelength=1.0,
         borderpad=0.30,
         labelspacing=0.20,
     )
-    leg.get_frame().set_linewidth(0.50)
+    leg.get_frame().set_linewidth(0.0)
     leg.get_title().set_color("white")
     leg.get_title().set_fontweight("bold")
     leg_texts = leg.get_texts()
@@ -501,20 +519,20 @@ def main() -> None:
         ensure_unitcell_vector_pdf(dark_svg, dark_uc_pdf)
 
         apply_dark_theme_to_figure(fig)
+        leg.get_frame().set_facecolor((1.0, 1.0, 1.0, 0.50))
+        leg.get_frame().set_edgecolor("none")
+        leg.get_frame().set_linewidth(0.0)
+        leg.get_title().set_color("white")
+        leg_texts[0].set_color("white")
+        leg_texts[1].set_color("black")
+        leg.legend_handles[0].set_color(white_rgb)
+        leg.legend_handles[1].set_color(black_rgb)
         buf_d = io.BytesIO()
         fig.savefig(buf_d, format="pdf", facecolor="none", edgecolor="none")
         d_doc = pymupdf.open(stream=buf_d.getvalue(), filetype="pdf")
         d_uc = pymupdf.open(str(dark_uc_pdf))
-        d_clip = get_tight_pdf_clip(d_uc, pad_pt=1.0)
         d_page = d_doc[0]
-        dpw, dph = d_page.rect.width, d_page.rect.height
-        dy_top = (1.0 - pos_b.y1) * dph
-        dy_bot = 0.968 * dph
-        dt_h = dy_bot - dy_top
-        dt_w = dt_h * (d_clip.width / d_clip.height)
-        dx_left = 0.008 * dpw + max(0.0, 0.5 * (((pos_b.x0 - 0.025) * dpw - 0.008 * dpw) - dt_w))
-        d_rect = pymupdf.Rect(dx_left, dy_top, min((pos_b.x0 - 0.025) * dpw, dx_left + dt_w), dy_bot)
-        d_page.show_pdf_page(d_rect, d_uc, 0, clip=d_clip, keep_proportion=True, overlay=False)
+        d_page.show_pdf_page(target_rect, d_uc, 0, clip=tight_clip, keep_proportion=True, overlay=False)
 
         dark_dir = out_dir / "dark"
         dark_dir.mkdir(parents=True, exist_ok=True)

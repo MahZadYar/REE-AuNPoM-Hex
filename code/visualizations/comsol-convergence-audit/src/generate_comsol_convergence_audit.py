@@ -29,6 +29,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 from matplotlib import font_manager
 import numpy as np
+from scipy.interpolate import Akima1DInterpolator
 
 THIS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = THIS_DIR.parents[3]
@@ -93,7 +94,7 @@ def configure_style(pal: dict[str, str]) -> None:
             "legend.fontsize": 6.4,
             "axes.linewidth": 0.5,
             "axes.edgecolor": pal["K"],
-            "axes.facecolor": "none",
+            "axes.facecolor": (1.0, 1.0, 1.0, 0.10),
             "figure.facecolor": "none",
             "xtick.direction": "in",
             "ytick.direction": "in",
@@ -112,8 +113,8 @@ def configure_style(pal: dict[str, str]) -> None:
             "grid.alpha": 0.10,
             "legend.frameon": True,
             "legend.facecolor": pal["W"],
-            "legend.edgecolor": pal["G80"],
-            "legend.framealpha": 0.75,
+            "legend.edgecolor": "none",
+            "legend.framealpha": 0.50,
             "legend.borderpad": 0.30,
             "legend.handlelength": 1.5,
             "legend.labelspacing": 0.24,
@@ -145,7 +146,105 @@ def safe_pos(vals: np.ndarray, floor: float = 1e-12) -> np.ndarray:
 
 
 def add_panel_title(ax: plt.Axes, tag: str, title: str, pad: float = 4.5) -> None:
-    ax.set_title(f"{tag}  {title}", loc="left", fontsize=8.0, fontweight="bold", pad=pad)
+    ax.set_title(f"({tag})  {title}", loc="left", fontsize=8.0, fontweight="bold", pad=pad)
+
+
+def lighter_fill(color_hex: str, pal: dict[str, str]) -> str:
+    """Map an OKHSL identifier color to a lighter same-family fill shade (light theme).
+    In dark theme, dark_theme.py automatically remaps these shades to darker A30/B30/C30/D30."""
+    mapping = {
+        pal["A40"].lower(): pal["A80"],
+        pal["A50"].lower(): pal["A80"],
+        pal["A60"].lower(): pal["A90"],
+        pal["B40"].lower(): pal["B80"],
+        pal["B50"].lower(): pal["B80"],
+        pal["B60"].lower(): pal["B90"],
+        pal["B70"].lower(): pal["B90"],
+        pal["C40"].lower(): pal["C80"],
+        pal["C50"].lower(): pal["C80"],
+        pal["C60"].lower(): pal["C80"],
+        pal["D50"].lower(): pal["D80"],
+        pal["D60"].lower(): pal["D80"],
+        pal["D70"].lower(): pal["D90"],
+    }
+    return mapping.get(color_hex.lower(), pal["G90"])
+
+
+def plot_makima_curve(
+    ax: plt.Axes,
+    x: Any,
+    y: Any,
+    *,
+    pal: dict[str, str] | None = None,
+    log_x: bool = False,
+    log_y: bool = False,
+    n_pts: int = 240,
+    color: str,
+    ls: str = "-",
+    lw: float = 1.05,
+    alpha: float = 1.0,
+    marker: str | None = None,
+    ms: float = 3.8,
+    mfc: str | None = None,
+    mew: float = 0.90,
+    label: str | None = None,
+    zorder: int = 3,
+) -> Any:
+    """Connect discrete points smoothly using modified Akima (makima) interpolation,
+    while overlaying exact raw data markers separately (outline = identifier color,
+    interior = lighter same-family shade in light mode)."""
+    xa = np.asarray(x, dtype=float)
+    ya = np.asarray(y, dtype=float)
+    mask = np.isfinite(xa) & np.isfinite(ya)
+    if log_x:
+        mask &= xa > 0.0
+    if log_y:
+        mask &= ya > 0.0
+    xa, ya = xa[mask], ya[mask]
+    if xa.size == 0:
+        return None
+    order = np.argsort(xa)
+    xa, ya = xa[order], ya[order]
+    # Remove duplicate x values keeping the first occurrence for Akima1DInterpolator
+    _, uniq_idx = np.unique(xa, return_index=True)
+    xa_u, ya_u = xa[uniq_idx], ya[uniq_idx]
+
+    if xa_u.size >= 3:
+        tx = np.log10(xa_u) if log_x else xa_u
+        ty = np.log10(ya_u) if log_y else ya_u
+        tx_dense = np.linspace(tx[0], tx[-1], n_pts)
+        ty_dense = Akima1DInterpolator(tx, ty, method="makima")(tx_dense)
+        xd = 10.0 ** tx_dense if log_x else tx_dense
+        yd = 10.0 ** ty_dense if log_y else ty_dense
+    else:
+        xd, yd = xa_u, ya_u
+
+    if log_x:
+        ax.set_xscale("log")
+    if log_y:
+        ax.set_yscale("log")
+
+    resolved_mfc = mfc if mfc is not None else (lighter_fill(color, pal) if pal is not None else color)
+
+    # Draw smooth makima line; marker outline always carries the identifier color
+    ax.plot(xd, yd, color=color, ls=ls, lw=lw, alpha=alpha, zorder=zorder)
+    if marker is not None:
+        ax.plot(
+            xa, ya,
+            color=color, ls="none", marker=marker, ms=ms,
+            mec=color, mfc=resolved_mfc, mew=mew, alpha=alpha,
+            zorder=zorder + 0.2,
+        )
+    handle = None
+    if label is not None:
+        handle, = ax.plot(
+            [], [],
+            color=color, ls=ls, lw=lw, alpha=alpha,
+            marker=marker if marker is not None else "none",
+            ms=ms, mec=color, mfc=resolved_mfc, mew=mew,
+            label=label,
+        )
+    return handle
 
 
 def spearman_rho(a: np.ndarray, b: np.ndarray) -> float:
@@ -205,8 +304,8 @@ def plot_panel_a(ax: plt.Axes, pal: dict[str, str]) -> None:
         elif n_sn > 0:
             partial_pts.append((eps, max(ee_sn, 1e-11), pal["D70"], "D", "2/4"))
 
-    # Shaded failure cliff
-    ax.axvspan(3e-4, 2e-1, color=pal["G95"], alpha=0.92, zorder=0)
+    # Shaded failure cliff (90% transparent black in light theme; auto-flipped to 90% transparent white in dark)
+    ax.axvspan(3e-4, 2e-1, facecolor=(0.0, 0.0, 0.0, 0.10), edgecolor="none", zorder=0)
     ax.axvline(3e-4, color=pal["D70"], ls="--", lw=0.65, alpha=0.85, zorder=1)
     ax.text(
         8.5e-3, 1.2e-2,
@@ -220,15 +319,15 @@ def plot_panel_a(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.text(6.0e-8, 1.45, "1%", fontsize=6.1, color=pal["C40"], va="bottom")
     ax.text(2.4e-4, 0.068, "0.05%", fontsize=6.1, color=pal["G50"], ha="right", va="bottom")
 
-    # Main curves
-    ax.loglog(dp_full_eps, dp_full_ee, color=pal["A40"], ls="-", marker="o", ms=4.0, lw=1.15, label="cuDSS DP (IR on)", zorder=4)
-    ax.loglog(dp_full_eps, dp_full_l2, color=pal["A40"], ls=":", lw=0.85, alpha=0.55, zorder=3)
-    ax.loglog(sp_full_eps, sp_full_ee, color=pal["B50"], ls="-", marker="s", ms=4.0, lw=1.15, label="cuDSS SP (IR on)", zorder=4)
-    ax.loglog(sp_full_eps, sp_full_l2, color=pal["B50"], ls=":", lw=0.85, alpha=0.55, zorder=3)
+    # Main curves (makima-interpolated in log-log space with exact raw markers; lighter same-family fill)
+    plot_makima_curve(ax, dp_full_eps, dp_full_ee, pal=pal, log_x=True, log_y=True, color=pal["A40"], ls="-", lw=1.15, marker="o", ms=4.2, label="cuDSS DP (IR on)", zorder=4)
+    plot_makima_curve(ax, dp_full_eps, dp_full_l2, pal=pal, log_x=True, log_y=True, color=pal["A40"], ls=":", lw=0.85, alpha=0.55, zorder=3)
+    plot_makima_curve(ax, sp_full_eps, sp_full_ee, pal=pal, log_x=True, log_y=True, color=pal["B50"], ls="-", lw=1.15, marker="s", ms=4.2, label="cuDSS SP (IR on)", zorder=4)
+    plot_makima_curve(ax, sp_full_eps, sp_full_l2, pal=pal, log_x=True, log_y=True, color=pal["B50"], ls=":", lw=0.85, alpha=0.55, zorder=3)
 
     # Connect SP IR-off 1e-6 (4/4) to 1e-5 (2/4) faintly dashed
     if sp_off_eps:
-        ax.loglog(sp_off_eps, sp_off_ee, color=pal["D70"], ls="none", marker="D", ms=4.0, lw=1.0, label="cuDSS SP (IR off, 4/4)", zorder=4)
+        ax.loglog(sp_off_eps, sp_off_ee, color=pal["D70"], ls="none", marker="D", ms=4.2, mec=pal["D70"], mfc=pal["D90"], mew=0.95, label="cuDSS SP (IR off, 4/4)", zorder=4)
     # Draw dashed connector from 1e-6 to 1e-5 SP IR-off
     if sp_off_eps and any(p[2] == pal["D70"] for p in partial_pts):
         p_part = [p for p in partial_pts if p[2] == pal["D70"]][0]
@@ -320,13 +419,17 @@ def plot_panel_b(ax: plt.Axes, pal: dict[str, str]) -> None:
                 pts.append((sg, err))
         pts.sort()
         gci_val = gci_table[g]["EE_V_by_dof"]["GCI21_pct"]
-        ax.plot(
+        plot_makima_curve(
+            ax,
             [p[0] for p in pts],
             [p[1] for p in pts],
+            pal=pal,
+            log_x=False,
+            log_y=True,
             color=g_colors[g],
             marker=g_markers[g],
-            markersize=3.6,
-            linewidth=1.05,
+            ms=3.8,
+            lw=1.05,
             label=f"{g_names[g]}: {gci_val:.2f}%",
             zorder=4,
         )
@@ -355,7 +458,7 @@ def plot_panel_b(ax: plt.Axes, pal: dict[str, str]) -> None:
         columnspacing=0.8,
         handlelength=1.25,
     )
-    add_panel_title(ax, "b", r"Global Mesh Convergence & $\mathrm{GCI}_{21}$ (785 nm)")
+    add_panel_title(ax, "b", "Global Mesh Convergence & GCI₂₁ (785 nm)")
 
 
 # ---------------------------------------------------------------------------
@@ -394,28 +497,31 @@ def plot_panel_c(ax: plt.Axes, pal: dict[str, str]) -> None:
     xs = [t[1] for t in presets]
     ys_all = [t[2] for t in presets]
     ys_off = [t[3] for t in presets]
-    ax.scatter(xs, ys_all, color=pal["B50"], s=34, marker="o", zorder=4, label="All 6 geoms (incl. F1)")
-    ax.scatter(xs, ys_off, color=pal["C60"], s=30, marker="s", zorder=4, label="Off-RA (excl. F1)")
+    ax.scatter(xs, ys_all, facecolors=pal["B80"], edgecolors=pal["B50"], linewidths=0.95, s=36, marker="o", zorder=4, label="All 6 geoms (incl. F1)")
+    ax.scatter(xs, ys_off, facecolors=pal["C80"], edgecolors=pal["C60"], linewidths=0.95, s=32, marker="s", zorder=4, label="Off-RA (excl. F1)")
 
     # Highlight S4_BL3_Bulk_SP with star ring and prod with subtle gold ring
+    # Highlight S4_BL3_Bulk_SP column & both endpoints clearly, plus prod baseline ring
     for ptag, ts, ea, eo in presets:
         if ptag == "S4_BL3_Bulk_SP":
-            ax.scatter([ts], [ea], s=90, facecolors="none", edgecolors=pal["A40"], linewidths=1.1, zorder=5)
+            ax.plot([ts, ts], [eo, ea], color=pal["A40"], lw=1.35, zorder=3)
+            ax.scatter([ts, ts], [ea, eo], s=92, facecolors="none", edgecolors=pal["A40"], linewidths=1.15, zorder=5)
         elif ptag == "prod_ord2_m030":
-            ax.scatter([ts], [ea], s=84, facecolors="none", edgecolors=pal["D70"], linewidths=1.0, zorder=5)
+            ax.plot([ts, ts], [eo, ea], color=pal["D70"], lw=1.2, zorder=3)
+            ax.scatter([ts], [ea], s=84, facecolors="none", edgecolors=pal["D70"], linewidths=1.05, zorder=5)
 
     # Non-overlapping annotation layout (offsets in points)
     ann_cfg = {
         "S1_UltraFast_SP":   ("S1 Ultra-fast SP",       (6,   0),   "left",   "center", pal["B40"], "normal", False),
         "S2_FastProd_SP":    ("S2 Fast SP",             (-10, 12),  "right",  "bottom", pal["B40"], "normal", True),
-        "S4_BL3_Bulk_SP":    ("Refined v2.0\n(BL3+Bulk SP)", (-10, -14), "right", "top", pal["A40"], "bold",  True),
-        "S3_Z2Z5_Opt_SP":    ("S3 Z2+Z5 SP",            (14, -14),  "left",   "top",    pal["B40"], "normal", True),
+        "S4_BL3_Bulk_SP":    ("Refined mesh\n(BL3+Bulk SP)", (-16, -11), "right", "top", pal["A40"], "bold",  True),
+        "S3_Z2Z5_Opt_SP":    ("S3 Z2+Z5 SP",            (16, -14),  "left",   "top",    pal["B40"], "normal", True),
         "prod_ord2_m030":    ("Baseline (ord=2 DP)",    (8,   9),   "left",   "bottom", pal["D60"], "bold",   True),
         "S5_HighAcc_BL3_DP": ("S5 High-acc.\nBL3 DP",   (-6,  8),   "right",  "bottom", pal["B40"], "normal", False),
     }
     for ptag, ts, ea, eo in presets:
         lbl, offset, ha, va, col, fw, use_arr = ann_cfg[ptag]
-        y_anchor = eo if ptag == "S4_BL3_Bulk_SP" or ptag == "S3_Z2Z5_Opt_SP" else ea
+        y_anchor = eo if ptag in ("S4_BL3_Bulk_SP", "S3_Z2Z5_Opt_SP") else ea
         ax.annotate(
             lbl,
             xy=(ts, y_anchor),
@@ -426,7 +532,12 @@ def plot_panel_c(ax: plt.Axes, pal: dict[str, str]) -> None:
             color=col,
             ha=ha,
             va=va,
-            arrowprops=dict(arrowstyle="-", color=pal["G70"], lw=0.45) if use_arr else None,
+            arrowprops=dict(
+                arrowstyle="-|>" if ptag == "S4_BL3_Bulk_SP" else "-",
+                color=pal["A40"] if ptag == "S4_BL3_Bulk_SP" else pal["G70"],
+                lw=0.75 if ptag == "S4_BL3_Bulk_SP" else 0.45,
+                shrinkA=1, shrinkB=5.5 if ptag == "S4_BL3_Bulk_SP" else 2,
+            ) if use_arr else None,
             zorder=6,
         )
 
@@ -496,7 +607,7 @@ def plot_panel_d(ax: plt.Axes, pal: dict[str, str]) -> None:
         transform=ax.transAxes,
         ha="right", va="bottom",
         fontsize=6.15, color=pal["G30"],
-        bbox=dict(boxstyle="round,pad=0.30", facecolor=pal["W"], edgecolor=pal["G80"], lw=0.5, alpha=0.75),
+        bbox=dict(boxstyle="round,pad=0.30", facecolor=(1.0, 1.0, 1.0, 0.50), edgecolor="none"),
         zorder=5,
     )
 
@@ -507,7 +618,7 @@ def plot_panel_d(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.set_xlabel("Canonical modal basin (ordered #1 → #11)")
     ax.set_ylabel(r"$\Delta\mathrm{EE}_V$: baseline vs. cubic (%)")
     ax.grid(True, axis="y", which="major")
-    add_panel_title(ax, "d", rf"All-11-Basin $\mathbf{{R}}_{{11}}$ Ranking ($\rho_S = {rho:.4f}$)")
+    add_panel_title(ax, "d", f"All-11-Basin R₁₁ Ranking (Spearman ρ = {rho:.4f})")
 
 
 # ---------------------------------------------------------------------------
@@ -524,7 +635,8 @@ def plot_panel_e(ax: plt.Axes, pal: dict[str, str]) -> None:
         ("comsol_poly_12",        "COMSOL polynomial (non-passive)",   pal["G60"], "-.", 0.95),
     ]
 
-    ax.axvspan(0.0, 1.02, color=pal["G95"], alpha=0.55, zorder=0)
+    # Partial plot background fill (90% transparent black in light; auto-flipped to 90% transparent white in dark)
+    ax.axvspan(0.0, 1.02, facecolor=(0.0, 0.0, 0.0, 0.10), edgecolor="none", zorder=0)
     ax.axvline(0.0, color=pal["D70"], ls="--", lw=0.65, alpha=0.85, zorder=1)
     ax.text(0.03, 0.35, "ξ = 0\n(PML in)", fontsize=6.05, color=pal["D50"], ha="left", va="top")
 
@@ -540,7 +652,7 @@ def plot_panel_e(ax: plt.Axes, pal: dict[str, str]) -> None:
         d = match[0]
         xi = np.asarray(d["xi"], dtype=float)
         h_avg = safe_pos(np.asarray(d["H_avg"], dtype=float), 1e-8)
-        ax.semilogy(xi, h_avg, color=col, ls=ls, lw=lw, label=lbl, zorder=3)
+        plot_makima_curve(ax, xi, h_avg, log_x=False, log_y=True, color=col, ls=ls, lw=lw, label=lbl, zorder=3)
 
     ax.set_xlim(-0.35, 1.02)
     ax.set_ylim(1e-6, 6e1)
@@ -589,19 +701,21 @@ def plot_panel_f(ax: plt.Axes, pal: dict[str, str]) -> None:
             xs = np.array([fval(r, "h_sup_nm") / 1000.0 for r in sub])
             ys = safe_pos(np.array([abs(fval(r, "relEEV_vsRef")) * 100.0 for r in sub]), 1e-3)
             is_live = (ptag == "live_apml_30u")
-            line, = ax.semilogy(
-                xs, ys,
+            line = plot_makima_curve(
+                ax, xs, ys,
+                pal=pal,
+                log_x=False, log_y=True,
                 color=col,
                 ls="-" if is_live else "--",
                 lw=1.25 if is_live else 0.90,
                 marker=mk,
-                ms=4.0 if is_live else 4.6,
-                mfc=col if is_live else pal["W"],
-                mew=0.85,
+                ms=4.2 if is_live else 4.6,
+                mfc=lighter_fill(col, pal) if is_live else pal["W"],
+                mew=0.90,
                 label=lbl if is_live else None,
                 zorder=4 if is_live else 3,
             )
-            if is_live:
+            if is_live and line is not None:
                 legend_handles.append(line)
 
     # Compact 2-column legend strictly below 0.03% (zero overlap with lines/markers)
@@ -625,7 +739,7 @@ def plot_panel_f(ax: plt.Axes, pal: dict[str, str]) -> None:
     ax.set_xlabel(r"Superstrate height $h_{\mathrm{sup}}$ ($\mu$m, ref. $= 8\,\mu$m)")
     ax.set_ylabel(r"$|\Delta L_{\mathrm{eff}} / L_{\mathrm{eff}}|$ vs. $8\,\mu$m (%)")
     ax.grid(True, which="major")
-    add_panel_title(ax, "f", r"Superstrate Height & $L_{\mathrm{eff}}$ Convergence")
+    add_panel_title(ax, "f", "Superstrate Height & Effective Length")
 
 
 def main() -> None:
