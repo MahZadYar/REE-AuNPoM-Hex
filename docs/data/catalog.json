@@ -9,14 +9,20 @@
       "Institute of Materials Science, Kaunas University of Technology, Kaunas LT-51423, Lithuania",
       "Department of Physics, Kaunas University of Technology, Kaunas LT-51368, Lithuania"
     ],
-    "correspondingEmail": "maziar.moussavi@ktu.lt",
+    "issuesUrl": "https://github.com/MahZadYar/REE-AuNPoM-Hex/issues",
     "journal": "ACS Nano (Gold Open Access, CC BY 4.0 — pending publication)",
     "links": {
       "assteroidGithub": "https://github.com/MahZadYar/ASSTEROID",
       "showcaseGithub": "https://github.com/MahZadYar/REE-AuNPoM-Hex",
-      "zenodoSoftwareDoi": "https://doi.org/10.5281/zenodo.XXXXXXX",
-      "zenodoDataDoi": "https://doi.org/10.5281/zenodo.XXXXXXX",
-      "paperDoi": ""
+      "zenodoSoftwareConceptDoi": "https://doi.org/10.5281/zenodo.25794419",
+      "zenodoSoftwareVersionDoi": "https://doi.org/10.5281/zenodo.25870465",
+      "zenodoSoftwareVersion": "8.0.0",
+      "zenodoDataVersionDoi": "https://doi.org/10.5281/zenodo.25870476",
+      "zenodoDataConceptDoi": "",
+      "zenodoDataVersion": "1.0.0",
+      "zenodoDataStatus": "prereserved",
+      "paperDoi": "",
+      "paperStatus": "in-submission"
     }
   },
   "studioGroups": [

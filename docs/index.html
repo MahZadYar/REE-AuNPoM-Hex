@@ -151,16 +151,16 @@
             <span class="badge badge-a" style="align-self: flex-start;">Pillar 1 · Software (MIT)</span>
             <h3>ASSTEROID MATLAB Suite</h3>
             <p>Research-agnostic simulation, adaptive sampling, physics-guided dual-frame neural surrogate (<code>ray_tensor</code>), watershed optimization, and GUI visualization engine.</p>
-            <div class="pillar-meta">Zenodo DOI #1: 10.5281/zenodo.XXXXXXX (pending tag)</div>
-            <a class="btn btn-secondary" href="https://github.com/MahZadYar/ASSTEROID" target="_blank" rel="noopener">Open on GitHub →</a>
+            <div id="doi-software-meta" class="pillar-meta">Zenodo Concept DOI (v8.0.0): <a href="https://doi.org/10.5281/zenodo.25794419" target="_blank" rel="noopener">10.5281/zenodo.25794419</a></div>
+            <a id="doi-software-btn" class="btn btn-secondary" href="https://github.com/MahZadYar/ASSTEROID" target="_blank" rel="noopener">Open on GitHub →</a>
           </article>
 
           <article class="pillar-card purple">
             <span class="badge badge-b" style="align-self: flex-start;">Pillar 2 · Data &amp; Proofs (CC BY 4.0)</span>
             <h3>REE-AuNPoM-Hex Data &amp; Proofs</h3>
             <p>Unzipped preview CSVs, <code>REE-AuNPoM-Hex_database.mat</code>, hierarchical <code>REE-AuNPoM-Hex_dataset.h5</code>, COMSOL <code>.mph</code>, indexed raw sweeps, audits, and <code>Lean 4</code> proofs.</p>
-            <div class="pillar-meta">Zenodo DOI #2: 10.5281/zenodo.XXXXXXX (pending release)</div>
-            <span class="btn btn-secondary btn-disabled" aria-disabled="true">Zenodo DOI Pending Release</span>
+            <div id="doi-data-meta" class="pillar-meta">Pre-reserved Zenodo v1.0.0 DOI: 10.5281/zenodo.25870476 (opens upon ACS Nano publication; private preview link provided for peer review)</div>
+            <span id="doi-data-btn" class="btn btn-secondary btn-disabled" aria-disabled="true">Dataset Opens Upon Publication</span>
           </article>
 
           <article class="pillar-card teal">
@@ -177,7 +177,7 @@
     <section class="section" style="padding-top: 0;">
       <div class="container">
         <h2 class="section-title">Citation</h2>
-        <p class="section-lead">Published under Gold Open Access (CC BY 4.0). DOI placeholders will be updated upon final release.</p>
+        <p id="citation-lead" class="section-lead">Prepared under Gold Open Access (CC BY 4.0). Article DOI will be added upon publication.</p>
         <div class="bibtex-box">
           <button id="copy-bibtex" class="icon-btn copy-btn" type="button">Copy BibTeX</button>
           <pre id="bibtex-code">@article{Moussavi2026_REE,
@@ -211,6 +211,91 @@
         copyBtn.textContent = "Copied!";
         setTimeout(() => (copyBtn.textContent = orig), 1500);
       });
+
+      function normalizeDoi(raw) {
+        const clean = String(raw || "").trim();
+        if (!clean || clean.includes("XXXXXXX")) return { doi: "", url: "" };
+        const doi = clean.replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
+        return { doi, url: `https://doi.org/${doi}` };
+      }
+
+      fetch("data/catalog.json", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((catalog) => {
+          const links = catalog && catalog.paper && catalog.paper.links;
+          if (!links) return;
+
+          const swConcept = normalizeDoi(links.zenodoSoftwareConceptDoi);
+          const swVer = links.zenodoSoftwareVersion || "8.0.0";
+          const swMeta = document.getElementById("doi-software-meta");
+          if (swConcept.doi && swMeta) {
+            swMeta.textContent = `Zenodo Concept DOI (v${swVer}): `;
+            const a = document.createElement("a");
+            a.href = swConcept.url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = swConcept.doi;
+            swMeta.appendChild(a);
+          }
+
+          const dataVerDoi = normalizeDoi(links.zenodoDataVersionDoi);
+          const dataConceptDoi = normalizeDoi(links.zenodoDataConceptDoi);
+          const dataVer = links.zenodoDataVersion || "1.0.0";
+          const dataMeta = document.getElementById("doi-data-meta");
+          const dataBtn = document.getElementById("doi-data-btn");
+          if (dataVerDoi.doi && links.zenodoDataStatus === "prereserved" && dataMeta) {
+            dataMeta.textContent = `Pre-reserved Zenodo v${dataVer} DOI: ${dataVerDoi.doi} (public upon article publication; private preview link provided for peer review)`;
+          } else if (dataVerDoi.doi && links.zenodoDataStatus === "open" && dataMeta) {
+            dataMeta.textContent = `Zenodo v${dataVer} DOI: `;
+            const aVer = document.createElement("a");
+            aVer.href = dataVerDoi.url;
+            aVer.target = "_blank";
+            aVer.rel = "noopener";
+            aVer.textContent = dataVerDoi.doi;
+            dataMeta.appendChild(aVer);
+            if (dataConceptDoi.doi) {
+              dataMeta.appendChild(document.createTextNode(" · Concept: "));
+              const aConcept = document.createElement("a");
+              aConcept.href = dataConceptDoi.url;
+              aConcept.target = "_blank";
+              aConcept.rel = "noopener";
+              aConcept.textContent = dataConceptDoi.doi;
+              dataMeta.appendChild(aConcept);
+            }
+            if (dataBtn && dataBtn.parentNode) {
+              const linkBtn = document.createElement("a");
+              linkBtn.id = "doi-data-btn";
+              linkBtn.className = "btn btn-primary";
+              linkBtn.href = dataVerDoi.url;
+              linkBtn.target = "_blank";
+              linkBtn.rel = "noopener";
+              linkBtn.textContent = "Open Dataset on Zenodo →";
+              dataBtn.parentNode.replaceChild(linkBtn, dataBtn);
+            }
+          }
+
+          const paperDoi = normalizeDoi(links.paperDoi);
+          if (paperDoi.doi) {
+            const citLead = document.getElementById("citation-lead");
+            if (citLead) {
+              citLead.textContent = "Published under Gold Open Access (CC BY 4.0): ";
+              const aPaper = document.createElement("a");
+              aPaper.href = paperDoi.url;
+              aPaper.target = "_blank";
+              aPaper.rel = "noopener";
+              aPaper.textContent = paperDoi.doi;
+              citLead.appendChild(aPaper);
+            }
+            const bibEl = document.getElementById("bibtex-code");
+            if (bibEl && !bibEl.textContent.includes("doi     =")) {
+              bibEl.textContent = bibEl.textContent.replace(
+                /note\s*=\s*\{[^}]*\}/,
+                `doi     = {${paperDoi.doi}}`
+              );
+            }
+          }
+        })
+        .catch(() => {});
     })();
   </script>
   <script type="module" src="js/theme.js?v=3"></script>
